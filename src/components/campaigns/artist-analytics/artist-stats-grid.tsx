@@ -16,6 +16,8 @@ interface ArtistStatsGridProps {
   growthDays: number;
   growthLoading?: boolean;
   loading?: boolean;
+  /** Overrides the grid's columns, e.g. "md:grid-cols-3". */
+  className?: string;
 }
 
 const percentFormat = new Intl.NumberFormat("en", {
@@ -87,10 +89,13 @@ export function ArtistStatsGrid({
   growthDays,
   growthLoading = false,
   loading = false,
+  className,
 }: ArtistStatsGridProps) {
+  const gridClassName = cn("grid grid-cols-2 gap-[10px] md:grid-cols-4", className);
+
   if (loading) {
     return (
-      <div className="grid grid-cols-2 gap-[10px] md:grid-cols-4">
+      <div className={gridClassName}>
         {Array.from({ length: 8 }, (_, index) => (
           <Skeleton key={index} className="h-[120px] rounded-[8px]" />
         ))}
@@ -107,7 +112,7 @@ export function ArtistStatsGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-[10px] md:grid-cols-4">
+    <div className={gridClassName}>
       {platforms.map((platform) => {
         const secondary = readSecondary(platform);
         const Icon = PLATFORM_ICONS[platform.code];

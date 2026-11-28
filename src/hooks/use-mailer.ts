@@ -22,13 +22,19 @@ import {
   DEFAULT_INVITATION,
   validateInvitation,
 } from "@/lib/mailer/invitation-template";
+import {
+  DEFAULT_DESIGN,
+  resolveInvitationDesign,
+} from "@/lib/mailer/invitation-design";
 import { MAILER_BATCH_SIZE } from "@/lib/mailer/limits";
 import {
   readMailerDraft,
   writeMailerDraft,
 } from "@/lib/mailer/mailer-draft-storage";
 import type {
+  InvitationDesign,
   InvitationFields,
+  InvitationTextField,
   MailerRecipient,
   MailerSendFailure,
   ScheduledInvitation,
@@ -114,8 +120,22 @@ export const useMailer = () => {
   const invitationError = validateInvitation(invitation);
   const canSend = recipients.length > 0 && invitationError === null;
 
-  const updateInvitation = (field: keyof InvitationFields, value: string) =>
+  const updateInvitation = (field: InvitationTextField, value: string) =>
     setInvitation((current) => ({ ...current, [field]: value }));
+
+  const design = resolveInvitationDesign(invitation.design);
+
+  const updateDesign = <K extends keyof InvitationDesign>(
+    key: K,
+    value: InvitationDesign[K],
+  ) =>
+    setInvitation((current) => ({
+      ...current,
+      design: { ...resolveInvitationDesign(current.design), [key]: value },
+    }));
+
+  const resetDesign = () =>
+    setInvitation((current) => ({ ...current, design: DEFAULT_DESIGN }));
 
   /** Event details replace the date fields; tagline, image and message are kept. */
   const fillFromEvent = (fields: InvitationEventFields) =>
@@ -333,6 +353,9 @@ export const useMailer = () => {
     alreadyInvited,
     invitation,
     updateInvitation,
+    design,
+    updateDesign,
+    resetDesign,
     fillFromEvent,
     invitationError,
     image: heroImage.image,

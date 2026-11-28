@@ -28,12 +28,9 @@ export function useCampaignMemberActions({
   refreshContent,
 }: UseCampaignMemberActionsProps) {
   const [visible, setVisible] = useState(false);
-  const [nameDialogVisible, setNameDialogVisible] = useState(false);
   const [selectedUser, setSelectedUser] = useState<CampaignDetailUser | null>(
     null,
   );
-  const [useWatchersEndpoint, setUseWatchersEndpoint] = useState(false);
-  const [selectedWatcher, setSelectedWatcher] = useState<any>(null);
   const [adjustmentModalVisible, setAdjustmentModalVisible] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
   const [isAddUserLoading, setIsAddUserLoading] = useState(false);
@@ -127,44 +124,12 @@ export function useCampaignMemberActions({
     if (!addUserFormData.role) {
       newAddUserErrors.role = "Role is required.";
     }
-    if (!addUserFormData.fullname) {
-      newAddUserErrors.fullname = "Full name is required.";
-    }
 
     const hasErrors = Object.values(newAddUserErrors).some(Boolean);
+    setAddUserErrors(newAddUserErrors);
 
     if (hasErrors || !id) {
-      setAddUserErrors(newAddUserErrors);
       setIsAddUserLoading(false);
-      return;
-    }
-
-    if (useWatchersEndpoint) {
-      const payload = {
-        action: "addition" as const,
-        user_id: selectedWatcher?.user,
-      };
-
-      const recipient = selectedWatcher?.staff_email || addUserFormData.email;
-
-      campaignStaffAction(Number(id), payload)
-        .then((response) => {
-          if (response) {
-            void sendWelcomeEmail(recipient);
-            refreshContent();
-            setVisible(false);
-            setNameDialogVisible(false);
-            resetAddUserForm();
-            setSelectedUser(null);
-            toast.success("Adding Staff successful! Redirecting...");
-          }
-        })
-        .catch((error) => {
-          console.log(error);
-        })
-        .finally(() => {
-          setIsAddUserLoading(false);
-        });
       return;
     }
 
@@ -175,26 +140,18 @@ export function useCampaignMemberActions({
       project_id: Number(id),
     };
 
+    // One invite covers everyone: the API finds or creates the person, gives them a seat in
+    // the campaign's label if they don't have one, and adds them to this campaign. The name
+    // is optional (the API falls back to the email), and its errors are already toasted.
     AddStaff(payload)
       .then(() => {
         void sendWelcomeEmail(payload.email);
         setVisible(false);
-        setNameDialogVisible(false);
         resetAddUserForm();
         refreshContent();
       })
-      .catch((err) => {
-        if (err.response) {
-          const serverErrors = err.response.data;
-          setAddUserErrors((prev) => ({
-            ...prev,
-            email: serverErrors?.email || prev.email,
-            role: serverErrors?.role || prev.role,
-            fullname: serverErrors?.fullname || prev.fullname,
-          }));
-        } else {
-          console.error(err.request || err.message);
-        }
+      .catch((error) => {
+        console.error("Adding campaign member failed:", error);
       })
       .finally(() => {
         setIsAddUserLoading(false);
@@ -257,8 +214,6 @@ export function useCampaignMemberActions({
   };
 
   const handleStaffSelect = (staff: any) => {
-    setSelectedWatcher(staff);
-    setUseWatchersEndpoint(true);
     setAddUserFormData((prevData) => ({
       ...prevData,
       fullname: staff.fullname,
@@ -269,8 +224,6 @@ export function useCampaignMemberActions({
   return {
     visible,
     setVisible,
-    nameDialogVisible,
-    setNameDialogVisible,
     selectedUser,
     setSelectedUser,
     adjustmentModalVisible,
@@ -282,7 +235,6 @@ export function useCampaignMemberActions({
     resendInvite,
     addUserFormData,
     addUserErrors,
-    setUseWatchersEndpoint,
     handleAddUserInputChange,
     handleAddUserRoleChange,
     handleAddUserSubmit,

@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 
+import { ArtistStatsGrid } from "@/components/campaigns/artist-analytics/artist-stats-grid";
+import { FollowerGrowthCard } from "@/components/campaigns/artist-analytics/follower-growth-card";
+
 import { ArtistBio } from "./_components/artist-bio";
 import { DETAILS_ID, ProfileHero } from "./_components/profile-hero";
 import { Collaborations, LatestRelease, TopTracks } from "./_components/profile-sections";
 import { ProfileSidebar } from "./_components/profile-sidebar";
-import { StatCard } from "./_components/stat-card";
+import { useArtistGrowth } from "./hooks/use-artist-growth";
 import { useArtistPage } from "./hooks/use-artist-page";
 
-// One colour per stat card, as in the profile design.
-const STAT_COLORS = ["#f26a2e", "#e9518f", "#a259e6", "#e8c03a"];
+const SKELETON_COUNT = 4;
 
 function PageMessage({ children }: { children: string }) {
   return (
@@ -25,9 +27,10 @@ function PageMessage({ children }: { children: string }) {
 
 export default function ArtistPageClient({ slug }: { slug: string }) {
   const { artist, profile, isLoading, isNotFound, isError } = useArtistPage(slug);
+  const growth = useArtistGrowth(slug, Boolean(profile));
 
   return (
-    <div className="min-h-screen bg-neutral-900">
+    <div className="dark min-h-screen bg-neutral-900">
       <ProfileHero
         name={artist?.name}
         imageUrl={profile?.avatar ?? artist?.image_url}
@@ -43,8 +46,8 @@ export default function ArtistPageClient({ slug }: { slug: string }) {
           <PageMessage>We couldn&apos;t load this artist. Please try again shortly.</PageMessage>
         ) : isLoading || !artist ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            {STAT_COLORS.map((color) => (
-              <div key={color} className="h-48 animate-pulse rounded-lg bg-neutral-800" />
+            {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+              <div key={index} className="h-48 animate-pulse rounded-lg bg-neutral-800" />
             ))}
           </div>
         ) : (
@@ -54,12 +57,26 @@ export default function ArtistPageClient({ slug }: { slug: string }) {
             <div className="min-w-0 space-y-6">
               {profile?.bio && <ArtistBio bio={profile.bio} />}
 
-              {profile && profile.stats.length > 0 && (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {profile.stats.map((stat, index) => (
-                    <StatCard key={stat.code} stat={stat} color={STAT_COLORS[index % STAT_COLORS.length]} />
-                  ))}
-                </div>
+              {profile && (
+                <>
+                  <ArtistStatsGrid
+                    platforms={profile.platforms}
+                    growth={growth.growth}
+                    growthDays={growth.range}
+                    growthLoading={growth.isHistoryLoading}
+                    className="md:grid-cols-3"
+                  />
+                  <FollowerGrowthCard
+                    platforms={growth.platforms}
+                    points={growth.points}
+                    range={growth.range}
+                    onRangeChange={growth.setRange}
+                    summary={growth.summary}
+                    summaryLoading={growth.isSummaryLoading}
+                    loading={growth.isHistoryLoading}
+                    hasError={growth.hasHistoryError}
+                  />
+                </>
               )}
 
               {profile?.latestRelease && <LatestRelease release={profile.latestRelease} />}

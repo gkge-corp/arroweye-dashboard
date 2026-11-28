@@ -2,15 +2,23 @@
 
 import { useMemo } from "react";
 
+import { useIframeDocument } from "@/hooks/use-iframe-document";
 import type { useMailer } from "@/hooks/use-mailer";
 import { renderInvitationHtml } from "@/lib/mailer/invitation-template";
+import { cn } from "@/lib/utils";
 
 type Mailer = ReturnType<typeof useMailer>;
 
 const PREVIEW_LINKS = { accept: "#", decline: "#" };
 
 /** Renders the same HTML guests receive; only the links and image source differ. */
-export function InvitationPreview({ mailer }: { mailer: Mailer }) {
+export function InvitationPreview({
+  mailer,
+  className,
+}: {
+  mailer: Mailer;
+  className?: string;
+}) {
   const html = useMemo(
     () =>
       renderInvitationHtml({
@@ -21,13 +29,16 @@ export function InvitationPreview({ mailer }: { mailer: Mailer }) {
     [mailer.invitation, mailer.image?.previewUrl],
   );
 
+  const iframeRef = useIframeDocument(html);
+
   return (
     <iframe
+      ref={iframeRef}
       title="Invitation preview"
-      srcDoc={html}
       // Same origin so the local image preview loads; scripts stay disabled.
       sandbox="allow-same-origin"
-      className="h-full min-h-[420px] w-full border-0 bg-[#efede7]"
+      className={cn("h-full min-h-[420px] w-full border-0", className)}
+      style={{ background: mailer.design.pageBackground }}
     />
   );
 }

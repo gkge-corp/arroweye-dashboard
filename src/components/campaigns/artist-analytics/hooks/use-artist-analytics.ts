@@ -2,10 +2,7 @@
 
 import React from "react";
 
-import {
-  DEFAULT_FOLLOWER_RANGE,
-  summarizeFollowerGrowth,
-} from "@/lib/music-analytics/artist/follower-growth";
+import { DEFAULT_FOLLOWER_RANGE } from "@/lib/music-analytics/artist/follower-growth";
 
 import type { ArtistQuery } from "./fetch-artist-analytics";
 import { useArtistAudience } from "./use-artist-audience";
@@ -16,6 +13,7 @@ import {
 import { useArtistProfile } from "./use-artist-profile";
 import { useArtistSummary } from "./use-artist-summary";
 import { useArtistTopTracks } from "./use-artist-top-tracks";
+import { useFollowerGrowth } from "./use-follower-growth";
 
 /** Every artist section, keyed off the campaign's linked song. */
 export function useArtistAnalytics(campaignId: string, query: ArtistQuery) {
@@ -24,17 +22,7 @@ export function useArtistAnalytics(campaignId: string, query: ArtistQuery) {
   );
   const followerHistory = useArtistFollowerHistory(query, followerRange);
   const { followerPlatforms, followerPoints } = followerHistory;
-  // Keyed by platform code so each stat tile can show its period growth.
-  const followerGrowth = React.useMemo(
-    () =>
-      Object.fromEntries(
-        summarizeFollowerGrowth({
-          platforms: followerPlatforms,
-          points: followerPoints,
-        }).map((growth) => [growth.code, growth]),
-      ),
-    [followerPlatforms, followerPoints],
-  );
+  const followerGrowth = useFollowerGrowth(followerPlatforms, followerPoints);
 
   return {
     followerRange,

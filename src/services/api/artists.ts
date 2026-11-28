@@ -1,4 +1,8 @@
 import apiRequest from "@/Server/Api";
+import type {
+  FollowerHistory,
+  FollowerRange,
+} from "@/lib/music-analytics/artist/follower-growth";
 import type { ArtistPage, ArtistPageData } from "@/types/api";
 
 // Public: the canvas page loads artists without a session.
@@ -16,5 +20,30 @@ export const getArtistPage = async (slug: string): Promise<ArtistPageData> =>
     url: `/api/artists/${encodeURIComponent(slug)}`,
     requireToken: false,
     // The page shows its own not-found state instead of a toast.
+    skipErrorHandling: true,
+  });
+
+export const getArtistFollowerHistory = async (
+  slug: string,
+  days: FollowerRange,
+): Promise<FollowerHistory> =>
+  apiRequest<FollowerHistory>({
+    method: "GET",
+    url: `/api/artists/${encodeURIComponent(slug)}/follower-history`,
+    params: { days },
+    requireToken: false,
+    skipErrorHandling: true,
+  });
+
+// The page hides the summary when it fails, so there's no toast.
+export const getArtistSummary = async (
+  slug: string,
+  days: FollowerRange,
+): Promise<{ summary: string | null }> =>
+  apiRequest<{ summary: string | null }>({
+    method: "GET",
+    url: `/api/artists/${encodeURIComponent(slug)}/summary`,
+    params: { days },
+    requireToken: false,
     skipErrorHandling: true,
   });
