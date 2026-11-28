@@ -41,7 +41,7 @@ import {
 import type { useMailer } from "@/hooks/use-mailer";
 import { MAILER_IMAGE_TYPES } from "@/lib/mailer/limits";
 import { cn } from "@/lib/utils";
-import type { InvitationFields } from "@/types/mailer";
+import type { InvitationTextField } from "@/types/mailer";
 
 type Mailer = ReturnType<typeof useMailer>;
 
@@ -227,7 +227,7 @@ export function InvitationForm({ mailer, disabled }: { mailer: Mailer; disabled:
   const { invitation, updateInvitation } = mailer;
 
   const textField = (
-    field: keyof InvitationFields,
+    field: InvitationTextField,
     label: string,
     placeholder = "",
   ) => (

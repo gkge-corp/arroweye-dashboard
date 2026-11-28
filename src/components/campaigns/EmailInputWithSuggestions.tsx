@@ -28,10 +28,11 @@ const EmailInputWithSuggestions: React.FC<EmailInputWithSuggestionsProps> = ({
   const [filteredStaff, setFilteredStaff] = useState<any[]>([]);
   const inputRef = useRef<HTMLDivElement>(null);
 
-  // Filter staff members based on the input value
+  // Suggestions only appear once something is typed, so opening the dialog
+  // (which focuses this field) doesn't drop the whole team list open.
   useEffect(() => {
     if (value.trim() === "") {
-      setFilteredStaff(staffDetails);
+      setFilteredStaff([]);
     } else {
       const filtered = staffDetails.filter(
         (staff) =>
@@ -59,7 +60,8 @@ const EmailInputWithSuggestions: React.FC<EmailInputWithSuggestionsProps> = ({
     };
   }, []);
 
-  const handleInputFocus = () => {
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    onChange(event);
     setShowSuggestions(true);
   };
 
@@ -89,8 +91,7 @@ const EmailInputWithSuggestions: React.FC<EmailInputWithSuggestionsProps> = ({
         name={name}
         required={required}
         value={value}
-        onChange={onChange}
-        onFocus={handleInputFocus}
+        onChange={handleInputChange}
         error={error}
         autoComplete="off"
         className={inputClassName}

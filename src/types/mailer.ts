@@ -14,6 +14,37 @@ export type LoadSheetResult =
     }
   | { success: false; message: string };
 
+export interface DesignSides {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export interface DesignCorners {
+  topLeft: number;
+  topRight: number;
+  bottomRight: number;
+  bottomLeft: number;
+}
+
+/** Colours are #rrggbb; sizes are pixels. */
+export interface InvitationDesign {
+  pageBackground: string;
+  cardBackground: string;
+  cardBorderColor: string;
+  cardBorder: DesignSides;
+  cardRadius: DesignCorners;
+  heroBackground: string;
+  heroTextColor: string;
+  accentColor: string;
+  heroBorderColor: string;
+  heroBorder: DesignSides;
+  headingColor: string;
+  buttonColor: string;
+  buttonTextColor: string;
+}
+
 export interface InvitationFields {
   tagline: string;
   title: string;
@@ -26,7 +57,11 @@ export interface InvitationFields {
   respondBy: string;
   heading: string;
   message: string;
+  /** Missing on invitations saved before designs existed: the defaults apply. */
+  design?: InvitationDesign;
 }
+
+export type InvitationTextField = Exclude<keyof InvitationFields, "design">;
 
 export type MailerImageUploadResult =
   | { success: true; uploadUrl: string; contentType: string; key: string }

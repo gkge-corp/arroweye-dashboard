@@ -16,7 +16,6 @@ import { CampaignDetailsHeader } from "./_components/campaign-details-header";
 import {
   AddMemberDialog,
   ConfirmActionDialog,
-  ContactNameDialog,
   MemberAccessDialog,
   MemberInfoDialog,
 } from "./_components/campaign-member-dialogs";
@@ -92,8 +91,6 @@ const ProjectDetails = () => {
   const {
     visible,
     setVisible,
-    nameDialogVisible,
-    setNameDialogVisible,
     selectedUser,
     setSelectedUser,
     adjustmentModalVisible,
@@ -105,7 +102,6 @@ const ProjectDetails = () => {
     resendInvite,
     addUserFormData,
     addUserErrors,
-    setUseWatchersEndpoint,
     handleAddUserInputChange,
     handleAddUserRoleChange,
     handleAddUserSubmit,
@@ -170,22 +166,12 @@ const ProjectDetails = () => {
             isLoading={isAddUserLoading}
             onOpenChange={setVisible}
             onSubmit={handleAddUserSubmit}
-            onEmailChange={(event) => {
-              setUseWatchersEndpoint(false);
-              handleAddUserInputChange(event);
-            }}
+            onEmailChange={handleAddUserInputChange}
+            onNameChange={handleAddUserInputChange}
             onRoleChange={handleAddUserRoleChange}
-            onAddContactClick={() => setNameDialogVisible(true)}
             onStaffSelect={handleStaffSelect}
           />
 
-          <ContactNameDialog
-            open={nameDialogVisible}
-            formData={addUserFormData}
-            errors={addUserErrors}
-            onOpenChange={setNameDialogVisible}
-            onInputChange={handleAddUserInputChange}
-          />
 
           {hasAccess(userLoggedInProfile, ["Manager", "Supervisor"]) && (
             <>

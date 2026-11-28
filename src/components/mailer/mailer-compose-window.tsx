@@ -10,7 +10,13 @@ import {
   mdiWindowMinimize,
 } from "@mdi/js";
 import Icon from "@mdi/react";
-import { CalendarClock, ChevronDown, FlaskConical, Loader2 } from "lucide-react";
+import {
+  CalendarClock,
+  ChevronDown,
+  FlaskConical,
+  Loader2,
+  Palette,
+} from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -33,12 +39,14 @@ import type { useMailer } from "@/hooks/use-mailer";
 import { cn } from "@/lib/utils";
 
 import { ComposeIconButton } from "./compose-icon-button";
+import { InvitationDesignPanel } from "./invitation-design-panel";
 import { InvitationForm } from "./invitation-form";
 import { InvitationPreview } from "./invitation-preview";
 import { ScheduledList, SchedulePopover } from "./schedule-controls";
 
 type Mailer = ReturnType<typeof useMailer>;
 export type ComposeWindowMode = "open" | "minimized" | "maximized";
+type ComposeView = "edit" | "preview" | "design";
 
 interface MailerComposeWindowProps {
   mailer: Mailer;
@@ -285,16 +293,17 @@ function SendMenu({
 function ComposeFooter({
   mailer,
   busy,
-  isPreviewing,
-  onTogglePreview,
+  view,
+  onToggleView,
   onSend,
 }: {
   mailer: Mailer;
   busy: boolean;
-  isPreviewing: boolean;
-  onTogglePreview: () => void;
+  view: ComposeView;
+  onToggleView: (view: ComposeView) => void;
   onSend: () => void;
 }) {
+  const isPreviewing = view === "preview";
   const [scheduleOpen, setScheduleOpen] = useState(false);
 
   return (
@@ -325,8 +334,15 @@ function ComposeFooter({
       <div className="flex items-center gap-0.5">
         <ScheduledList mailer={mailer} openDisabled={busy} />
         <ComposeIconButton
+          label={view === "design" ? "Back to editing" : "Design"}
+          className={cn(view === "design" && "bg-muted text-foreground")}
+          onClick={() => onToggleView("design")}
+        >
+          <Palette className="size-[18px]" />
+        </ComposeIconButton>
+        <ComposeIconButton
           label={isPreviewing ? "Back to editing" : "Preview"}
-          onClick={onTogglePreview}
+          onClick={() => onToggleView("preview")}
         >
           <Icon
             path={isPreviewing ? mdiPencilOutline : mdiEyeOutline}
@@ -348,7 +364,13 @@ export function MailerComposeWindow({
   onClose,
 }: MailerComposeWindowProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [isPreviewing, setIsPreviewing] = useState(false);
+  const [view, setView] = useState<ComposeView>("edit");
+  const toggleView = (next: ComposeView) => {
+    const opening = view !== next;
+    setView(opening ? next : "edit");
+    // The design page needs room for its controls beside the preview.
+    if (opening && next === "design") onModeChange("maximized");
+  };
   const busy =
     mailer.isSending ||
     mailer.isSendingTest ||
@@ -360,7 +382,7 @@ export function MailerComposeWindow({
     <>
       {isMaximized && (
         <div
-          className="fixed inset-0 z-40 bg-black/40"
+          className="fixed inset-0 z-50 bg-black/40"
           onClick={() => onModeChange("open")}
         />
       )}
@@ -368,12 +390,15 @@ export function MailerComposeWindow({
         role="dialog"
         aria-label="New Invitation"
         className={cn(
-          "fixed z-40 flex flex-col overflow-hidden rounded-t-xl bg-background shadow-2xl ring-1 ring-border",
+          "fixed flex flex-col overflow-hidden rounded-t-xl bg-background shadow-2xl ring-1 ring-border",
+          // Above the app sidebar (z-40) when full screen, like a modal.
+          isMaximized ? "z-50" : "z-40",
           mode === "minimized" && "bottom-0 right-4 w-72 sm:right-16",
           mode === "open" &&
             "bottom-0 right-0 h-[min(640px,90vh)] w-full sm:right-16 sm:w-[560px]",
           isMaximized &&
-            "inset-x-4 bottom-[5vh] top-[5vh] mx-auto max-w-3xl rounded-b-xl",
+            "inset-x-4 bottom-[5vh] top-[5vh] mx-auto rounded-b-xl",
+          isMaximized && (view === "design" ? "max-w-6xl" : "max-w-3xl"),
         )}
       >
         <ComposeHeader
@@ -386,12 +411,21 @@ export function MailerComposeWindow({
           <>
             <OpenedInvitationBar mailer={mailer} disabled={busy} />
             <RecipientsRow mailer={mailer} disabled={busy} />
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {isPreviewing ? (
-                <InvitationPreview mailer={mailer} />
-              ) : (
-                <InvitationForm mailer={mailer} disabled={busy} />
+            <div
+              className={cn(
+                "min-h-0 flex-1",
+                view === "design" ? "@container overflow-hidden" : "overflow-y-auto",
               )}
+            >
+              {view === "preview" && <InvitationPreview mailer={mailer} />}
+              {view === "design" && (
+                <InvitationDesignPanel
+                  mailer={mailer}
+                  disabled={busy}
+                  onBack={() => setView("edit")}
+                />
+              )}
+              {view === "edit" && <InvitationForm mailer={mailer} disabled={busy} />}
             </div>
             <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
               Sending ticks &quot;Invite sent?&quot;. Accept ticks &quot;Confirmed&quot;;
@@ -401,8 +435,8 @@ export function MailerComposeWindow({
             <ComposeFooter
               mailer={mailer}
               busy={busy}
-              isPreviewing={isPreviewing}
-              onTogglePreview={() => setIsPreviewing((current) => !current)}
+              view={view}
+              onToggleView={toggleView}
               onSend={() => setConfirmOpen(true)}
             />
           </>

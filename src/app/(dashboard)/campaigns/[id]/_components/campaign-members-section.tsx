@@ -7,7 +7,6 @@ import { CampaignMembersList } from "./campaign-members-list";
 import {
   AddMemberDialog,
   ConfirmActionDialog,
-  ContactNameDialog,
   MemberAccessDialog,
   MemberInfoDialog,
 } from "./campaign-member-dialogs";
@@ -32,8 +31,6 @@ export function CampaignMembersSection({
   const {
     visible,
     setVisible,
-    nameDialogVisible,
-    setNameDialogVisible,
     selectedUser,
     setSelectedUser,
     adjustmentModalVisible,
@@ -45,7 +42,6 @@ export function CampaignMembersSection({
     resendInvite,
     addUserFormData,
     addUserErrors,
-    setUseWatchersEndpoint,
     handleAddUserInputChange,
     handleAddUserRoleChange,
     handleAddUserSubmit,
@@ -72,21 +68,10 @@ export function CampaignMembersSection({
         isLoading={isAddUserLoading}
         onOpenChange={setVisible}
         onSubmit={handleAddUserSubmit}
-        onEmailChange={(event) => {
-          setUseWatchersEndpoint(false);
-          handleAddUserInputChange(event);
-        }}
+        onEmailChange={handleAddUserInputChange}
+        onNameChange={handleAddUserInputChange}
         onRoleChange={handleAddUserRoleChange}
-        onAddContactClick={() => setNameDialogVisible(true)}
         onStaffSelect={handleStaffSelect}
-      />
-
-      <ContactNameDialog
-        open={nameDialogVisible}
-        formData={addUserFormData}
-        errors={addUserErrors}
-        onOpenChange={setNameDialogVisible}
-        onInputChange={handleAddUserInputChange}
       />
 
       <MemberInfoDialog

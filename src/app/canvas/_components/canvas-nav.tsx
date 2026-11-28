@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function CanvasNav() {
   return (
-    <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6">
       <Link href="/canvas" aria-label="Canvas home">
         <Image
           src="/arroweyeLogo.svg"

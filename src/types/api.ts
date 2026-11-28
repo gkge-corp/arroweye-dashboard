@@ -165,11 +165,14 @@ export interface ArtistPage {
   results: Artist[];
 }
 
-export interface ArtistStat {
+export interface ArtistPlatformStat {
   code: string;
   label: string;
-  value: number;
-  trend: number[];
+  followers: number | null;
+  monthlyListeners: number | null;
+  streams: number | null;
+  views: number | null;
+  playlistReach: number | null;
 }
 
 export interface ArtistProfile {
@@ -179,7 +182,7 @@ export interface ArtistProfile {
   genres: string[];
   links: { code: string; label: string; url: string }[];
   markets: { primary: string | null; secondary: string | null };
-  stats: ArtistStat[];
+  platforms: ArtistPlatformStat[];
   latestRelease: {
     title: string;
     image: string | null;

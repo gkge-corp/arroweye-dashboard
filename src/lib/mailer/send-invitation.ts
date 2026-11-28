@@ -10,14 +10,15 @@ import {
   type InvitationLinks,
 } from "@/lib/mailer/invitation-template";
 import { buildRsvpLinks, createRsvpToken } from "@/lib/mailer/rsvp-token";
+import { resolveInvitationDesign } from "@/lib/mailer/invitation-design";
 import { readMailerImage } from "@/lib/storage/mailer-images";
-import type { InvitationFields } from "@/types/mailer";
+import type { InvitationFields, InvitationTextField } from "@/types/mailer";
 
 const MAX_FIELD_LENGTH = 200;
 const MAX_MESSAGE_LENGTH = 1_000;
 const HERO_IMAGE_CID = "invitation-hero@arroweye";
 
-const INVITATION_KEYS: (keyof InvitationFields)[] = [
+const INVITATION_KEYS: InvitationTextField[] = [
   "tagline",
   "title",
   "date",
@@ -30,15 +31,17 @@ const INVITATION_KEYS: (keyof InvitationFields)[] = [
 ];
 
 /** Keeps only known fields, as trimmed strings within their length limits. */
-export const toInvitationFields = (input: InvitationFields) =>
-  Object.fromEntries(
+export const toInvitationFields = (input: InvitationFields): InvitationFields => ({
+  ...(Object.fromEntries(
     INVITATION_KEYS.map((key) => [
       key,
       String(input?.[key] ?? "")
         .trim()
         .slice(0, key === "message" ? MAX_MESSAGE_LENGTH : MAX_FIELD_LENGTH),
     ]),
-  ) as unknown as InvitationFields;
+  ) as Record<InvitationTextField, string>),
+  design: resolveInvitationDesign(input?.design),
+});
 
 export interface InvitationSendContext extends SheetRef {
   fields: InvitationFields;
