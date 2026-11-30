@@ -35,6 +35,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { MovementPill } from "../../payments/component/SpinsTableComponent";
+import { formatUploadedAt } from "./radio-monitor-current-file";
 
 type RadioCharts = ReturnType<typeof useRadioMonitorCharts>;
 
@@ -96,7 +97,12 @@ function ChartCell({
   }
 }
 
-function StationPicker({ charts }: { charts: RadioCharts }) {
+interface ChartViewProps {
+  charts: RadioCharts;
+  uploadedAt?: string;
+}
+
+function StationPicker({ charts, uploadedAt }: ChartViewProps) {
   if (!charts.chart) return null;
 
   return (
@@ -126,6 +132,11 @@ function StationPicker({ charts }: { charts: RadioCharts }) {
           placeholder="Search song or artist…"
         />
       </div>
+      {uploadedAt && (
+        <p className="text-xs text-muted-foreground">
+          {formatUploadedAt(uploadedAt, "Last updated")}
+        </p>
+      )}
     </div>
   );
 }
@@ -212,7 +223,7 @@ function ChartTable({ charts }: { charts: RadioCharts }) {
 }
 
 // The picker sticks below the page header, and the table header below both.
-function ChartView({ charts }: { charts: RadioCharts }) {
+function ChartView({ charts, uploadedAt }: ChartViewProps) {
   const picker = useElementHeight<HTMLDivElement>();
 
   return (
@@ -227,7 +238,7 @@ function ChartView({ charts }: { charts: RadioCharts }) {
         ref={picker.ref}
         className="sticky top-[var(--radio-header-height,0px)] z-20 bg-background"
       >
-        <StationPicker charts={charts} />
+        <StationPicker charts={charts} uploadedAt={uploadedAt} />
       </div>
       <ChartTable charts={charts} />
     </div>
@@ -278,7 +289,7 @@ function ChartTableSkeleton() {
 const messageClassName =
   "rounded-[8px] border px-4 py-3 text-center text-sm text-muted-foreground";
 
-export function RadioMonitorChartTable() {
+export function RadioMonitorChartTable({ uploadedAt }: { uploadedAt?: string }) {
   const charts = useRadioMonitorCharts();
 
   return (
@@ -299,7 +310,7 @@ export function RadioMonitorChartTable() {
           No charts could be read from the uploaded files yet.
         </p>
       ) : (
-        <ChartView charts={charts} />
+        <ChartView charts={charts} uploadedAt={uploadedAt} />
       )}
     </section>
   );
