@@ -10,10 +10,10 @@ interface RadioMonitorCurrentFileProps {
   error?: string;
 }
 
-export const formatUploadedAt = (value: string) => {
+export const formatUploadedAt = (value: string, label = "Uploaded") => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Upload date unknown";
-  return `Uploaded ${format(date, "MMM d, yyyy 'at' h:mm a")} · ${formatDistanceToNow(date, { addSuffix: true })}`;
+  return `${label} ${format(date, "MMM d, yyyy 'at' h:mm a")} · ${formatDistanceToNow(date, { addSuffix: true })}`;
 };
 
 export function RadioMonitorCurrentFile({

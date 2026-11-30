@@ -14,7 +14,7 @@ export interface ArtistTopTrack {
   artists: string;
   image: string | null;
   playlists: number;
-  isCampaignSong: boolean;
+  isCampaignSong?: boolean;
 }
 
 export function useArtistTopTracks(query: ArtistQuery) {

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { ArtistAudienceCard } from "@/components/campaigns/artist-analytics/artist-audience-card";
+import { ArtistTopTracksCard } from "@/components/campaigns/artist-analytics/artist-top-tracks-card";
 import type { ArtistProfile } from "@/types/api";
 
 const releaseDate = (value: string) =>
@@ -57,21 +59,26 @@ export function Collaborations({ names }: { names: string[] }) {
   );
 }
 
-export function TopTracks({ tracks }: { tracks: ArtistProfile["topTracks"] }) {
+const cardClassName = "rounded-lg bg-neutral-800/60 p-5";
+
+/** Top tracks beside listener cities and countries, as on the campaign artist page. */
+export function ListeningSections({ profile }: { profile: ArtistProfile }) {
+  const { topTracks, audience } = profile;
+  const hasAudience = audience.cities.length > 0 || audience.countries.length > 0;
+  if (topTracks.length === 0 && !hasAudience) return null;
+
   return (
-    <Panel title="Top tracks">
-      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {tracks.map((track, index) => (
-          <li key={track.id} className="flex items-center gap-3">
-            <span className="w-5 text-right text-xs text-neutral-500">{index + 1}</span>
-            <Artwork src={track.image} size="size-11" />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-white">{track.title}</p>
-              <p className="truncate text-xs text-neutral-400">{track.artists}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </Panel>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {topTracks.length > 0 && (
+        <div className={cardClassName}>
+          <ArtistTopTracksCard tracks={topTracks} />
+        </div>
+      )}
+      {hasAudience && (
+        <div className={`${cardClassName} lg:col-span-2`}>
+          <ArtistAudienceCard cities={audience.cities} countries={audience.countries} />
+        </div>
+      )}
+    </div>
   );
 }

@@ -190,7 +190,17 @@ export interface ArtistProfile {
     artists: string;
   } | null;
   collaborators: string[];
-  topTracks: { id: string; title: string; artists: string; image: string | null }[];
+  topTracks: {
+    id: string;
+    title: string;
+    artists: string;
+    image: string | null;
+    playlists: number;
+  }[];
+  audience: {
+    cities: { city: string; countryCode: string; country: string; listeners: number }[];
+    countries: { code: string; country: string; listeners: number }[];
+  };
 }
 
 export interface ArtistPageData extends Artist {

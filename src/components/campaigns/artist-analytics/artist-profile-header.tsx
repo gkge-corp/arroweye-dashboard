@@ -59,6 +59,22 @@ export function ArtistProfileHeader({
             </Link>
 
             <div className="mt-auto min-w-0 space-y-2">
+              {loading ? (
+                <Skeleton className="mb-2 size-24 rounded-full bg-white/10 md:size-32" />
+              ) : (
+                <Avatar className="mb-2 size-24 ring-2 ring-white/20 md:size-32">
+                  {artist?.avatar && (
+                    <AvatarImage
+                      src={artist.avatar}
+                      alt={name}
+                      className="object-cover"
+                    />
+                  )}
+                  <AvatarFallback className="text-3xl">
+                    {name.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+              )}
               <p className="text-xs font-medium uppercase tracking-wider text-white/70">
                 Artist analytics
               </p>

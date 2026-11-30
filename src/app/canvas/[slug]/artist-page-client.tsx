@@ -7,8 +7,9 @@ import { FollowerGrowthCard } from "@/components/campaigns/artist-analytics/foll
 
 import { ArtistBio } from "./_components/artist-bio";
 import { DETAILS_ID, ProfileHero } from "./_components/profile-hero";
-import { Collaborations, LatestRelease, TopTracks } from "./_components/profile-sections";
+import { Collaborations, LatestRelease, ListeningSections } from "./_components/profile-sections";
 import { ProfileSidebar } from "./_components/profile-sidebar";
+import { useArtistBio } from "./hooks/use-artist-bio";
 import { useArtistGrowth } from "./hooks/use-artist-growth";
 import { useArtistPage } from "./hooks/use-artist-page";
 
@@ -28,6 +29,7 @@ function PageMessage({ children }: { children: string }) {
 export default function ArtistPageClient({ slug }: { slug: string }) {
   const { artist, profile, isLoading, isNotFound, isError } = useArtistPage(slug);
   const growth = useArtistGrowth(slug, Boolean(profile));
+  const { bio, isBioLoading } = useArtistBio(slug, profile?.bio ?? null, Boolean(profile));
 
   return (
     <div className="dark min-h-screen bg-neutral-900">
@@ -55,7 +57,15 @@ export default function ArtistPageClient({ slug }: { slug: string }) {
             <ProfileSidebar artist={artist} />
 
             <div className="min-w-0 space-y-6">
-              {profile?.bio && <ArtistBio bio={profile.bio} />}
+              {isBioLoading ? (
+                <div className="space-y-2">
+                  <div className="h-4 w-full animate-pulse rounded bg-neutral-800" />
+                  <div className="h-4 w-11/12 animate-pulse rounded bg-neutral-800" />
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-neutral-800" />
+                </div>
+              ) : (
+                bio && <ArtistBio bio={bio} />
+              )}
 
               {profile && (
                 <>
@@ -81,7 +91,7 @@ export default function ArtistPageClient({ slug }: { slug: string }) {
 
               {profile?.latestRelease && <LatestRelease release={profile.latestRelease} />}
               {profile && profile.collaborators.length > 0 && <Collaborations names={profile.collaborators} />}
-              {profile && profile.topTracks.length > 0 && <TopTracks tracks={profile.topTracks} />}
+              {profile && <ListeningSections profile={profile} />}
             </div>
           </div>
         )}

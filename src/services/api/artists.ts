@@ -35,6 +35,17 @@ export const getArtistFollowerHistory = async (
     skipErrorHandling: true,
   });
 
+// The page falls back to the provider bio when this fails, so there's no toast.
+export const getArtistBio = async (
+  slug: string,
+): Promise<{ bio: string | null }> =>
+  apiRequest<{ bio: string | null }>({
+    method: "GET",
+    url: `/api/artists/${encodeURIComponent(slug)}/bio`,
+    requireToken: false,
+    skipErrorHandling: true,
+  });
+
 // The page hides the summary when it fails, so there's no toast.
 export const getArtistSummary = async (
   slug: string,

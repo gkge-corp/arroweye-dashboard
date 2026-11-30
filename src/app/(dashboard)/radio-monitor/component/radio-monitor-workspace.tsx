@@ -39,7 +39,7 @@ function EmptyRadioMonitor() {
 
 const HEADER_HEIGHT = 64;
 
-function RadioMonitorChartView() {
+function RadioMonitorChartView({ uploadedAt }: { uploadedAt?: string }) {
   const { sentinelRef, isSticky } = useStickyHeader();
 
   return (
@@ -68,7 +68,7 @@ function RadioMonitorChartView() {
           )}
         </div>
       </div>
-      <RadioMonitorChartTable />
+      <RadioMonitorChartTable uploadedAt={uploadedAt} />
     </div>
   );
 }
@@ -80,5 +80,5 @@ export function RadioMonitorWorkspace() {
   // lookup fails and its error needs the room.
   if (!isLoadingFile && !currentFile) return <EmptyRadioMonitor />;
 
-  return <RadioMonitorChartView />;
+  return <RadioMonitorChartView uploadedAt={currentFile?.uploadedAt} />;
 }
