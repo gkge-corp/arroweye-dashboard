@@ -15,6 +15,7 @@ export interface ArtistEpk {
 
 export interface EpkStat {
   label: string;
+  description: string;
   value: number;
   color: [number, number, number];
 }
@@ -33,21 +34,29 @@ const sum = (
 export const readEpkStats = (platforms: ArtistPlatformStats[]): EpkStat[] => [
   {
     label: "Lifetime Streams",
+    description:
+      "Estimated streams across the major DSPs, updated quarterly.",
     value: sum(platforms, (platform) => platform.streams),
     color: [234, 88, 12],
   },
   {
     label: "Lifetime Views",
+    description:
+      "Estimated views of the artist's YouTube videos, updated quarterly.",
     value: sum(platforms, (platform) => platform.views),
     color: [219, 39, 119],
   },
   {
     label: "Audience Reach",
+    description:
+      "Estimated followers across the major social platforms, updated quarterly.",
     value: sum(platforms, (platform) => platform.followers),
     color: [147, 51, 234],
   },
   {
     label: "Subscribers",
+    description:
+      "Estimated subscribers to the artist's YouTube channel, updated quarterly.",
     value: platforms.find((platform) => platform.code === "youtube")?.followers ?? 0,
     color: [202, 138, 4],
   },

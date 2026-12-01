@@ -17,7 +17,7 @@ const menuItems = [
   },
   {
     name: "Canvas",
-    img: "https://res.cloudinary.com/dyueswnzk/image/upload/v1758701304/sds_nzwm72_m4pzcw.svg",
+    img: "/canvas.svg",
     url: "/canvas",
   },
   {

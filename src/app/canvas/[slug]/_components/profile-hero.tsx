@@ -31,7 +31,8 @@ export function ProfileHero({
       <BlurredCover
         imageUrl={imageUrl}
         className="h-svh"
-        overlayClassName="bg-gradient-to-t from-background via-transparent to-black/40"
+        overlayClassName="bg-gradient-to-b from-black/40 via-transparent to-transparent"
+        fadeBottom
       >
         <div
           style={hero.contentStyle}

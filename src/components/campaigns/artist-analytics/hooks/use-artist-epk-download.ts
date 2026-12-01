@@ -25,16 +25,20 @@ const saveArtistEpk = async (epk: ArtistEpk) => {
 export function useEpkDownload(loadEpk: (() => Promise<ArtistEpk>) | null) {
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const downloadEpk = async () => {
-    if (!loadEpk || isDownloading) return;
+  /** A cover data URL replaces the artist's photo on the first page. */
+  const downloadEpk = async (cover: string | null = null) => {
+    if (!loadEpk || isDownloading) return false;
     setIsDownloading(true);
     try {
-      await saveArtistEpk(await loadEpk());
+      const epk = await loadEpk();
+      await saveArtistEpk(cover ? { ...epk, photo: cover } : epk);
+      return true;
     } catch (error) {
       console.error("EPK download failed:", error);
       toast.error(
         error instanceof Error ? error.message : "Could not create the EPK.",
       );
+      return false;
     } finally {
       setIsDownloading(false);
     }

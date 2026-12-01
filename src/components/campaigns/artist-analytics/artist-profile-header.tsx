@@ -45,9 +45,8 @@ export function ArtistProfileHeader({
         <BlurredCover
           imageUrl={artist?.avatar}
           className="h-[70svh] min-h-[420px]"
+          fadeBottom
         >
-          {/* Fades the photo into the page below; the text sits above the fade so it stays on the photo. */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
           <div
             style={hero.contentStyle}
             className="relative flex flex-1 flex-col pb-32 pt-20"
