@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { isPlatformStaff } from "@/lib/admin-access";
-import { getAuthorizedStaff } from "@/lib/server/get-authorized-staff";
+import { getCurrentUser } from "@/lib/server/get-authorized-staff";
 import { AdminNav } from "./_components/admin-nav";
 
 export const metadata: Metadata = {
@@ -10,8 +10,9 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+// Platform role alone decides access, whatever the account type.
 const hasAdminAccess = () =>
-  getAuthorizedStaff()
+  getCurrentUser()
     .then(isPlatformStaff)
     .catch((error: unknown) => {
       console.error("Admin access check failed:", error);
