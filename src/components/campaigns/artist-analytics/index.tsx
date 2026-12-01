@@ -2,16 +2,20 @@
 
 import type { ReactNode } from "react";
 
+import { ArtistBio, ArtistBioSkeleton } from "@/components/artist-bio";
+
 import { ArtistAudienceCard } from "./artist-audience-card";
 import { ArtistProfileHeader } from "./artist-profile-header";
 import { ArtistStatsGrid } from "./artist-stats-grid";
 import { ArtistTopTracksCard } from "./artist-top-tracks-card";
+import { DownloadEpkButton } from "./download-epk-button";
 import { FollowerGrowthCard } from "./follower-growth-card";
 import {
   BottomDock,
   type BottomDockProps,
 } from "../campaign-insights/bottom-dock";
 import { useArtistAnalytics } from "./hooks/use-artist-analytics";
+import { useArtistEpkDownload } from "./hooks/use-artist-epk-download";
 import { useArtistReportSend } from "./hooks/use-artist-report-send";
 
 interface ArtistAnalyticsProps {
@@ -39,6 +43,7 @@ export default function ArtistAnalytics({
     artist: artistName,
   });
   const sendReport = useArtistReportSend(campaignId);
+  const epk = useArtistEpkDownload({ isrc, artist: artistName });
 
   return (
     <div>
@@ -50,6 +55,14 @@ export default function ArtistAnalytics({
         loading={analytics.isProfileLoading}
       >
         {members}
+        {!analytics.profileError && (
+          <div className="pt-4">
+            <DownloadEpkButton
+              onClick={epk.downloadEpk}
+              loading={epk.isDownloading}
+            />
+          </div>
+        )}
       </ArtistProfileHeader>
 
       <div className="mt-[60px] space-y-[20px]">
@@ -59,6 +72,12 @@ export default function ArtistAnalytics({
           </div>
         ) : (
           <>
+            {analytics.isArtistBioLoading ? (
+              <ArtistBioSkeleton />
+            ) : (
+              analytics.artistBio && <ArtistBio bio={analytics.artistBio} />
+            )}
+
             <ArtistStatsGrid
               platforms={analytics.profile?.platforms ?? []}
               growth={analytics.followerGrowth}

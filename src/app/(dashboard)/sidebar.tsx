@@ -23,6 +23,7 @@ import {
   mdiCog,
   mdiRadio,
   mdiRadioTower,
+  mdiShieldAccountOutline,
 } from "@mdi/js";
 
 import {
@@ -60,6 +61,7 @@ import { cn } from "@/lib/utils";
 import { ToolsMenuItems } from "@/components/tools-menu-items";
 import { useAuth } from "@/context/auth-session";
 import { canManageRadioMonitor } from "@/lib/radio-monitor/radio-monitor-access";
+import { isPlatformStaff } from "@/lib/admin-access";
 
 type NavItemProps = {
   href?: string;
@@ -420,6 +422,15 @@ const CampaignsSidebarContent = () => {
                     label="Radio Monitor"
                     active={isActive("/radio-monitor")}
                     icon={<Icon path={mdiRadioTower} size={0.85} />}
+                  />
+                )}
+
+                {isPlatformStaff(user) && (
+                  <NavItem
+                    href="/admin"
+                    label="Admin"
+                    active={isActive("/admin")}
+                    icon={<Icon path={mdiShieldAccountOutline} size={0.85} />}
                   />
                 )}
 

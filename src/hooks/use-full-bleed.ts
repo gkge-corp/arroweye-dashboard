@@ -12,7 +12,9 @@ const MIN_INSET = 20;
  * `style` goes on the stretched element; `contentStyle` on its inner content,
  * padding it back in line with the page column.
  */
-export function useFullBleed<T extends HTMLElement>() {
+export function useFullBleed<T extends HTMLElement>({
+  toTop = false,
+}: { toTop?: boolean } = {}) {
   const ref = useRef<T>(null);
   const [style, setStyle] = useState<CSSProperties>();
   const [contentStyle, setContentStyle] = useState<CSSProperties>();
@@ -30,7 +32,20 @@ export function useFullBleed<T extends HTMLElement>() {
       const parentBox = parent.getBoundingClientRect();
       const left = parentBox.left - containerBox.left;
       const right = containerBox.right - parentBox.right;
-      setStyle({ width: containerBox.width, marginLeft: -left });
+      // `toTop` also pulls the element up over the top nav to the scroll area's top edge.
+      // Measured from the element itself, minus the margin already applied: a
+      // negative top margin collapses through the parent, so the parent's top moves too.
+      const appliedMargin = parseFloat(getComputedStyle(element).marginTop) || 0;
+      const top =
+        element.getBoundingClientRect().top -
+        appliedMargin -
+        containerBox.top +
+        container.scrollTop;
+      setStyle({
+        width: containerBox.width,
+        marginLeft: -left,
+        ...(toTop ? { marginTop: -top } : {}),
+      });
       // Below the max width the page column touches the edge; keep text off it.
       setContentStyle({
         paddingLeft: Math.max(left, MIN_INSET),
@@ -42,7 +57,7 @@ export function useFullBleed<T extends HTMLElement>() {
     const observer = new ResizeObserver(update);
     observer.observe(container);
     return () => observer.disconnect();
-  }, []);
+  }, [toTop]);
 
   return { ref, style, contentStyle };
 }

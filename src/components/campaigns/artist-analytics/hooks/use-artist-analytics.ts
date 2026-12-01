@@ -6,6 +6,7 @@ import { DEFAULT_FOLLOWER_RANGE } from "@/lib/music-analytics/artist/follower-gr
 
 import type { ArtistQuery } from "./fetch-artist-analytics";
 import { useArtistAudience } from "./use-artist-audience";
+import { useArtistBio } from "./use-artist-bio";
 import {
   useArtistFollowerHistory,
   type FollowerRange,
@@ -29,6 +30,7 @@ export function useArtistAnalytics(campaignId: string, query: ArtistQuery) {
     setFollowerRange,
     followerGrowth,
     ...useArtistProfile(query),
+    ...useArtistBio(query),
     ...followerHistory,
     ...useArtistSummary(campaignId, followerRange, Boolean(query.isrc)),
     ...useArtistTopTracks(query),
