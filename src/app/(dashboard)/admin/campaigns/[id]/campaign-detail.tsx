@@ -9,6 +9,8 @@ import { AdminAuditLog } from "../../_components/admin-audit-log";
 import {
   AdminDetailShell,
   AdminFieldGrid,
+  AdminRow,
+  AdminRowList,
   AdminSaveBar,
   AdminSection,
   AdminSelectField,
@@ -16,6 +18,7 @@ import {
   AdminTextField,
 } from "../../_components/admin-fields";
 import { formatAdminDate } from "../../_components/admin-format";
+import { AdminStatusBadge, AdminTag } from "../../_components/admin-status-badge";
 import { CAMPAIGN_STATUS_OPTIONS } from "../campaign-options";
 
 function AddMemberForm({ onAdd, disabled }: { onAdd: (email: string, onDone: () => void) => void; disabled: boolean }) {
@@ -35,9 +38,9 @@ function AddMemberForm({ onAdd, disabled }: { onAdd: (email: string, onDone: () 
         onChange={(event) => setEmail(event.target.value)}
         placeholder="user@example.com"
         aria-label="Member email"
-        className="h-8 w-56 rounded-lg border border-input bg-background px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        className="h-9 w-56 rounded-full border border-input bg-background px-4 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
       />
-      <Button type="submit" size="lg" disabled={disabled || !email.trim()}>
+      <Button type="submit" className="h-9 rounded-full px-4 text-sm" disabled={disabled || !email.trim()}>
         Add
       </Button>
     </form>
@@ -62,7 +65,7 @@ export function CampaignDetail({ id }: { id: number }) {
       subtitle={
         campaign && (
           <>
-            {campaign.kind} · {campaign.code || "No code"} · Created {formatAdminDate(campaign.created)} · Owner{" "}
+            {campaign.code || "No code"} · Created {formatAdminDate(campaign.created)} · Owner{" "}
             <Link href={`/admin/organizations/${campaign.owner_org.id}`} className="underline">
               {campaign.owner_org.name || "Untitled"}
             </Link>
@@ -77,6 +80,20 @@ export function CampaignDetail({ id }: { id: number }) {
             )}
           </>
         )
+      }
+      badges={
+        campaign && (
+          <>
+            <AdminTag>{campaign.kind}</AdminTag>
+            <AdminTag>{campaign.status}</AdminTag>
+            {campaign.archived ? <AdminTag>Archived</AdminTag> : <AdminStatusBadge active={campaign.is_active} />}
+          </>
+        )
+      }
+      aside={
+        <AdminSection title="History">
+          <AdminAuditLog entity="campaign" entityId={id} />
+        </AdminSection>
       }
       isLoading={isLoading}
       isError={isError}
@@ -124,32 +141,26 @@ export function CampaignDetail({ id }: { id: number }) {
         title={`Members (${campaign?.members.length ?? 0})`}
         action={<AddMemberForm onAdd={addMember} disabled={isSaving} />}
       >
-        {campaign?.members.length === 0 && <p className="text-sm text-muted-foreground">No members yet.</p>}
-        <ul className="divide-y divide-border">
+        <AdminRowList isEmpty={!campaign?.members.length} empty="No members yet.">
           {campaign?.members.map((member) => (
-            <li key={member.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-              <Link href={`/admin/users/${member.id}`} className="hover:underline">
+            <AdminRow key={member.id}>
+              <Link href={`/admin/users/${member.id}`} className="min-w-0 hover:underline">
                 <span className="font-medium">{member.email}</span>
-                <span className="ml-2 text-muted-foreground">
-                  {`${member.first_name} ${member.last_name}`.trim()}
-                </span>
+                <span className="ml-2 text-muted-foreground">{`${member.first_name} ${member.last_name}`.trim()}</span>
               </Link>
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-lg"
+                className="rounded-full text-muted-foreground"
                 aria-label={`Remove ${member.email}`}
                 disabled={isSaving}
                 onClick={() => removeMember(member.id)}
               >
                 <X />
               </Button>
-            </li>
+            </AdminRow>
           ))}
-        </ul>
-      </AdminSection>
-
-      <AdminSection title="History">
-        <AdminAuditLog entity="campaign" entityId={id} />
+        </AdminRowList>
       </AdminSection>
     </AdminDetailShell>
   );

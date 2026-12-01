@@ -1,12 +1,11 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { useAdminList } from "@/hooks/admin/use-admin-list";
 import type { AdminUser } from "@/types/admin";
 import { ACTIVE_OPTIONS, AdminFilterSelect } from "../_components/admin-filter-select";
 import { formatAdminDate } from "../_components/admin-format";
 import { type AdminColumn, AdminListView } from "../_components/admin-list-view";
-import { AdminStatusBadge } from "../_components/admin-status-badge";
+import { AdminStatusBadge, AdminTag } from "../_components/admin-status-badge";
 
 const ROLE_FILTER_OPTIONS = [
   { value: "admin", label: "Admin" },
@@ -21,7 +20,7 @@ const COLUMNS: AdminColumn<AdminUser>[] = [
   { header: "Name", cell: fullName },
   {
     header: "Platform role",
-    cell: (user) => (user.platform_role ? <Badge variant="outline">{user.platform_role}</Badge> : "—"),
+    cell: (user) => (user.platform_role ? <AdminTag>{user.platform_role}</AdminTag> : "—"),
   },
   { header: "Status", cell: (user) => <AdminStatusBadge active={user.is_active} /> },
   { header: "Joined", cell: (user) => formatAdminDate(user.date_joined) },

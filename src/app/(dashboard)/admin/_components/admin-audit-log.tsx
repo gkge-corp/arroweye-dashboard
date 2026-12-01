@@ -19,7 +19,7 @@ function AuditChanges({ entry }: { entry: AdminAuditEntry }) {
   if (keys.length === 0) return null;
 
   return (
-    <ul className="mt-2 space-y-1 text-xs">
+    <ul className="mt-2 space-y-1 rounded-lg bg-muted/50 px-3 py-2 text-xs">
       {keys.map((key) => (
         <li key={key} className="flex flex-wrap gap-x-1.5">
           <span className="text-muted-foreground">{humanizeKey(key)}:</span>
@@ -49,22 +49,22 @@ export function AdminAuditLog({ entity, entityId }: { entity?: string; entityId?
   const { data, isLoading, setPage } = useAdminAuditLog(entity, entityId);
   const showEntity = entity === undefined;
 
-  if (isLoading) return <Skeleton className="h-24 w-full rounded-lg" />;
+  if (isLoading) return <Skeleton className="h-24 w-full rounded-[12px]" />;
   if (!data || data.count === 0) return <p className="text-sm text-muted-foreground">No changes recorded yet.</p>;
 
   return (
     <div>
       <ol className="divide-y divide-border">
         {data.results.map((entry) => (
-          <li key={entry.id} className="py-3 text-sm">
+          <li key={entry.id} className="py-3 text-sm first:pt-0 last:pb-0">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               {showEntity && <EntityLink entry={entry} />}
-              <span>{humanizeKey(entry.action)}</span>
-              <span className="text-muted-foreground">by {entry.actor.email}</span>
+              <span className="font-medium">{humanizeKey(entry.action)}</span>
               <time className="ml-auto text-xs text-muted-foreground" dateTime={entry.created_at}>
                 {formatAdminDateTime(entry.created_at)}
               </time>
             </div>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">by {entry.actor.email}</p>
             <AuditChanges entry={entry} />
           </li>
         ))}

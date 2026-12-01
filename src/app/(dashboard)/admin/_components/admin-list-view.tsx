@@ -1,16 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Table, type TableHeader, type TableRow } from "@/components/campaigns/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { TableSearchInput } from "@/components/table-search-input";
 import { cn } from "@/lib/utils";
 import type { AdminPage } from "@/types/admin";
@@ -19,7 +13,6 @@ import { AdminPagination } from "./admin-pagination";
 export interface AdminColumn<T> {
   header: string;
   cell: (row: T) => ReactNode;
-  className?: string;
 }
 
 interface AdminListViewProps<T> {
@@ -39,6 +32,27 @@ interface AdminListViewProps<T> {
 
 const LOADING_ROWS = 8;
 
+const toHeaders = <T,>(columns: AdminColumn<T>[]): TableHeader[] =>
+  columns.map((column) => ({
+    content: column.header,
+    className: "whitespace-nowrap",
+  }));
+
+const skeletonRows = (columnCount: number): TableRow[] =>
+  Array.from({ length: LOADING_ROWS }, (_, rowIndex) => ({
+    id: `admin-skeleton-${rowIndex}`,
+    data: Array.from({ length: columnCount }, (_, columnIndex) => (
+      <Skeleton
+        key={columnIndex}
+        aria-hidden="true"
+        className={cn(
+          "h-5 max-w-full",
+          columnIndex === 0 ? "w-36 bg-white/35" : "w-24 bg-muted-foreground/20",
+        )}
+      />
+    )),
+  }));
+
 export function AdminListView<T>({
   searchPlaceholder,
   search,
@@ -55,68 +69,42 @@ export function AdminListView<T>({
 }: AdminListViewProps<T>) {
   const router = useRouter();
 
+  const rows: TableRow[] = isLoading
+    ? skeletonRows(columns.length)
+    : (data?.results ?? []).map((row) => ({
+        id: rowKey(row),
+        onClick: () => router.push(rowHref(row)),
+        data: columns.map((column, index) =>
+          // The first cell is a real link so rows can be opened from the keyboard.
+          index === 0 ? (
+            <Link href={rowHref(row)} onClick={(event) => event.stopPropagation()} className="outline-none focus-visible:underline">
+              {column.cell(row)}
+            </Link>
+          ) : (
+            column.cell(row)
+          ),
+        ),
+      }));
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <TableSearchInput value={search} onChange={onSearchChange} placeholder={searchPlaceholder} />
+      <div className="flex flex-wrap items-center gap-[10px]">
+        <TableSearchInput value={search} onChange={onSearchChange} placeholder={searchPlaceholder} className="grow sm:max-w-sm" />
         {filters}
         {actions && <div className="ml-auto">{actions}</div>}
       </div>
 
-      <div
-        className={cn(
-          "rounded-xl border border-border transition-opacity",
-          isFetching && !isLoading && "opacity-60",
-        )}
-      >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {columns.map((column) => (
-                <TableHead key={column.header} className={column.className}>
-                  {column.header}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading &&
-              Array.from({ length: LOADING_ROWS }, (_, index) => (
-                <TableRow key={index}>
-                  {columns.map((column) => (
-                    <TableCell key={column.header}>
-                      <Skeleton className="h-4 w-24" />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-
-            {!isLoading && data?.results.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="py-16 text-center text-muted-foreground">
-                  Nothing matches these filters.
-                </TableCell>
-              </TableRow>
-            )}
-
-            {data?.results.map((row) => (
-              <TableRow
-                key={rowKey(row)}
-                onClick={() => router.push(rowHref(row))}
-                className="cursor-pointer"
-              >
-                {columns.map((column) => (
-                  <TableCell key={column.header} className={column.className}>
-                    {column.cell(row)}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <div className={cn("transition-opacity", isFetching && !isLoading && "opacity-60")}>
+        <Table
+          className="lg:overflow-x-auto"
+          highlightFirstCell
+          headers={toHeaders(columns)}
+          rows={rows}
+          emptyState={<p className="py-12 text-base">Nothing matches these filters.</p>}
+        />
       </div>
 
-      {data && (
+      {data && data.pages > 0 && (
         <AdminPagination page={data.page} pages={data.pages} count={data.count} onPageChange={onPageChange} />
       )}
     </div>

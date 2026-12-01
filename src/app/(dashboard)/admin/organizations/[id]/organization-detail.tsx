@@ -9,6 +9,8 @@ import { AdminSelect } from "../../_components/admin-filter-select";
 import {
   AdminDetailShell,
   AdminFieldGrid,
+  AdminRow,
+  AdminRowList,
   AdminSaveBar,
   AdminSection,
   AdminSelectField,
@@ -16,7 +18,10 @@ import {
   AdminTextField,
 } from "../../_components/admin-fields";
 import { formatAdminDate } from "../../_components/admin-format";
+import { AdminStatusBadge, AdminTag } from "../../_components/admin-status-badge";
 import { MEMBER_ROLE_OPTIONS, ORGANIZATION_KIND_OPTIONS } from "../organization-options";
+
+type MemberPatch = Partial<Pick<AdminOrganizationMember, "role" | "is_active" | "receives_reports">>;
 
 function MemberRow({
   member,
@@ -25,43 +30,43 @@ function MemberRow({
 }: {
   member: AdminOrganizationMember;
   disabled: boolean;
-  onChange: (patch: Partial<Pick<AdminOrganizationMember, "role" | "is_active" | "receives_reports">>) => void;
+  onChange: (patch: MemberPatch) => void;
 }) {
   return (
-    <tr className="border-b border-border last:border-0">
-      <td className="py-2.5 pr-3">
+    <AdminRow>
+      <div className="min-w-0">
         <Link href={`/admin/users/${member.user.id}`} className="font-medium hover:underline">
           {member.display_name || member.user.email}
         </Link>
-        <p className="text-xs text-muted-foreground">{member.user.email}</p>
-      </td>
-      <td className="py-2.5 pr-3">
+        <p className="truncate text-xs text-muted-foreground">{member.user.email}</p>
+      </div>
+      <div className="flex items-center gap-4">
         <AdminSelect
           aria-label={`Role for ${member.user.email}`}
           value={member.role}
           options={MEMBER_ROLE_OPTIONS}
           onChange={(role) => onChange({ role: role as MemberRole })}
           disabled={disabled}
-          className="h-8 w-32 rounded-lg text-xs"
+          className="h-8 w-28 rounded-full text-xs"
         />
-      </td>
-      <td className="py-2.5 pr-3">
-        <Switch
-          aria-label={`Reports for ${member.user.email}`}
-          checked={member.receives_reports}
-          onCheckedChange={(checked) => onChange({ receives_reports: checked })}
-          disabled={disabled}
-        />
-      </td>
-      <td className="py-2.5">
-        <Switch
-          aria-label={`Active membership for ${member.user.email}`}
-          checked={member.is_active}
-          onCheckedChange={(checked) => onChange({ is_active: checked })}
-          disabled={disabled}
-        />
-      </td>
-    </tr>
+        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          Reports
+          <Switch
+            checked={member.receives_reports}
+            onCheckedChange={(checked) => onChange({ receives_reports: checked })}
+            disabled={disabled}
+          />
+        </label>
+        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          Active
+          <Switch
+            checked={member.is_active}
+            onCheckedChange={(checked) => onChange({ is_active: checked })}
+            disabled={disabled}
+          />
+        </label>
+      </div>
+    </AdminRow>
   );
 }
 
@@ -75,6 +80,20 @@ export function OrganizationDetail({ id }: { id: number }) {
       backLabel="All organizations"
       title={organization?.name || "Untitled organization"}
       subtitle={organization && `Created ${formatAdminDate(organization.created)} · ${organization.phone || "No phone"}`}
+      badges={
+        organization && (
+          <>
+            <AdminTag>{organization.kind}</AdminTag>
+            <AdminStatusBadge active={organization.verified} activeLabel="Verified" inactiveLabel="Unverified" />
+            <AdminStatusBadge active={organization.is_active} />
+          </>
+        )
+      }
+      aside={
+        <AdminSection title="History">
+          <AdminAuditLog entity="organization" entityId={id} />
+        </AdminSection>
+      }
       isLoading={isLoading}
       isError={isError}
     >
@@ -120,32 +139,16 @@ export function OrganizationDetail({ id }: { id: number }) {
       </AdminSection>
 
       <AdminSection title={`Members (${organization?.members.length ?? 0})`}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-muted-foreground">
-              <tr className="border-b border-border">
-                <th className="pb-2 font-medium">Member</th>
-                <th className="pb-2 font-medium">Role</th>
-                <th className="pb-2 font-medium">Reports</th>
-                <th className="pb-2 font-medium">Active</th>
-              </tr>
-            </thead>
-            <tbody>
-              {organization?.members.map((member) => (
-                <MemberRow
-                  key={member.id}
-                  member={member}
-                  disabled={isSaving}
-                  onChange={(patch) => updateMember(member.id, patch)}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </AdminSection>
-
-      <AdminSection title="History">
-        <AdminAuditLog entity="organization" entityId={id} />
+        <AdminRowList isEmpty={!organization?.members.length} empty="No members yet.">
+          {organization?.members.map((member) => (
+            <MemberRow
+              key={member.id}
+              member={member}
+              disabled={isSaving}
+              onChange={(patch) => updateMember(member.id, patch)}
+            />
+          ))}
+        </AdminRowList>
       </AdminSection>
     </AdminDetailShell>
   );
