@@ -2,6 +2,7 @@ import { GState, jsPDF } from "jspdf";
 
 import {
   formatEpkValue,
+  BAR_PATTERN,
   readEpkStats,
   type ArtistEpk,
   type EpkStat,
@@ -22,12 +23,6 @@ const PILL_PADDING = 16;
 const PILL_GAP = 10;
 const BIO_WIDTH = 540;
 const BIO_MAX_LINES = 22;
-
-// The stat cards' bars are decoration, as in the reference design, not a data series.
-const BAR_PATTERN = [
-  0.55, 0.5, 0.45, 0.6, 0.52, 0.7, 0.66, 0.62, 0.58, 0.6, 0.54, 0.5, 0.46,
-  0.48, 0.44, 0.5, 0.56, 0.6, 0.64, 0.58, 0.52, 0.5, 0.56, 0.62, 0.7, 0.8,
-];
 
 interface Ctx {
   doc: jsPDF;

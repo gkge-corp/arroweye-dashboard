@@ -9,6 +9,8 @@ import { ArtistProfileHeader } from "./artist-profile-header";
 import { ArtistStatsGrid } from "./artist-stats-grid";
 import { ArtistTopTracksCard } from "./artist-top-tracks-card";
 import { DownloadEpkButton } from "./download-epk-button";
+import { AnalyticsAccordion } from "./analytics-accordion";
+import { EpkStatsRow } from "./epk-stats-row";
 import { FollowerGrowthCard } from "./follower-growth-card";
 import {
   BottomDock,
@@ -53,16 +55,16 @@ export default function ArtistAnalytics({
         fallbackName={artistName}
         artist={analytics.profile?.artist}
         loading={analytics.isProfileLoading}
-      >
-        {members}
-        {!analytics.profileError && (
-          <div className="pt-4">
+        action={
+          !analytics.profileError && (
             <DownloadEpkButton
               onClick={epk.downloadEpk}
               loading={epk.isDownloading}
             />
-          </div>
-        )}
+          )
+        }
+      >
+        {members}
       </ArtistProfileHeader>
 
       <div className="mt-[60px] space-y-[20px]">
@@ -78,13 +80,19 @@ export default function ArtistAnalytics({
               analytics.artistBio && <ArtistBio bio={analytics.artistBio} />
             )}
 
-            <ArtistStatsGrid
-              platforms={analytics.profile?.platforms ?? []}
-              growth={analytics.followerGrowth}
-              growthDays={analytics.followerRange}
-              growthLoading={analytics.isFollowerHistoryLoading}
-              loading={analytics.isProfileLoading}
-            />
+            {analytics.profile && (
+              <EpkStatsRow platforms={analytics.profile.platforms} />
+            )}
+
+            <AnalyticsAccordion label="Platform stats">
+              <ArtistStatsGrid
+                platforms={analytics.profile?.platforms ?? []}
+                growth={analytics.followerGrowth}
+                growthDays={analytics.followerRange}
+                growthLoading={analytics.isFollowerHistoryLoading}
+                loading={analytics.isProfileLoading}
+              />
+            </AnalyticsAccordion>
 
             <FollowerGrowthCard
               platforms={analytics.followerPlatforms}

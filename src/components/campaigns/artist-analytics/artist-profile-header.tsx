@@ -19,6 +19,7 @@ interface ArtistProfileHeaderProps {
   fallbackName?: string;
   artist?: ArtistProfile["artist"];
   loading?: boolean;
+  action?: ReactNode;
   children?: ReactNode;
 }
 
@@ -28,6 +29,7 @@ export function ArtistProfileHeader({
   fallbackName,
   artist,
   loading = false,
+  action,
   children,
 }: ArtistProfileHeaderProps) {
   const name = artist?.name || fallbackName || "Artist";
@@ -58,37 +60,42 @@ export function ArtistProfileHeader({
               {campaignTitle ? `Back to ${campaignTitle}` : "Back to campaign"}
             </Link>
 
-            <div className="mt-auto min-w-0 space-y-2">
-              {loading ? (
-                <Skeleton className="mb-2 size-24 rounded-full bg-white/10 md:size-32" />
-              ) : (
-                <Avatar className="mb-2 size-24 ring-2 ring-white/20 md:size-32">
-                  {artist?.avatar && (
-                    <AvatarImage
-                      src={artist.avatar}
-                      alt={name}
-                      className="object-cover"
-                    />
-                  )}
-                  <AvatarFallback className="text-3xl">
-                    {name.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              )}
-              <p className="text-xs font-medium uppercase tracking-wider text-white/70">
-                Artist analytics
-              </p>
-              {loading ? (
-                <Skeleton className="h-12 w-72 max-w-full bg-white/10" />
-              ) : (
-                <h1 className="truncate text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">
-                  {name}
-                </h1>
-              )}
-              {genres && (
-                <p className="truncate text-sm text-white/80">{genres}</p>
-              )}
-              {children && <div className="pt-3 font-SansFlex">{children}</div>}
+            <div className="mt-auto flex items-end justify-between gap-6">
+              <div className="min-w-0 space-y-2">
+                {loading ? (
+                  <Skeleton className="mb-2 size-24 rounded-full bg-white/10 md:size-32" />
+                ) : (
+                  <Avatar className="mb-2 size-24 ring-2 ring-white/20 md:size-32">
+                    {artist?.avatar && (
+                      <AvatarImage
+                        src={artist.avatar}
+                        alt={name}
+                        className="object-cover"
+                      />
+                    )}
+                    <AvatarFallback className="text-3xl">
+                      {name.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                )}
+                <p className="text-xs font-medium uppercase tracking-wider text-white/70">
+                  Artist analytics
+                </p>
+                {loading ? (
+                  <Skeleton className="h-12 w-72 max-w-full bg-white/10" />
+                ) : (
+                  <h1 className="truncate text-4xl font-bold uppercase tracking-tight text-white md:text-6xl">
+                    {name}
+                  </h1>
+                )}
+                {genres && (
+                  <p className="truncate text-sm text-white/80">{genres}</p>
+                )}
+                {children && (
+                  <div className="pt-3 font-SansFlex">{children}</div>
+                )}
+              </div>
+              {action}
             </div>
           </div>
         </BlurredCover>
