@@ -27,11 +27,30 @@ const coverStyle = {
   "--spot-y": "-9999px",
 } as CSSProperties;
 
+// Eased stops (rather than a straight two-colour ramp) so the photo melts into the page with no visible edge.
+const bottomFade = `linear-gradient(to top, ${[
+  [100, 0],
+  [94, 14],
+  [82, 28],
+  [64, 42],
+  [44, 56],
+  [26, 70],
+  [11, 84],
+  [0, 100],
+]
+  .map(
+    ([strength, stop]) =>
+      `color-mix(in oklab, var(--background) ${strength}%, transparent) ${stop}%`,
+  )
+  .join(", ")})`;
+
 interface BlurredCoverProps {
   imageUrl?: string | null;
   className?: string;
   /** Darkening over the photo so text stays readable. */
   overlayClassName?: string;
+  /** Fades the bottom of the photo into the page background. */
+  fadeBottom?: boolean;
   children: ReactNode;
 }
 
@@ -40,6 +59,7 @@ export function BlurredCover({
   imageUrl,
   className,
   overlayClassName = "bg-gradient-to-t from-black/80 via-transparent to-black/40",
+  fadeBottom = false,
   children,
 }: BlurredCoverProps) {
   const spotlight = useCursorSpotlight();
@@ -67,6 +87,13 @@ export function BlurredCover({
         style={blurStyle}
       />
       <div className={cn("absolute inset-0", overlayClassName)} />
+      {fadeBottom && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-56"
+          style={{ backgroundImage: bottomFade }}
+        />
+      )}
       <div className="relative flex flex-1 flex-col">{children}</div>
     </section>
   );

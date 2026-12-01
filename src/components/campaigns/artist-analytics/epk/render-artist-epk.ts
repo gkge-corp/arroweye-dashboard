@@ -17,6 +17,20 @@ const WHITE: [number, number, number] = [255, 255, 255];
 const MUTED: [number, number, number] = [150, 150, 150];
 const PILL_FILL: [number, number, number] = [38, 38, 38];
 const PILL_STROKE: [number, number, number] = [70, 70, 70];
+// Collaborator pill outlines, cycled in order as in the reference EPK.
+const COLLAB_STROKES: [number, number, number][] = [
+  [236, 72, 153],
+  [59, 130, 246],
+  [163, 230, 53],
+  [34, 197, 94],
+  [168, 85, 247],
+  [79, 70, 229],
+  [217, 70, 239],
+];
+const COLLAB_PILL_WIDTH = 121;
+const COLLAB_PILL_HEIGHT = 36;
+const COLLAB_PILL_GAP = 15;
+const COLLABS_PER_ROW = 5;
 
 const PILL_HEIGHT = 22;
 const PILL_PADDING = 16;
@@ -199,6 +213,22 @@ const drawBio = (ctx: Ctx, epk: ArtistEpk, canvasUrl: string | null) => {
   }
 };
 
+/** The stat's description in a rounded badge; returns the badge's bottom edge. */
+const drawStatBadge = (ctx: Ctx, text: string, x: number, top: number, maxWidth: number) => {
+  const { doc } = ctx;
+  const padding = 8;
+  const lineHeight = 9.5;
+  setText(ctx, 8, { color: [205, 205, 205] });
+  const lines = doc.splitTextToSize(text, maxWidth - padding * 2) as string[];
+  const width = Math.max(...lines.map((line) => doc.getTextWidth(line))) + padding * 2;
+  const height = lines.length * lineHeight + 8;
+  doc.setFillColor(...PILL_FILL);
+  const radius = Math.min(9, height / 2);
+  doc.roundedRect(x, top, width, height, radius, radius, "F");
+  doc.text(lines, x + padding, top + 4 + 7, { lineHeightFactor: lineHeight / 8 });
+  return top + height;
+};
+
 const drawStatCard = (ctx: Ctx, stat: EpkStat, x: number, y: number, width: number, height: number) => {
   const { doc } = ctx;
   doc.setFillColor(10, 10, 10);
@@ -210,8 +240,9 @@ const drawStatCard = (ctx: Ctx, stat: EpkStat, x: number, y: number, width: numb
   doc.text(stat.label, x + 22, y + 32);
   setText(ctx, 40, { bold: true });
   doc.text(formatEpkValue(stat.value), x + 20, y + 80);
+  const badgeBottom = drawStatBadge(ctx, stat.description, x + 22, y + 92, width - 44);
 
-  const barsTop = y + 104;
+  const barsTop = badgeBottom + 14;
   const barsBottom = y + height - 22;
   const step = (width - 44) / (BAR_PATTERN.length - 1);
   doc.setDrawColor(...stat.color);
@@ -236,35 +267,76 @@ const drawStats = (ctx: Ctx, stats: EpkStat[]) => {
 };
 
 const drawMarketColumn = (ctx: Ctx, label: string, value: string, x: number, y: number) => {
-  setText(ctx, 8.5, { color: MUTED });
+  setText(ctx, 12, { bold: true, color: [128, 128, 128] });
   ctx.doc.text(label, x, y);
-  setText(ctx, 12);
-  ctx.doc.text(value, x, y + 18);
+  setText(ctx, 14);
+  ctx.doc.text(value, x, y + 25);
+};
+
+const pageHeading = (ctx: Ctx, text: string, y: number) => {
+  setText(ctx, 13, { bold: true });
+  ctx.doc.text(text, W / 2, y, { align: "center", charSpace: 2 });
+};
+
+const collaboratorPillWidth = (ctx: Ctx, name: string) => {
+  setText(ctx, 11, { bold: true });
+  return Math.max(COLLAB_PILL_WIDTH, ctx.doc.getTextWidth(name) + PILL_PADDING * 2);
+};
+
+const collaboratorRows = (names: string[]) => {
+  const rows: string[][] = [];
+  for (let index = 0; index < names.length; index += COLLABS_PER_ROW) {
+    rows.push(names.slice(index, index + COLLABS_PER_ROW));
+  }
+  return rows;
+};
+
+/** Fixed-width pills, five to a centred row, each outlined in its own colour. */
+const drawCollaborators = (ctx: Ctx, names: string[], top: number) => {
+  const { doc } = ctx;
+  collaboratorRows(names).forEach((row, rowIndex) => {
+    const widths = row.map((name) => collaboratorPillWidth(ctx, name));
+    const total = widths.reduce((sum, width) => sum + width, 0) + COLLAB_PILL_GAP * (row.length - 1);
+    const rowTop = top + rowIndex * (COLLAB_PILL_HEIGHT + COLLAB_PILL_GAP);
+    let x = (W - total) / 2;
+    row.forEach((name, index) => {
+      const width = widths[index];
+      const radius = COLLAB_PILL_HEIGHT / 2;
+      doc.setFillColor(50, 50, 50);
+      doc.setDrawColor(...COLLAB_STROKES[(rowIndex * COLLABS_PER_ROW + index) % COLLAB_STROKES.length]);
+      doc.setLineWidth(1);
+      doc.roundedRect(x, rowTop, width, COLLAB_PILL_HEIGHT, radius, radius, "FD");
+      setText(ctx, 11, { bold: true });
+      doc.text(name, x + width / 2, rowTop + radius + 4, { align: "center" });
+      x += width + COLLAB_PILL_GAP;
+    });
+  });
 };
 
 const drawMarketsAndCollaborations = (ctx: Ctx, epk: ArtistEpk) => {
   fillPage(ctx);
   const { primary, secondary } = epk.markets;
   const hasMarkets = Boolean(primary || secondary);
+  const rowCount = collaboratorRows(epk.collaborators).length;
   const collaboratorsHeight =
-    epk.collaborators.length > 0 ? pillRows(ctx, epk.collaborators, 0, 600, false) : 0;
+    rowCount > 0 ? rowCount * COLLAB_PILL_HEIGHT + (rowCount - 1) * COLLAB_PILL_GAP : 0;
 
   const blockHeight =
-    (hasMarkets ? 14 + 40 + 18 : 0) +
-    (hasMarkets && collaboratorsHeight > 0 ? 70 : 0) +
-    (collaboratorsHeight > 0 ? 14 + 26 + collaboratorsHeight : 0);
-  let y = (H - blockHeight) / 2 + 10;
+    (hasMarkets ? 58 + 25 : 0) +
+    (hasMarkets && collaboratorsHeight > 0 ? 101 : 0) +
+    (collaboratorsHeight > 0 ? 39 + collaboratorsHeight : 0);
+  let y = (H - blockHeight) / 2;
 
   if (hasMarkets) {
-    heading(ctx, "KEY MARKETS", y);
-    y += 40;
-    if (primary) drawMarketColumn(ctx, "Primary Market", primary, 150, y);
-    if (secondary) drawMarketColumn(ctx, "Secondary Market", secondary, 540, y);
-    y += 18 + 70;
+    pageHeading(ctx, "KEY MARKETS", y);
+    y += 58;
+    if (primary) drawMarketColumn(ctx, "Primary Market", primary, 127, y);
+    if (secondary) drawMarketColumn(ctx, "Secondary Market", secondary, 539, y);
+    y += 25 + 101;
   }
   if (collaboratorsHeight > 0) {
-    heading(ctx, "COLLABORATIONS", y);
-    pillRows(ctx, epk.collaborators, y + 26, 600, true);
+    pageHeading(ctx, "COLLABORATIONS", y);
+    drawCollaborators(ctx, epk.collaborators, y + 39);
   }
 };
 

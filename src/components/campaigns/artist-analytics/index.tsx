@@ -9,7 +9,6 @@ import { ArtistProfileHeader } from "./artist-profile-header";
 import { ArtistStatsGrid } from "./artist-stats-grid";
 import { ArtistTopTracksCard } from "./artist-top-tracks-card";
 import { DownloadEpkButton } from "./download-epk-button";
-import { AnalyticsAccordion } from "./analytics-accordion";
 import { EpkStatsRow } from "./epk-stats-row";
 import { FollowerGrowthCard } from "./follower-growth-card";
 import {
@@ -58,8 +57,12 @@ export default function ArtistAnalytics({
         action={
           !analytics.profileError && (
             <DownloadEpkButton
-              onClick={epk.downloadEpk}
+              artistName={
+                analytics.profile?.artist?.name || artistName || "Artist"
+              }
+              defaultImage={analytics.profile?.artist?.avatar}
               loading={epk.isDownloading}
+              onDownload={epk.downloadEpk}
             />
           )
         }
@@ -84,15 +87,13 @@ export default function ArtistAnalytics({
               <EpkStatsRow platforms={analytics.profile.platforms} />
             )}
 
-            <AnalyticsAccordion label="Platform stats">
-              <ArtistStatsGrid
-                platforms={analytics.profile?.platforms ?? []}
-                growth={analytics.followerGrowth}
-                growthDays={analytics.followerRange}
-                growthLoading={analytics.isFollowerHistoryLoading}
-                loading={analytics.isProfileLoading}
-              />
-            </AnalyticsAccordion>
+            <ArtistStatsGrid
+              platforms={analytics.profile?.platforms ?? []}
+              growth={analytics.followerGrowth}
+              growthDays={analytics.followerRange}
+              growthLoading={analytics.isFollowerHistoryLoading}
+              loading={analytics.isProfileLoading}
+            />
 
             <FollowerGrowthCard
               platforms={analytics.followerPlatforms}

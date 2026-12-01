@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 
 import { ArtistStatsGrid } from "@/components/campaigns/artist-analytics/artist-stats-grid";
@@ -48,6 +49,10 @@ export default function ArtistPageClient({ slug }: { slug: string }) {
   );
   const epk = useEpkDownload(() => getArtistEpk(slug));
 
+  useEffect(() => {
+    if (artist?.name) document.title = `${artist.name} - Arroweye`;
+  }, [artist?.name]);
+
   return (
     <div>
       <ProfileHero
@@ -59,8 +64,10 @@ export default function ArtistPageClient({ slug }: { slug: string }) {
         action={
           artist && (
             <DownloadEpkButton
-              onClick={epk.downloadEpk}
+              artistName={artist.name}
+              defaultImage={profile?.avatar ?? artist.image_url}
               loading={epk.isDownloading}
+              onDownload={epk.downloadEpk}
             />
           )
         }
