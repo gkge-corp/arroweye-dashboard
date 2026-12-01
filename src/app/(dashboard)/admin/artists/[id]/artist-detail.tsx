@@ -13,6 +13,7 @@ import {
   AdminTextField,
 } from "../../_components/admin-fields";
 import { formatAdminDate } from "../../_components/admin-format";
+import { AdminStatusBadge } from "../../_components/admin-status-badge";
 import { parseCountries } from "../artist-countries";
 
 export function ArtistDetail({ id }: { id: number }) {
@@ -40,6 +41,14 @@ export function ArtistDetail({ id }: { id: number }) {
             </Link>
           </>
         )
+      }
+      badges={
+        artist && <AdminStatusBadge active={artist.verified} activeLabel="Verified" inactiveLabel="Unverified" />
+      }
+      aside={
+        <AdminSection title="History">
+          <AdminAuditLog entity="artist" entityId={id} />
+        </AdminSection>
       }
       isLoading={isLoading}
       isError={isError}
@@ -79,10 +88,6 @@ export function ArtistDetail({ id }: { id: number }) {
           />
         </AdminFieldGrid>
         <AdminSaveBar isDirty={form.isDirty} isSaving={isSaving} onSave={save} onReset={discard} />
-      </AdminSection>
-
-      <AdminSection title="History">
-        <AdminAuditLog entity="artist" entityId={id} />
       </AdminSection>
     </AdminDetailShell>
   );

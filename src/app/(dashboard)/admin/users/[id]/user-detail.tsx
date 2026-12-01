@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/context/auth-session";
 import { useAdminUser } from "@/hooks/admin/use-admin-user";
 import { isPlatformAdmin } from "@/lib/admin-access";
@@ -10,6 +9,8 @@ import { AdminAuditLog } from "../../_components/admin-audit-log";
 import {
   AdminDetailShell,
   AdminFieldGrid,
+  AdminRow,
+  AdminRowList,
   AdminSaveBar,
   AdminSection,
   AdminSelectField,
@@ -17,7 +18,7 @@ import {
   AdminTextField,
 } from "../../_components/admin-fields";
 import { formatAdminDate } from "../../_components/admin-format";
-import { AdminStatusBadge } from "../../_components/admin-status-badge";
+import { AdminStatusBadge, AdminTag } from "../../_components/admin-status-badge";
 
 // Select items can't be empty, so "none" stands for no platform role.
 const NO_ROLE = "none";
@@ -41,6 +42,19 @@ export function UserDetail({ id }: { id: string }) {
       backLabel="All users"
       title={user?.email}
       subtitle={user && `Joined ${formatAdminDate(user.date_joined)} · Last login ${formatAdminDate(user.last_login)}`}
+      badges={
+        user && (
+          <>
+            {user.platform_role && <AdminTag>{user.platform_role}</AdminTag>}
+            <AdminStatusBadge active={user.is_active} />
+          </>
+        )
+      }
+      aside={
+        <AdminSection title="History">
+          <AdminAuditLog entity="user" entityId={id} />
+        </AdminSection>
+      }
       isLoading={isLoading}
       isError={isError}
     >
@@ -80,27 +94,20 @@ export function UserDetail({ id }: { id: string }) {
         <AdminSaveBar isDirty={form.isDirty} isSaving={isSaving} onSave={save} onReset={form.reset} />
       </AdminSection>
 
-      <AdminSection title="Organizations">
-        {user?.memberships.length === 0 && (
-          <p className="text-sm text-muted-foreground">Not a member of any organization.</p>
-        )}
-        <ul className="divide-y divide-border">
+      <AdminSection title={`Organizations (${user?.memberships.length ?? 0})`}>
+        <AdminRowList isEmpty={!user?.memberships.length} empty="Not a member of any organization.">
           {user?.memberships.map((membership) => (
-            <li key={membership.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+            <AdminRow key={membership.id}>
               <Link href={`/admin/organizations/${membership.organization.id}`} className="font-medium hover:underline">
                 {membership.organization.name || "Untitled"}
               </Link>
               <div className="flex items-center gap-2">
-                <Badge variant="outline">{membership.role}</Badge>
+                <AdminTag>{membership.role}</AdminTag>
                 <AdminStatusBadge active={membership.is_active} />
               </div>
-            </li>
+            </AdminRow>
           ))}
-        </ul>
-      </AdminSection>
-
-      <AdminSection title="History">
-        <AdminAuditLog entity="user" entityId={id} />
+        </AdminRowList>
       </AdminSection>
     </AdminDetailShell>
   );

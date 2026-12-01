@@ -10,14 +10,15 @@ interface AdminPaginationProps {
 
 export function AdminPagination({ page, pages, count, onPageChange }: AdminPaginationProps) {
   return (
-    <div className="flex items-center justify-between gap-4 pt-4 text-xs text-muted-foreground">
+    <div className="flex items-center justify-between gap-4 pt-2 text-sm text-muted-foreground">
       <span>
         {count} {count === 1 ? "result" : "results"}
       </span>
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
-          size="icon"
+          size="icon-lg"
+          className="rounded-full"
           aria-label="Previous page"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
@@ -29,7 +30,8 @@ export function AdminPagination({ page, pages, count, onPageChange }: AdminPagin
         </span>
         <Button
           variant="outline"
-          size="icon"
+          size="icon-lg"
+          className="rounded-full"
           aria-label="Next page"
           disabled={page >= pages}
           onClick={() => onPageChange(page + 1)}

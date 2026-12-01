@@ -1,12 +1,11 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { useAdminList } from "@/hooks/admin/use-admin-list";
 import type { AdminCampaign } from "@/types/admin";
 import { AdminFilterSelect, YES_NO_OPTIONS } from "../_components/admin-filter-select";
 import { formatAdminDate } from "../_components/admin-format";
 import { type AdminColumn, AdminListView } from "../_components/admin-list-view";
-import { AdminStatusBadge } from "../_components/admin-status-badge";
+import { AdminStatusBadge, AdminTag } from "../_components/admin-status-badge";
 import { CAMPAIGN_KIND_OPTIONS, CAMPAIGN_STATUS_OPTIONS } from "./campaign-options";
 
 const COLUMNS: AdminColumn<AdminCampaign>[] = [
@@ -15,20 +14,20 @@ const COLUMNS: AdminColumn<AdminCampaign>[] = [
     cell: (campaign) => (
       <div>
         <span className="font-medium">{campaign.title}</span>
-        {campaign.artist_name && <p className="text-muted-foreground">{campaign.artist_name}</p>}
+        {campaign.artist_name && <p className="text-sm text-white/75">{campaign.artist_name}</p>}
       </div>
     ),
   },
   { header: "Code", cell: (campaign) => campaign.code || "—" },
-  { header: "Kind", cell: (campaign) => <Badge variant="outline">{campaign.kind}</Badge> },
-  { header: "Status", cell: (campaign) => campaign.status },
+  { header: "Kind", cell: (campaign) => <AdminTag>{campaign.kind}</AdminTag> },
+  { header: "Status", cell: (campaign) => <AdminTag>{campaign.status}</AdminTag> },
   { header: "Owner", cell: (campaign) => campaign.owner_org.name || "—" },
   { header: "Agency", cell: (campaign) => campaign.agency_org?.name || "—" },
   {
     header: "State",
     cell: (campaign) =>
       campaign.archived ? (
-        <Badge variant="outline">Archived</Badge>
+        <AdminTag>Archived</AdminTag>
       ) : (
         <AdminStatusBadge active={campaign.is_active} />
       ),

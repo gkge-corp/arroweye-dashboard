@@ -1,18 +1,20 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { useAdminList } from "@/hooks/admin/use-admin-list";
 import type { AdminOrganization } from "@/types/admin";
 import { ACTIVE_OPTIONS, AdminFilterSelect, YES_NO_OPTIONS } from "../_components/admin-filter-select";
 import { formatAdminDate } from "../_components/admin-format";
 import { type AdminColumn, AdminListView } from "../_components/admin-list-view";
-import { AdminStatusBadge } from "../_components/admin-status-badge";
+import { AdminStatusBadge, AdminTag } from "../_components/admin-status-badge";
 import { ORGANIZATION_KIND_OPTIONS } from "./organization-options";
 
 const COLUMNS: AdminColumn<AdminOrganization>[] = [
   { header: "Name", cell: (org) => <span className="font-medium">{org.name || "Untitled"}</span> },
-  { header: "Kind", cell: (org) => <Badge variant="outline">{org.kind}</Badge> },
-  { header: "Members", cell: (org) => `${org.member_count} / ${org.seat_limit}`, className: "tabular-nums" },
+  { header: "Kind", cell: (org) => <AdminTag>{org.kind}</AdminTag> },
+  {
+    header: "Members",
+    cell: (org) => <span className="tabular-nums">{`${org.member_count} / ${org.seat_limit}`}</span>,
+  },
   {
     header: "Verified",
     cell: (org) => <AdminStatusBadge active={org.verified} activeLabel="Verified" inactiveLabel="Unverified" />,

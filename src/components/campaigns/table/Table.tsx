@@ -20,6 +20,7 @@ export interface TableRow {
   id?: string | number;
   data: React.ReactNode[];
   className?: string;
+  onClick?: () => void;
 }
 
 interface TableProps {
@@ -167,8 +168,10 @@ const Table: React.FC<TableProps> = ({
             rows.map((row, rowIndex) => (
               <tr
                 key={row.id ?? rowIndex}
+                onClick={row.onClick}
                 className={cn(
                   "bg-card text-center text-[16px] font-normal text-foreground hover:bg-muted/70",
+                  row.onClick && "cursor-pointer",
                   row.className,
                 )}
               >
