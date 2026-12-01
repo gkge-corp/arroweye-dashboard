@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArtistStatsGrid } from "@/components/campaigns/artist-analytics/artist-stats-grid";
 import { FollowerGrowthCard } from "@/components/campaigns/artist-analytics/follower-growth-card";
 
-import { ArtistBio } from "./_components/artist-bio";
+import { ArtistBio, ArtistBioSkeleton } from "@/components/artist-bio";
 import { DETAILS_ID, ProfileHero } from "./_components/profile-hero";
 import { Collaborations, LatestRelease, ListeningSections } from "./_components/profile-sections";
 import { ProfileSidebar } from "./_components/profile-sidebar";
@@ -58,11 +58,7 @@ export default function ArtistPageClient({ slug }: { slug: string }) {
 
             <div className="min-w-0 space-y-6">
               {isBioLoading ? (
-                <div className="space-y-2">
-                  <div className="h-4 w-full animate-pulse rounded bg-neutral-800" />
-                  <div className="h-4 w-11/12 animate-pulse rounded bg-neutral-800" />
-                  <div className="h-4 w-3/4 animate-pulse rounded bg-neutral-800" />
-                </div>
+                <ArtistBioSkeleton />
               ) : (
                 bio && <ArtistBio bio={bio} />
               )}

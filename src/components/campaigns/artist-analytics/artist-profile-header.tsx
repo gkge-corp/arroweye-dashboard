@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+import NotificationsMenu from "@/app/(dashboard)/notifications-menu";
 import { BlurredCover } from "@/components/blurred-cover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,27 +33,26 @@ export function ArtistProfileHeader({
   const name = artist?.name || fallbackName || "Artist";
   const genres = artist?.genres.slice(0, 4).join(" · ");
   const { sentinelRef, isSticky } = useStickyHeader();
+  // The cover runs up under the top nav to the very top; the sticky bar only spans the width.
+  const hero = useFullBleed<HTMLDivElement>({ toTop: true });
   const fullBleed = useFullBleed<HTMLDivElement>();
 
   return (
     <>
-      {/* Starts below the top nav's notification bell, which hangs past the nav. */}
-      <div ref={fullBleed.ref} style={fullBleed.style} className="mt-6">
+      <div ref={hero.ref} style={hero.style}>
         <BlurredCover
           imageUrl={artist?.avatar}
           className="h-[70svh] min-h-[420px]"
         >
-          {/* Fades the photo in and out of the page background instead of hard edges.
-              The text sits above the bottom fade so it stays on the photo. */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-background to-transparent" />
+          {/* Fades the photo into the page below; the text sits above the fade so it stays on the photo. */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
           <div
-            style={fullBleed.contentStyle}
-            className="relative flex flex-1 flex-col pb-32 pt-8"
+            style={hero.contentStyle}
+            className="relative flex flex-1 flex-col pb-32 pt-20"
           >
             <Link
               href={`/campaigns/${campaignId}`}
-              className="inline-flex items-center gap-2 self-start text-xs font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground"
+              className="inline-flex items-center gap-2 self-start text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white"
             >
               <ArrowLeft className="size-4" />
               {campaignTitle ? `Back to ${campaignTitle}` : "Back to campaign"}
@@ -99,6 +99,7 @@ export function ArtistProfileHeader({
       <div ref={sentinelRef} className="h-px" aria-hidden="true" />
       <div className="sticky top-0 z-40 h-0 font-SansFlex">
         <div
+          ref={fullBleed.ref}
           aria-hidden={!isSticky}
           style={fullBleed.style}
           className={cn(
@@ -122,7 +123,7 @@ export function ArtistProfileHeader({
                 </AvatarFallback>
               </Avatar>
             )}
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-xl font-semibold text-foreground">
                 {name}
               </p>
@@ -132,6 +133,9 @@ export function ArtistProfileHeader({
                 </p>
               )}
             </div>
+            {isSticky && (
+              <NotificationsMenu triggerClassName="relative size-9 shrink-0 rounded-full text-foreground active:scale-[0.97] [&_svg]:size-[18px]!" />
+            )}
           </div>
         </div>
       </div>
