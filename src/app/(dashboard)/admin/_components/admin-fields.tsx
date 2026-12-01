@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { AdminNativeSelect, type AdminOption } from "./admin-filter-select";
+import { AdminSelect, type AdminOption } from "./admin-filter-select";
 
 const INPUT_CLASS =
   "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-60";
@@ -126,7 +126,7 @@ export function AdminSelectField({
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <AdminNativeSelect
+      <AdminSelect
         id={id}
         value={value}
         options={options}

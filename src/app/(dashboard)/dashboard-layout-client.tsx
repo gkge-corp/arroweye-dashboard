@@ -85,7 +85,7 @@ const DashboardLayoutClient: FC<LayoutProps> = ({
         </div>
         <div
           id="dashboard-scroll-container"
-          className={`flex-1 flex flex-col overflow-y-scroll scrollbar-hide flex-grow ${isSetupLanding ? "bg-background" : ""}`}
+          className={`relative flex-1 flex flex-col overflow-y-scroll scrollbar-hide flex-grow ${isSetupLanding ? "bg-background" : ""}`}
         >
           {!isSetupLanding && <TopNav />}
           <main
@@ -125,7 +125,7 @@ const DashboardLayoutClient: FC<LayoutProps> = ({
       </div>
       <div
         id="dashboard-scroll-container"
-        className={`flex-1 flex flex-col overflow-y-scroll scrollbar-hide flex-grow ${isSetupLanding ? "bg-background" : ""}`}
+        className={`relative flex-1 flex flex-col overflow-y-scroll scrollbar-hide flex-grow ${isSetupLanding ? "bg-background" : ""}`}
       >
         {!isSetupLanding && <TopNav />}
         <main

@@ -55,7 +55,7 @@ const SortableHeaderCell = ({
   active: boolean;
 }) => {
   const rowClassName = cn(
-    "flex w-full items-center gap-1 bg-[#31bc86] px-4 py-[11px] font-medium transition-colors duration-150 dark:bg-[#17954c]",
+    "flex w-full items-center gap-1 border-x border-x-transparent bg-[#31bc86] px-4 py-[11px] font-medium transition-colors duration-150 dark:bg-[#17954c]",
     header.align === "center" && "justify-center",
     header.align === "right" && "justify-end",
     active && "border-x border-x-[#ee9a78] dark:border-x-[#dd6236]/70",
@@ -176,12 +176,13 @@ const Table: React.FC<TableProps> = ({
                   <td
                     key={cellIndex}
                     className={cn(
-                      "border border-border px-4 py-[12px] transition-colors duration-150",
+                      // Every cell keeps a transparent side border so highlighting a column never changes its width.
+                      "border-x border-solid border-x-transparent px-4 py-[12px] transition-colors duration-150",
                       highlightFirstCell && cellIndex === 0
-                        ? "border-none bg-[#2ea879] text-white dark:bg-[#17954c]"
-                        : "border-none bg-muted/60 text-foreground",
+                        ? "bg-[#2ea879] text-white dark:bg-[#17954c]"
+                        : "bg-muted/60 text-foreground",
                       cellIndex === activeColumn &&
-                        cn(activeColumnClassName("orange"), "border-solid"),
+                        activeColumnClassName("orange"),
                       // The green first column keeps its fill; only the outline shows.
                       highlightFirstCell &&
                         cellIndex === 0 &&

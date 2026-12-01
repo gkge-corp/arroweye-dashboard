@@ -24,7 +24,7 @@ export default async function AdminLayout({
   if (!(await hasAdminAccess())) redirect("/campaigns");
 
   return (
-    <div className="space-y-6 p-4 lg:p-[20px]">
+    <div className="space-y-6 p-4 pb-24 lg:p-[20px] lg:pb-24">
       <div>
         <h1 className="text-[25px] font-semibold leading-tight tracking-[-0.025em]">Admin</h1>
         <p className="mt-1 text-sm text-muted-foreground">

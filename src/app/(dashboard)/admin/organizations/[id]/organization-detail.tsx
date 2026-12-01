@@ -5,7 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAdminOrganization } from "@/hooks/admin/use-admin-organization";
 import type { AdminOrganizationMember, MemberRole, OrganizationKind } from "@/types/admin";
 import { AdminAuditLog } from "../../_components/admin-audit-log";
-import { AdminNativeSelect } from "../../_components/admin-filter-select";
+import { AdminSelect } from "../../_components/admin-filter-select";
 import {
   AdminDetailShell,
   AdminFieldGrid,
@@ -36,14 +36,13 @@ function MemberRow({
         <p className="text-xs text-muted-foreground">{member.user.email}</p>
       </td>
       <td className="py-2.5 pr-3">
-        <AdminNativeSelect
+        <AdminSelect
           aria-label={`Role for ${member.user.email}`}
           value={member.role}
           options={MEMBER_ROLE_OPTIONS}
           onChange={(role) => onChange({ role: role as MemberRole })}
           disabled={disabled}
-          className="h-8 rounded-lg text-xs"
-          containerClassName="w-32"
+          className="h-8 w-32 rounded-lg text-xs"
         />
       </td>
       <td className="py-2.5 pr-3">

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import ArtistAnalytics from "@/components/campaigns/artist-analytics";
+import { ArtistAnalyticsSkeleton } from "@/components/campaigns/artist-analytics/artist-analytics-skeleton";
 import NoNetwork from "@/components/no-network";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useCampaignDetail } from "@/hooks/use-campaign-detail";
 import { hasAccess } from "@/lib/utils";
 import { CampaignMembersSection } from "../_components/campaign-members-section";
@@ -61,13 +61,7 @@ const ArtistAnalyticsPage = () => {
   if (hasNetworkError) return <NoNetwork onReconnect={refreshContent} />;
 
   if (!content && isContentFetching) {
-    return (
-      <div className="mx-auto w-full max-w-7xl space-y-5">
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-[72px] w-[420px] max-w-full" />
-        <Skeleton className="h-[280px] w-full rounded-[8px]" />
-      </div>
-    );
+    return <ArtistAnalyticsSkeleton campaignId={id} />;
   }
 
   if (!hasAccess(userLoggedInProfile, ["Manager", "Supervisor"])) {

@@ -17,9 +17,9 @@ export function ProfileSidebar({ artist }: { artist: ArtistPageData }) {
 
       <div>
         {country && (
-          <p className="text-xs font-medium uppercase tracking-widest text-neutral-400">{country}</p>
+          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">{country}</p>
         )}
-        <p className="mt-1 text-2xl font-semibold text-white">{artist.name}</p>
+        <p className="mt-1 text-2xl font-semibold text-foreground">{artist.name}</p>
       </div>
 
       {profile && profile.links.length > 0 && (
@@ -34,7 +34,7 @@ export function ProfileSidebar({ artist }: { artist: ArtistPageData }) {
                   rel="noreferrer"
                   aria-label={link.label}
                   title={link.label}
-                  className="flex size-9 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#31bc86] hover:text-[#31bc86]"
+                  className="flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-[#31bc86] hover:text-[#31bc86]"
                 >
                   <Icon className="size-4" />
                 </a>
@@ -47,13 +47,13 @@ export function ProfileSidebar({ artist }: { artist: ArtistPageData }) {
       {profile?.markets.primary && (
         <dl className="space-y-4 text-sm">
           <div>
-            <dt className="text-neutral-400">Primary Market</dt>
-            <dd className="mt-1 text-white">{profile.markets.primary}</dd>
+            <dt className="text-muted-foreground">Primary Market</dt>
+            <dd className="mt-1 text-foreground">{profile.markets.primary}</dd>
           </div>
           {profile.markets.secondary && (
             <div>
-              <dt className="text-neutral-400">Secondary Market</dt>
-              <dd className="mt-1 text-white">{profile.markets.secondary}</dd>
+              <dt className="text-muted-foreground">Secondary Market</dt>
+              <dd className="mt-1 text-foreground">{profile.markets.secondary}</dd>
             </div>
           )}
         </dl>

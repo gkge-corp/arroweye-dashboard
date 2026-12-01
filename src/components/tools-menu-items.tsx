@@ -16,9 +16,9 @@ const menuItems = [
     url: "/spots",
   },
   {
-    name: "Showtime",
+    name: "Canvas",
     img: "https://res.cloudinary.com/dyueswnzk/image/upload/v1758701304/sds_nzwm72_m4pzcw.svg",
-    url: "https://studio.arroweye.pro/",
+    url: "/canvas",
   },
   {
     name: "Drops",

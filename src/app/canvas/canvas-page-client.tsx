@@ -1,37 +1,44 @@
 "use client";
 
 import { ArtistTile, ArtistTileSkeleton } from "./_components/artist-tile";
-import { CanvasNav } from "./_components/canvas-nav";
+import Pagination from "@/app/(dashboard)/drops/component/pagination";
 import { useCanvasArtists } from "./hooks/use-canvas-artists";
 
 const SKELETON_COUNT = 8;
 
 export default function CanvasPageClient() {
-  const { query, setQuery, artists, isLoading, isError } = useCanvasArtists();
+  const {
+    query,
+    setQuery,
+    artists,
+    hasArtists,
+    currentPage,
+    totalPages,
+    setPage,
+    isLoading,
+    isError,
+  } = useCanvasArtists();
 
   return (
-    <div className="min-h-screen bg-neutral-900">
-      <header className="bg-gradient-to-r from-[#17954c] to-[#31bc86]">
-        <CanvasNav />
-        <div className="flex justify-center px-4 pb-6 pt-2">
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Find an artiste profile"
-            aria-label="Find an artiste profile"
-            className="w-full max-w-md rounded-full bg-black/20 px-6 py-3 text-sm text-white placeholder:text-white/70 outline-none focus:bg-black/30"
-          />
-        </div>
+    <div>
+      <header className="mx-auto flex max-w-7xl justify-end px-4 pt-8 sm:px-6">
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Find an artiste profile"
+          aria-label="Find an artiste profile"
+          className="w-full max-w-sm rounded-full bg-muted px-6 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring"
+        />
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {isError ? (
-          <p className="py-20 text-center text-sm text-neutral-400">
+          <p className="py-20 text-center text-sm text-muted-foreground">
             We couldn&apos;t load artists. Please try again shortly.
           </p>
-        ) : !isLoading && artists.length === 0 ? (
-          <p className="py-20 text-center text-sm text-neutral-400">
+        ) : !isLoading && !hasArtists ? (
+          <p className="py-20 text-center text-sm text-muted-foreground">
             No artists match &ldquo;{query}&rdquo;.
           </p>
         ) : (
@@ -44,6 +51,14 @@ export default function CanvasPageClient() {
                   <ArtistTile key={artist.id} artist={artist} />
                 ))}
           </div>
+        )}
+
+        {!isLoading && totalPages > 1 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         )}
       </main>
     </div>

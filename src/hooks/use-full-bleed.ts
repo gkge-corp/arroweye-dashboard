@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 const MIN_INSET = 20;
 
@@ -19,7 +19,8 @@ export function useFullBleed<T extends HTMLElement>({
   const [style, setStyle] = useState<CSSProperties>();
   const [contentStyle, setContentStyle] = useState<CSSProperties>();
 
-  useEffect(() => {
+  // Measured before paint, so the cover never shows at the column width first.
+  useLayoutEffect(() => {
     const element = ref.current;
     const parent = element?.parentElement;
     const container = element?.closest<HTMLElement>(

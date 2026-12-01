@@ -3,6 +3,7 @@ import type {
   FollowerHistory,
   FollowerRange,
 } from "@/lib/music-analytics/artist/follower-growth";
+import type { ArtistEpk } from "@/components/campaigns/artist-analytics/epk/artist-epk";
 import type { ArtistPage, ArtistPageData } from "@/types/api";
 
 // Public: the canvas page loads artists without a session.
@@ -55,6 +56,15 @@ export const getArtistSummary = async (
     method: "GET",
     url: `/api/artists/${encodeURIComponent(slug)}/summary`,
     params: { days },
+    requireToken: false,
+    skipErrorHandling: true,
+  });
+
+// The download button shows its own error toast.
+export const getArtistEpk = async (slug: string): Promise<ArtistEpk> =>
+  apiRequest<ArtistEpk>({
+    method: "GET",
+    url: `/api/artists/${encodeURIComponent(slug)}/epk`,
     requireToken: false,
     skipErrorHandling: true,
   });

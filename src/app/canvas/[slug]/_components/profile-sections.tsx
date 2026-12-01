@@ -14,8 +14,8 @@ const releaseDate = (value: string) =>
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg bg-neutral-800/60 p-5">
-      <h2 className="border-b border-white/10 pb-3 text-sm font-medium text-white">{title}</h2>
+    <section className="rounded-lg border p-5">
+      <h2 className="border-b border-border pb-3 text-sm font-medium text-foreground">{title}</h2>
       <div className="pt-4">{children}</div>
     </section>
   );
@@ -26,7 +26,7 @@ function Artwork({ src, size }: { src: string | null; size: string }) {
     // eslint-disable-next-line @next/next/no-img-element -- provider artwork comes from many hosts
     <img src={src} alt="" className={`${size} shrink-0 rounded-sm object-cover`} />
   ) : (
-    <div className={`${size} shrink-0 rounded-sm bg-neutral-700`} />
+    <div className={`${size} shrink-0 rounded-sm bg-muted`} />
   );
 }
 
@@ -36,9 +36,9 @@ export function LatestRelease({ release }: { release: NonNullable<ArtistProfile[
       <div className="flex items-center gap-4">
         <Artwork src={release.image} size="size-20" />
         <div className="min-w-0">
-          <p className="truncate font-semibold text-white">{release.title}</p>
-          <p className="truncate text-sm text-neutral-400">{release.artists}</p>
-          <p className="mt-1 text-xs text-neutral-500">{releaseDate(release.releaseDate)}</p>
+          <p className="truncate font-semibold text-foreground">{release.title}</p>
+          <p className="truncate text-sm text-muted-foreground">{release.artists}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{releaseDate(release.releaseDate)}</p>
         </div>
       </div>
     </Panel>
@@ -50,7 +50,7 @@ export function Collaborations({ names }: { names: string[] }) {
     <Panel title="Collaborations">
       <ul className="flex flex-wrap gap-2">
         {names.map((name) => (
-          <li key={name} className="rounded bg-black px-2.5 py-1 text-xs text-white">
+          <li key={name} className="rounded bg-foreground px-2.5 py-1 text-xs text-background">
             {name}
           </li>
         ))}
@@ -59,7 +59,7 @@ export function Collaborations({ names }: { names: string[] }) {
   );
 }
 
-const cardClassName = "rounded-lg bg-neutral-800/60 p-5";
+const cardClassName = "rounded-lg border p-5";
 
 /** Top tracks beside listener cities and countries, as on the campaign artist page. */
 export function ListeningSections({ profile }: { profile: ArtistProfile }) {
