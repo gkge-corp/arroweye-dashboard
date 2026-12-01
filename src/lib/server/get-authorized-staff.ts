@@ -4,10 +4,8 @@ import { cookies } from "next/headers";
 
 import type { AuthenticatedUser } from "@/types/api";
 
-/** Rejects signed-out users and advertisers, who cannot manage shared files. */
-export const getAuthorizedStaff = async (
-  forbiddenMessage = "You do not have access to this page.",
-) => {
+/** The signed-in user, fresh from the API. Rejects signed-out users. */
+export const getCurrentUser = async () => {
   const token = (await cookies()).get("auth_token")?.value;
   const apiBaseUrl = process.env.NEXT_PUBLIC_APP_SERVER_DOMAIN?.replace(
     /\/$/,
@@ -28,7 +26,14 @@ export const getAuthorizedStaff = async (
   }
   if (!response.ok) throw new Error("Your account could not be verified.");
 
-  const user = (await response.json()) as AuthenticatedUser;
+  return (await response.json()) as AuthenticatedUser;
+};
+
+/** Rejects signed-out users and advertisers, who cannot manage shared files. */
+export const getAuthorizedStaff = async (
+  forbiddenMessage = "You do not have access to this page.",
+) => {
+  const user = await getCurrentUser();
   if (user.user_type === "Advertiser") throw new Error(forbiddenMessage);
   return user;
 };

@@ -9,6 +9,7 @@ import {
   setAuthSession,
   setAuthTokenCookie,
 } from "@/lib/auth-storage";
+import { getLoggedInUser } from "@/services/api/auth";
 import type {
   AuthenticatedUser,
   AuthSession,
@@ -61,6 +62,23 @@ export const AuthSessionProvider = ({
       clearAuthTokenCookie();
     }
   }, [data, isLoading]);
+
+  const sessionToken = data?.access || data?.token || null;
+
+  // The stored user is a snapshot from sign-in; refresh it so role changes
+  // (e.g. a new platform role) show up without signing out and back in.
+  useEffect(() => {
+    if (!sessionToken) return;
+
+    getLoggedInUser().then((freshUser) => {
+      const session = getAuthSession();
+      if (!freshUser || !session) return;
+
+      const refreshed = { ...session, user: freshUser };
+      setAuthSession(refreshed);
+      queryClient.setQueryData(["auth", "session"], refreshed);
+    });
+  }, [sessionToken, queryClient]);
 
   const login = (authData: AuthSession) => {
     const token = authData?.access || authData?.token || null;
