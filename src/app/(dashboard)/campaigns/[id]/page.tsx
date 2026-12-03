@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useParams } from "next/navigation";
-import { hasAccess } from "@/lib/utils";
+import { canViewReports } from "@/lib/org-role";
 import NoNetwork from "@/components/no-network";
 import CampaignInsightAdvertiser from "@/components/campaigns/CampaignInsightAdvertiser";
 import CampaignInsights from "@/components/campaigns/campaign-insights";
@@ -16,7 +16,6 @@ import { CampaignDetailsHeader } from "./_components/campaign-details-header";
 import {
   AddMemberDialog,
   ConfirmActionDialog,
-  MemberAccessDialog,
   MemberInfoDialog,
 } from "./_components/campaign-member-dialogs";
 import DropsList from "@/components/campaigns/DropsList";
@@ -92,9 +91,12 @@ const ProjectDetails = () => {
     visible,
     setVisible,
     selectedUser,
-    setSelectedUser,
-    adjustmentModalVisible,
-    setAdjustmentModalVisible,
+    accessDraft,
+    setAccessDraft,
+    isSavingAccess,
+    saveAccess,
+    cancelAccessChange,
+    closeMemberInfo,
     deleteModal,
     setDeleteModal,
     isAddUserLoading,
@@ -104,9 +106,9 @@ const ProjectDetails = () => {
     addUserErrors,
     handleAddUserInputChange,
     handleAddUserRoleChange,
+    handleReceivesReportsChange,
     handleAddUserSubmit,
     handleCampaignActionRemove,
-    handleCampaignActionUpdate,
     handleUserClick,
     handleStaffSelect,
   } = useCampaignMemberActions({
@@ -121,7 +123,8 @@ const ProjectDetails = () => {
     content?.title || content?.song_title || content?.campaign?.song_title;
   const isSubvendorAgent =
     userLoggedInProfile?.business_type === "SubVendor" &&
-    userLoggedInProfile?.role === "Agent";
+    userLoggedInProfile?.role === "member" &&
+    !userLoggedInProfile?.receives_reports;
 
   React.useEffect(() => {
     if (campaignTitle) {
@@ -169,11 +172,12 @@ const ProjectDetails = () => {
             onEmailChange={handleAddUserInputChange}
             onNameChange={handleAddUserInputChange}
             onRoleChange={handleAddUserRoleChange}
+            onReceivesReportsChange={handleReceivesReportsChange}
             onStaffSelect={handleStaffSelect}
           />
 
 
-          {hasAccess(userLoggedInProfile, ["Manager", "Supervisor"]) && (
+          {canViewReports(userLoggedInProfile) && (
             <>
               <CampaignInsights
                 editMode={toggleNotifications}
@@ -201,20 +205,16 @@ const ProjectDetails = () => {
             selectedUser={selectedUser}
             userLoggedInProfile={userLoggedInProfile}
             onOpenChange={(open) => {
-              if (!open) setSelectedUser(null);
+              if (!open) closeMemberInfo();
             }}
             onRemoveClick={() => setDeleteModal(true)}
-            onAccessClick={() => setAdjustmentModalVisible(true)}
+            accessDraft={accessDraft}
+            isSavingAccess={isSavingAccess}
+            onAccessChange={setAccessDraft}
+            onAccessCancel={cancelAccessChange}
+            onAccessSave={saveAccess}
             onResendInviteClick={resendInvite}
             isResendingInvite={isResendingInvite}
-          />
-
-          <MemberAccessDialog
-            open={adjustmentModalVisible}
-            role={addUserFormData.role}
-            onOpenChange={setAdjustmentModalVisible}
-            onRoleChange={handleAddUserRoleChange}
-            onSave={handleCampaignActionUpdate}
           />
 
           <ConfirmActionDialog

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { flushSync } from "react-dom";
 import { MdAddCircleOutline } from "react-icons/md";
 import type { AppUser } from "@/types/api";
-import { cn, hasAccess } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { canManageCampaigns, canViewReports } from "@/lib/org-role";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ProjectSingleInsight from "@/components/campaigns/ProjectSingleInsight";
@@ -43,17 +44,14 @@ export function CampaignDetailsHeader({
   onUserClick,
   onRequestEditModeChange,
 }: CampaignDetailsHeaderProps) {
-  const canUseEditMode = hasAccess(userLoggedInProfile, [
-    "Manager",
-    // "Supervisor",
-  ]);
+  const canUseEditMode = canManageCampaigns(userLoggedInProfile);
   const artistName = content?.artist_name || content?.campaign?.song_artist;
   // Artist data is resolved from the linked song, so there is nothing to show without one.
   const canViewArtistAnalytics =
     Boolean(
       artistName && content?.id && (content?.isrc || content?.song_isrc),
-    ) && hasAccess(userLoggedInProfile, ["Manager", "Supervisor"]);
-  const canAddMember = hasAccess(userLoggedInProfile, ["Manager"]);
+    ) && canViewReports(userLoggedInProfile);
+  const canAddMember = canManageCampaigns(userLoggedInProfile);
   const stickySentinelRef = useRef<HTMLDivElement>(null);
   const stickyHeaderRef = useRef<HTMLDivElement>(null);
   const isStickyRef = useRef(false);
@@ -288,7 +286,7 @@ export function CampaignDetailsHeader({
         <div aria-hidden="true" style={{ height: fullHeaderHeight - 64 }} />
       )}
 
-      {(hasAccess(userLoggedInProfile, ["Manager"]) || isAdvertiser) && (
+      {(canManageCampaigns(userLoggedInProfile) || isAdvertiser) && (
         <ProjectSingleInsight isAdvertiser={isAdvertiser} content={content} />
       )}
     </>

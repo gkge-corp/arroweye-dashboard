@@ -1,4 +1,5 @@
 import type { components, operations } from "@/types/generated/arroweye-api";
+import type { OrgRole } from "@/lib/org-role";
 
 /**
  * Stable names for generated OpenAPI schemas.
@@ -10,7 +11,10 @@ export type OrganizationKind = "agency" | "label" | "personal";
 export type Business = components["schemas"]["Business"] & {
   kind?: OrganizationKind;
 };
-export type BusinessStaff = components["schemas"]["Staff"];
+export type BusinessStaff = Omit<components["schemas"]["Staff"], "role"> & {
+  role: OrgRole;
+  receives_reports: boolean;
+};
 export type Campaign = components["schemas"]["MarketplaceCampaign"];
 export type CampaignDraft = components["schemas"]["MarketplaceCampaignDraft"];
 export type CampaignDraftResponse = CampaignDraft & {
@@ -78,7 +82,8 @@ export interface UserProfile {
   id?: string | number;
   fullname: string;
   staff_email: string;
-  role: string;
+  role: OrgRole | null;
+  receives_reports?: boolean;
   business_name: string;
   business_type: string;
 }
@@ -141,12 +146,15 @@ export type AppDropZonePage = Omit<DropZonePage, "results"> & {
   results: DropZone[];
 };
 
-export type AddStaffInput = components["schemas"]["AddStaff"];
+export type AddStaffInput = components["schemas"]["AddStaff"] & {
+  receives_reports?: boolean;
+};
 
 export interface ProjectWatcherAction {
   action: "addition" | "remove" | "update";
   user_id?: string | null;
-  role?: string | number;
+  role?: string;
+  receives_reports?: boolean;
 }
 
 export interface Artist {

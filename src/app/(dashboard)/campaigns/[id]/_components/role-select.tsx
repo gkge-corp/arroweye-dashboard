@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -7,14 +8,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+// Owner comes with the org and can't be assigned here.
 const ROLE_OPTIONS = [
-  { value: "Manager", label: "Manager" },
-  { value: "Supervisor", label: "Supervisor" },
-  { value: "Agent", label: "Agent" },
+  { value: "manager", label: "Manager" },
+  { value: "member", label: "Member" },
 ];
 
 interface RoleSelectProps {
-  value?: string | number;
+  value?: string;
   onChange: (value: string) => void;
   placeholder?: string;
   error?: string;
@@ -29,7 +30,7 @@ export function RoleSelect({
   return (
     <div className="space-y-2 font-SansFlex">
       <Select
-        value={value !== undefined && value !== null ? String(value) : ""}
+        value={value ?? ""}
         onValueChange={onChange}
       >
         <SelectTrigger
@@ -50,5 +51,23 @@ export function RoleSelect({
       </Select>
       {error && <p className="text-sm text-red-500">{error}</p>}
     </div>
+  );
+}
+
+interface ReportsToggleProps {
+  id: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+// Managers always get reports, so the choice only applies to members.
+export function ReportsToggle({ id, checked, onChange }: ReportsToggleProps) {
+  return (
+    <Checkbox
+      id={id}
+      label="Receives reports"
+      checked={checked}
+      onChange={(event) => onChange(event.target.checked)}
+    />
   );
 }
