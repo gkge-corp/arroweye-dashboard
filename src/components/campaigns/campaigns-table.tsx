@@ -105,7 +105,7 @@ const Campaigns: React.FC<ProjectsProps> = ({ filterVisible, searchValue }) => {
   const {
     isLoading,
     isAdvertiser,
-    userRole,
+    isManager,
     currentPage,
     totalPages,
     isArchiving,
@@ -117,7 +117,6 @@ const Campaigns: React.FC<ProjectsProps> = ({ filterVisible, searchValue }) => {
     filteredContent,
     filteredCampaignList,
   } = useCampaigns({ searchValue, filters: campaignFilters.filters });
-  const isManager = userRole === "Manager";
   const { sort, toggleSort } = useTableSort<SortColumn>();
   const { activeColumn, highlightProps } = useActiveColumn<SortColumn>(
     sort.column,

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArtistStatsGrid } from "@/components/campaigns/artist-analytics/artist-stats-grid";
 import { FollowerGrowthCard } from "@/components/campaigns/artist-analytics/follower-growth-card";
 import { EpkStatsRow } from "@/components/campaigns/artist-analytics/epk-stats-row";
+import { AudienceMetricsAccordion } from "@/components/campaigns/artist-analytics/audience-metrics-accordion";
 
 import { ArtistBio, ArtistBioSkeleton } from "@/components/artist-bio";
 import { DownloadEpkButton } from "@/components/campaigns/artist-analytics/download-epk-button";
@@ -103,13 +104,15 @@ export default function ArtistPageClient({ slug }: { slug: string }) {
               {profile && (
                 <>
                   <EpkStatsRow platforms={profile.platforms} />
-                  <ArtistStatsGrid
-                    platforms={profile.platforms}
-                    growth={growth.growth}
-                    growthDays={growth.range}
-                    growthLoading={growth.isHistoryLoading}
-                    className="md:grid-cols-3"
-                  />
+                  <AudienceMetricsAccordion>
+                    <ArtistStatsGrid
+                      platforms={profile.platforms}
+                      growth={growth.growth}
+                      growthDays={growth.range}
+                      growthLoading={growth.isHistoryLoading}
+                      className="md:grid-cols-3"
+                    />
+                  </AudienceMetricsAccordion>
                   <FollowerGrowthCard
                     platforms={growth.platforms}
                     points={growth.points}

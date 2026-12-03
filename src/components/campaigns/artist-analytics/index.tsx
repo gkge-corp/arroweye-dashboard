@@ -8,6 +8,7 @@ import { ArtistAudienceCard } from "./artist-audience-card";
 import { ArtistProfileHeader } from "./artist-profile-header";
 import { ArtistStatsGrid } from "./artist-stats-grid";
 import { ArtistTopTracksCard } from "./artist-top-tracks-card";
+import { AudienceMetricsAccordion } from "./audience-metrics-accordion";
 import { DownloadEpkButton } from "./download-epk-button";
 import { EpkStatsRow } from "./epk-stats-row";
 import { FollowerGrowthCard } from "./follower-growth-card";
@@ -87,13 +88,15 @@ export default function ArtistAnalytics({
               <EpkStatsRow platforms={analytics.profile.platforms} />
             )}
 
-            <ArtistStatsGrid
-              platforms={analytics.profile?.platforms ?? []}
-              growth={analytics.followerGrowth}
-              growthDays={analytics.followerRange}
-              growthLoading={analytics.isFollowerHistoryLoading}
-              loading={analytics.isProfileLoading}
-            />
+            <AudienceMetricsAccordion>
+              <ArtistStatsGrid
+                platforms={analytics.profile?.platforms ?? []}
+                growth={analytics.followerGrowth}
+                growthDays={analytics.followerRange}
+                growthLoading={analytics.isFollowerHistoryLoading}
+                loading={analytics.isProfileLoading}
+              />
+            </AudienceMetricsAccordion>
 
             <FollowerGrowthCard
               platforms={analytics.followerPlatforms}

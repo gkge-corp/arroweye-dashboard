@@ -10,6 +10,7 @@ import {
   AdminSaveBar,
   AdminSection,
   AdminSwitchField,
+  AdminTextareaField,
   AdminTextField,
 } from "../../_components/admin-fields";
 import { formatAdminDate } from "../../_components/admin-format";
@@ -85,6 +86,13 @@ export function ArtistDetail({ id }: { id: number }) {
             label="Verified"
             checked={values.verified}
             onChange={(checked) => setField("verified", checked)}
+          />
+          <AdminTextareaField
+            id="bio"
+            label="Bio"
+            placeholder="Leave empty to use the generated bio"
+            value={values.bio}
+            onChange={(value) => setField("bio", value || null)}
           />
         </AdminFieldGrid>
         <AdminSaveBar isDirty={form.isDirty} isSaving={isSaving} onSave={save} onReset={discard} />

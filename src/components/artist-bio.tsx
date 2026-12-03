@@ -25,7 +25,7 @@ export function ArtistBio({ bio }: { bio: string }) {
       <button
         type="button"
         onClick={() => setExpanded((open) => !open)}
-        className="mt-3 text-sm text-muted-foreground transition-colors hover:text-[#31bc86]"
+        className="mt-3 text-[16px] text-muted-foreground transition-colors hover:text-[#31bc86]"
       >
         {expanded ? "Show less" : "Read more"}
       </button>

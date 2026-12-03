@@ -1,7 +1,7 @@
 "use client";
 
 import { ArtistTile, ArtistTileSkeleton } from "./_components/artist-tile";
-import Pagination from "@/app/(dashboard)/drops/component/pagination";
+import { LoadMoreSentinel } from "@/app/(dashboard)/campaigns/notifications/load-more-sentinel";
 import { useCanvasArtists } from "./hooks/use-canvas-artists";
 
 const SKELETON_COUNT = 8;
@@ -12,16 +12,15 @@ export default function CanvasPageClient() {
     setQuery,
     artists,
     hasArtists,
-    currentPage,
-    totalPages,
-    setPage,
+    hasMore,
+    loadMore,
     isLoading,
     isError,
   } = useCanvasArtists();
 
   return (
     <div>
-      <header className="mx-auto flex max-w-7xl justify-end px-4 pt-8 sm:px-6">
+      <header className="mx-auto flex max-w-7xl justify-center px-4 pt-8 sm:px-6">
         <input
           type="search"
           value={query}
@@ -53,12 +52,9 @@ export default function CanvasPageClient() {
           </div>
         )}
 
-        {!isLoading && totalPages > 1 && (
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setPage}
-          />
+        {!isLoading && hasMore && (
+          // Keyed so it re-observes after each batch, in case it is still on screen.
+          <LoadMoreSentinel key={artists.length} onVisible={loadMore} />
         )}
       </main>
     </div>

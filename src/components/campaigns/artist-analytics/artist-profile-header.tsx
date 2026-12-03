@@ -1,16 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-
-import NotificationsMenu from "@/app/(dashboard)/notifications-menu";
+import { ArtistCoverHeader } from "@/components/artist-cover-header";
 import { BlurredCover } from "@/components/blurred-cover";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFullBleed } from "@/hooks/use-full-bleed";
 import { useStickyHeader } from "@/hooks/use-sticky-header";
-import { cn } from "@/lib/utils";
 import type { ArtistProfile } from "./hooks/use-artist-profile";
 
 interface ArtistProfileHeaderProps {
@@ -35,12 +31,22 @@ export function ArtistProfileHeader({
   const name = artist?.name || fallbackName || "Artist";
   const genres = artist?.genres.slice(0, 4).join(" · ");
   const { sentinelRef, isSticky } = useStickyHeader();
-  // The cover runs up under the top nav to the very top; the sticky bar only spans the width.
+  // The cover runs up to the very top, under the pinned header.
   const hero = useFullBleed<HTMLDivElement>({ toTop: true });
-  const fullBleed = useFullBleed<HTMLDivElement>();
 
   return (
     <>
+      <ArtistCoverHeader
+        backHref={`/campaigns/${campaignId}`}
+        backLabel={
+          campaignTitle ? `Back to ${campaignTitle}` : "Back to campaign"
+        }
+        name={name}
+        avatar={artist?.avatar}
+        subtitle={genres}
+        loading={loading}
+        isSticky={isSticky}
+      />
       <div ref={hero.ref} style={hero.style}>
         <BlurredCover
           imageUrl={artist?.avatar}
@@ -51,14 +57,6 @@ export function ArtistProfileHeader({
             style={hero.contentStyle}
             className="relative flex flex-1 flex-col pb-32 pt-20"
           >
-            <Link
-              href={`/campaigns/${campaignId}`}
-              className="inline-flex items-center gap-2 self-start text-xs font-medium uppercase tracking-wider text-white/75 hover:text-white"
-            >
-              <ArrowLeft className="size-4" />
-              {campaignTitle ? `Back to ${campaignTitle}` : "Back to campaign"}
-            </Link>
-
             <div className="mt-auto flex items-end justify-between gap-6">
               <div className="min-w-0 space-y-2">
                 {loading ? (
@@ -100,51 +98,7 @@ export function ArtistProfileHeader({
         </BlurredCover>
       </div>
 
-      {/* The compact bar fades in only once the cover has scrolled off. It sits in a
-          zero-height sticky layer, so showing it never shifts the page. */}
       <div ref={sentinelRef} className="h-px" aria-hidden="true" />
-      <div className="sticky top-0 z-40 h-0 font-SansFlex">
-        <div
-          ref={fullBleed.ref}
-          aria-hidden={!isSticky}
-          style={fullBleed.style}
-          className={cn(
-            "border-b border-zinc-200 bg-background transition-opacity duration-200 dark:border-zinc-800",
-            isSticky ? "opacity-100" : "pointer-events-none opacity-0",
-          )}
-        >
-          <div
-            style={fullBleed.contentStyle}
-            className="flex h-16 items-center gap-3"
-          >
-            {loading ? (
-              <Skeleton className="size-10 rounded-full" />
-            ) : (
-              <Avatar className="size-10">
-                {artist?.avatar && (
-                  <AvatarImage src={artist.avatar} alt={name} />
-                )}
-                <AvatarFallback className="text-sm">
-                  {name.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xl font-semibold text-foreground">
-                {name}
-              </p>
-              {genres && (
-                <p className="truncate text-xs text-muted-foreground">
-                  {genres}
-                </p>
-              )}
-            </div>
-            {isSticky && (
-              <NotificationsMenu triggerClassName="relative size-9 shrink-0 rounded-full text-foreground active:scale-[0.97] [&_svg]:size-[18px]!" />
-            )}
-          </div>
-        </div>
-      </div>
     </>
   );
 }

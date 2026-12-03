@@ -62,6 +62,7 @@ import { ToolsMenuItems } from "@/components/tools-menu-items";
 import { useAuth } from "@/context/auth-session";
 import { canManageRadioMonitor } from "@/lib/radio-monitor/radio-monitor-access";
 import { isPlatformStaff } from "@/lib/admin-access";
+import { isOrgManager } from "@/lib/org-role";
 
 type NavItemProps = {
   href?: string;
@@ -333,9 +334,8 @@ const CampaignsSidebarContent = () => {
   const { state } = useSidebar();
   const { isAdvertiser, user, userProfile, logout } = useAuth();
   const { theme, setTheme } = useTheme();
-  const userRole = userProfile?.role || "";
   const displayName =
-    userProfile?.fullname || user?.email || userProfile?.role || "Account";
+    userProfile?.fullname || user?.email || "Account";
   const userInitials = getInitials(displayName);
   const isCollapsed = state === "collapsed";
   const isSetupActive =
@@ -434,7 +434,7 @@ const CampaignsSidebarContent = () => {
                   />
                 )}
 
-                {["Supervisor", "Manager"].includes(userRole) && (
+                {(isOrgManager(userProfile) || userProfile?.receives_reports) && (
                   <NavItem
                     href="/payments"
                     label="Payments"

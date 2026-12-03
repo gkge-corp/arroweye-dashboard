@@ -8,7 +8,7 @@ import ArtistAnalytics from "@/components/campaigns/artist-analytics";
 import { ArtistAnalyticsSkeleton } from "@/components/campaigns/artist-analytics/artist-analytics-skeleton";
 import NoNetwork from "@/components/no-network";
 import { useCampaignDetail } from "@/hooks/use-campaign-detail";
-import { hasAccess } from "@/lib/utils";
+import { canViewReports } from "@/lib/org-role";
 import { CampaignMembersSection } from "../_components/campaign-members-section";
 
 const readIsrc = (content: any) =>
@@ -64,7 +64,7 @@ const ArtistAnalyticsPage = () => {
     return <ArtistAnalyticsSkeleton campaignId={id} />;
   }
 
-  if (!hasAccess(userLoggedInProfile, ["Manager", "Supervisor"])) {
+  if (!canViewReports(userLoggedInProfile)) {
     return (
       <ArtistPageNotice
         campaignId={id}

@@ -9,7 +9,7 @@ export function ProfileSidebar({ artist }: { artist: ArtistPageData }) {
   const country = profile?.country || artist.countries.join(" · ");
 
   return (
-    <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+    <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
       {imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- provider avatars come from many hosts
         <img src={imageUrl} alt={artist.name} className="aspect-square w-full max-w-60 rounded-sm object-cover" />

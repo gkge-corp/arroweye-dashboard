@@ -3,6 +3,7 @@ import { format, parseISO } from "date-fns";
 import { toast } from "react-toastify";
 import { AddStaff, campaignStaffAction } from "@/services";
 import { sendCampaignWelcomeEmail } from "@/services/api/campaign-emails";
+import { fromAccessLevel, type AccessLevel } from "@/lib/org-role";
 import {
   AddCampaignUserErrors,
   AddCampaignUserFormData,
@@ -31,7 +32,8 @@ export function useCampaignMemberActions({
   const [selectedUser, setSelectedUser] = useState<CampaignDetailUser | null>(
     null,
   );
-  const [adjustmentModalVisible, setAdjustmentModalVisible] = useState(false);
+  const [accessDraft, setAccessDraft] = useState<AccessLevel | null>(null);
+  const [isSavingAccess, setIsSavingAccess] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
   const [isAddUserLoading, setIsAddUserLoading] = useState(false);
   const [isResendingInvite, setIsResendingInvite] = useState(false);
@@ -40,6 +42,7 @@ export function useCampaignMemberActions({
       email: "",
       business_id: "",
       role: "",
+      receives_reports: false,
       fullname: "",
       project_id: id,
     });
@@ -51,6 +54,7 @@ export function useCampaignMemberActions({
       email: "",
       business_id: "",
       role: "",
+      receives_reports: false,
       fullname: "",
       project_id: id,
     });
@@ -102,12 +106,20 @@ export function useCampaignMemberActions({
     }));
   };
 
-  const handleAddUserRoleChange = (value: string | number) => {
+  const handleAddUserRoleChange = (value: string) => {
     setAddUserFormData((prevData) => ({
       ...prevData,
       role: value,
     }));
   };
+
+  const handleReceivesReportsChange = (checked: boolean) => {
+    setAddUserFormData((prevData) => ({
+      ...prevData,
+      receives_reports: checked,
+    }));
+  };
+
 
   const handleAddUserSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -136,7 +148,6 @@ export function useCampaignMemberActions({
     const payload = {
       ...addUserFormData,
       business_id: Number(content?.subvendor?.id),
-      role: String(addUserFormData.role),
       project_id: Number(id),
     };
 
@@ -176,24 +187,32 @@ export function useCampaignMemberActions({
       .catch((error) => console.log(error));
   };
 
-  const handleCampaignActionUpdate = () => {
-    if (!id) return;
+  const cancelAccessChange = () => setAccessDraft(null);
 
-    const payload = {
-      action: "update" as const,
-      user_id: selectedUser?.id,
-      role: addUserFormData.role,
-    };
+  const saveAccess = () => {
+    if (!id || !selectedUser || !accessDraft) return;
 
-    campaignStaffAction(Number(id), payload)
-      .then(() => {
+    const access = fromAccessLevel(accessDraft);
+    setIsSavingAccess(true);
+    campaignStaffAction(Number(id), {
+      action: "update",
+      user_id: selectedUser.id,
+      ...access,
+    })
+      .then((result) => {
+        // campaignStaffAction returns null on failure; the API error is already toasted.
+        if (!result) return;
+        setSelectedUser({ ...selectedUser, ...access });
+        setAccessDraft(null);
         refreshContent();
-        setAdjustmentModalVisible(false);
-        setSelectedUser(null);
-        toast.success("User role updated successfully!");
-        resetAddUserForm();
+        toast.success("Access updated.");
       })
-      .catch((error) => console.log(error));
+      .finally(() => setIsSavingAccess(false));
+  };
+
+  const closeMemberInfo = () => {
+    setSelectedUser(null);
+    setAccessDraft(null);
   };
 
   const handleUserClick = (user: any) => {
@@ -202,7 +221,8 @@ export function useCampaignMemberActions({
       initials: user.user_profile.fullname?.slice(0, 2).toUpperCase() || "",
       fullname: user.user_profile.fullname || "",
       staff_email: user.user_profile.staff_email || "",
-      role: user.user_profile.role || "",
+      role: user.user_profile.role ?? null,
+      receives_reports: Boolean(user.user_profile.receives_reports),
       last_login: user.last_login
         ? format(parseISO(user.last_login), "dd MMMM yyyy")
         : "",
@@ -211,13 +231,16 @@ export function useCampaignMemberActions({
         : "",
     };
     setSelectedUser(mappedUser);
+    setAccessDraft(null);
   };
 
   const handleStaffSelect = (staff: any) => {
     setAddUserFormData((prevData) => ({
       ...prevData,
       fullname: staff.fullname,
-      role: staff.role,
+      // Owner can't be assigned, so an owner is picked as a manager.
+      role: staff.role === "member" ? "member" : "manager",
+      receives_reports: Boolean(staff.receives_reports),
     }));
   };
 
@@ -226,8 +249,12 @@ export function useCampaignMemberActions({
     setVisible,
     selectedUser,
     setSelectedUser,
-    adjustmentModalVisible,
-    setAdjustmentModalVisible,
+    accessDraft,
+    setAccessDraft,
+    isSavingAccess,
+    saveAccess,
+    cancelAccessChange,
+    closeMemberInfo,
     deleteModal,
     setDeleteModal,
     isAddUserLoading,
@@ -237,9 +264,9 @@ export function useCampaignMemberActions({
     addUserErrors,
     handleAddUserInputChange,
     handleAddUserRoleChange,
+    handleReceivesReportsChange,
     handleAddUserSubmit,
     handleCampaignActionRemove,
-    handleCampaignActionUpdate,
     handleUserClick,
     handleStaffSelect,
   };

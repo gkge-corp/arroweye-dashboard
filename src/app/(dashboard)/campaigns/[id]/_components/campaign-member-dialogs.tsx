@@ -3,7 +3,6 @@ import {
   LoaderCircle,
   Mail,
   Plus,
-  SlidersHorizontal,
   UserMinus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,9 +15,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { hasAccess } from "@/lib/utils";
+import {
+  canManageCampaigns,
+  orgRoleLabel,
+  toAccessLevel,
+  type AccessLevel,
+} from "@/lib/org-role";
 import EmailInputWithSuggestions from "@/components/campaigns/EmailInputWithSuggestions";
-import { RoleSelect } from "./role-select";
+import { MemberAccessOptions } from "./member-access-options";
+import { ReportsToggle, RoleSelect } from "./role-select";
 import {
   AddCampaignUserErrors,
   AddCampaignUserFormData,
@@ -39,6 +44,7 @@ interface AddMemberDialogProps {
   onEmailChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onNameChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onRoleChange: (value: string) => void;
+  onReceivesReportsChange: (checked: boolean) => void;
   onStaffSelect: (staff: any) => void;
 }
 
@@ -53,6 +59,7 @@ export function AddMemberDialog({
   onEmailChange,
   onNameChange,
   onRoleChange,
+  onReceivesReportsChange,
   onStaffSelect,
 }: AddMemberDialogProps) {
   return (
@@ -121,6 +128,14 @@ export function AddMemberDialog({
               <span>{isLoading ? "Adding" : "Add"}</span>
             </Button>
           </div>
+
+          {formData.role === "member" && (
+            <ReportsToggle
+              id="add-member-receives-reports"
+              checked={formData.receives_reports}
+              onChange={onReceivesReportsChange}
+            />
+          )}
         </form>
       </DialogContent>
     </Dialog>
@@ -132,9 +147,13 @@ interface MemberInfoDialogProps {
   userLoggedInProfile: any;
   onOpenChange: (open: boolean) => void;
   onRemoveClick: () => void;
-  onAccessClick: () => void;
   onResendInviteClick: () => void;
   isResendingInvite: boolean;
+  accessDraft: AccessLevel | null;
+  isSavingAccess: boolean;
+  onAccessChange: (level: AccessLevel) => void;
+  onAccessCancel: () => void;
+  onAccessSave: () => void;
 }
 
 export function MemberInfoDialog({
@@ -142,10 +161,22 @@ export function MemberInfoDialog({
   userLoggedInProfile,
   onOpenChange,
   onRemoveClick,
-  onAccessClick,
   onResendInviteClick,
   isResendingInvite,
+  accessDraft,
+  isSavingAccess,
+  onAccessChange,
+  onAccessCancel,
+  onAccessSave,
 }: MemberInfoDialogProps) {
+  const canManage = canManageCampaigns(userLoggedInProfile);
+  const canEditAccess = canManage && selectedUser?.role !== "owner";
+  const currentAccess = toAccessLevel(
+    selectedUser?.role,
+    Boolean(selectedUser?.receives_reports),
+  );
+  const hasAccessChange = accessDraft !== null && accessDraft !== currentAccess;
+
   return (
     <Dialog
       open={selectedUser !== null}
@@ -174,12 +205,55 @@ export function MemberInfoDialog({
                 {selectedUser.staff_email}
               </p>
             </div>
-            <div className="text-[16px] font-[400]">
-              <p className="text-zinc-900 dark:text-zinc-100">Role</p>
-              <p className="font-[600] text-[#01a733] dark:text-green-400">
-                {selectedUser.role}
-              </p>
-            </div>
+            {canEditAccess ? (
+              <div className="space-y-2">
+                <p className="text-[16px] font-[400] text-zinc-900 dark:text-zinc-100">
+                  Role
+                </p>
+                <MemberAccessOptions
+                  value={accessDraft ?? currentAccess}
+                  onChange={onAccessChange}
+                  disabled={isSavingAccess}
+                />
+                {hasAccessChange && (
+                  <div className="flex items-center justify-end gap-2">
+                    <p className="mr-auto text-[12px] text-zinc-500 dark:text-zinc-400">
+                      Applies across the whole label.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="lg"
+                      className="rounded-full px-3 text-[13px]"
+                      disabled={isSavingAccess}
+                      onClick={onAccessCancel}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      size="lg"
+                      className="rounded-full px-3 text-[13px] bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                      disabled={isSavingAccess}
+                      onClick={onAccessSave}
+                    >
+                      {isSavingAccess && <LoaderCircle className="animate-spin" />}
+                      {isSavingAccess ? "Saving" : "Save"}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-[16px] font-[400]">
+                <p className="text-zinc-900 dark:text-zinc-100">Role</p>
+                <p className="font-[600] text-[#01a733] dark:text-green-400">
+                  {orgRoleLabel(selectedUser.role)}
+                  {selectedUser.role === "member" &&
+                    selectedUser.receives_reports &&
+                    " · receives reports"}
+                </p>
+              </div>
+            )}
             <div className="text-[16px] font-[400] text-zinc-900 dark:text-zinc-100">
               <p>Member since</p>
               <p className="font-[600]">{selectedUser.member_since}</p>
@@ -189,7 +263,7 @@ export function MemberInfoDialog({
               <p className="font-[600]">{selectedUser.last_login}</p>
             </div>
 
-            {hasAccess(userLoggedInProfile, ["Manager"]) && (
+            {canManage && (
               <div className="flex items-center gap-1">
                 <Button
                   type="button"
@@ -199,17 +273,6 @@ export function MemberInfoDialog({
                 >
                   <UserMinus />
                   <span className="sr-only">Remove member</span>
-                </Button>
-
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  className="text-zinc-900 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
-                  onClick={onAccessClick}
-                >
-                  <SlidersHorizontal />
-                  <span className="sr-only">Adjust member access</span>
                 </Button>
 
                 <Button
@@ -233,49 +296,6 @@ export function MemberInfoDialog({
             )}
           </div>
         )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-interface MemberAccessDialogProps {
-  open: boolean;
-  role: string | number;
-  onOpenChange: (open: boolean) => void;
-  onRoleChange: (value: string) => void;
-  onSave: () => void;
-}
-
-export function MemberAccessDialog({
-  open,
-  role,
-  onOpenChange,
-  onRoleChange,
-  onSave,
-}: MemberAccessDialogProps) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] rounded-2xl border-zinc-200 bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-w-[420px]">
-        <DialogHeader>
-          <DialogTitle className="text-[12px] font-[400] uppercase tracking-[.1rem] text-[#7c7e81] dark:text-zinc-400">
-            Member Access
-          </DialogTitle>
-          <DialogDescription className="sr-only">
-            Update this campaign member's role.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4 font-SansFlex">
-          <RoleSelect value={role} onChange={onRoleChange} />
-          <DialogFooter>
-            <Button
-              type="button"
-              className="rounded-full bg-blue-500 px-[16px] py-[8px] text-white hover:bg-blue-600"
-              onClick={onSave}
-            >
-              Save
-            </Button>
-          </DialogFooter>
-        </div>
       </DialogContent>
     </Dialog>
   );

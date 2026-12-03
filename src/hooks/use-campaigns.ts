@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProjects, getCreatedCampaigns, archiveProject } from "@/services";
 
 import { useAuth } from "@/context/auth-session";
+import { isOrgManager } from "@/lib/org-role";
 import {
   isWithinDateRange,
   type CampaignFilters,
@@ -21,7 +22,7 @@ export const useCampaigns = ({ searchValue, filters }: UseCampaignsProps) => {
   const searchParamsString = searchParams?.toString() ?? "";
   const queryClient = useQueryClient();
   const { isAdvertiser, userProfile, isLoading: isAuthLoading } = useAuth();
-  const userRole = userProfile?.role || "";
+  const isManager = isOrgManager(userProfile);
 
   const [editMode, setEditMode] = useState(false);
 
@@ -114,7 +115,7 @@ export const useCampaigns = ({ searchValue, filters }: UseCampaignsProps) => {
   return {
     isLoading,
     isAdvertiser,
-    userRole,
+    isManager,
     currentPage,
     totalPages,
     totalCount,

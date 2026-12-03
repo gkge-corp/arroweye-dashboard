@@ -183,7 +183,7 @@ export const campaignStaffAction = async (
       return await apiRequest<AppProject>({
         method: "PATCH",
         url: `${memberUrl}/${payload.user_id}`,
-        data: { role: payload.role },
+        data: { role: payload.role, receives_reports: payload.receives_reports },
         requireToken: true,
       });
     }

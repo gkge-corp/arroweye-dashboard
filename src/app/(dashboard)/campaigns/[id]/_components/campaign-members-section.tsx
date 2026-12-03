@@ -1,13 +1,12 @@
 "use client";
 
 import type { AppUser } from "@/types/api";
-import { hasAccess } from "@/lib/utils";
+import { canManageCampaigns } from "@/lib/org-role";
 import { useCampaignMemberActions } from "@/hooks/use-campaign-member-actions";
 import { CampaignMembersList } from "./campaign-members-list";
 import {
   AddMemberDialog,
   ConfirmActionDialog,
-  MemberAccessDialog,
   MemberInfoDialog,
 } from "./campaign-member-dialogs";
 
@@ -32,9 +31,12 @@ export function CampaignMembersSection({
     visible,
     setVisible,
     selectedUser,
-    setSelectedUser,
-    adjustmentModalVisible,
-    setAdjustmentModalVisible,
+    accessDraft,
+    setAccessDraft,
+    isSavingAccess,
+    saveAccess,
+    cancelAccessChange,
+    closeMemberInfo,
     deleteModal,
     setDeleteModal,
     isAddUserLoading,
@@ -44,9 +46,9 @@ export function CampaignMembersSection({
     addUserErrors,
     handleAddUserInputChange,
     handleAddUserRoleChange,
+    handleReceivesReportsChange,
     handleAddUserSubmit,
     handleCampaignActionRemove,
-    handleCampaignActionUpdate,
     handleUserClick,
     handleStaffSelect,
   } = useCampaignMemberActions({ id, content, refreshContent });
@@ -55,7 +57,7 @@ export function CampaignMembersSection({
     <>
       <CampaignMembersList
         members={members}
-        canAddMember={hasAccess(userLoggedInProfile, ["Manager"])}
+        canAddMember={canManageCampaigns(userLoggedInProfile)}
         onAddMemberClick={() => setVisible(true)}
         onUserClick={handleUserClick}
       />
@@ -71,6 +73,7 @@ export function CampaignMembersSection({
         onEmailChange={handleAddUserInputChange}
         onNameChange={handleAddUserInputChange}
         onRoleChange={handleAddUserRoleChange}
+        onReceivesReportsChange={handleReceivesReportsChange}
         onStaffSelect={handleStaffSelect}
       />
 
@@ -78,20 +81,16 @@ export function CampaignMembersSection({
         selectedUser={selectedUser}
         userLoggedInProfile={userLoggedInProfile}
         onOpenChange={(open) => {
-          if (!open) setSelectedUser(null);
+          if (!open) closeMemberInfo();
         }}
         onRemoveClick={() => setDeleteModal(true)}
-        onAccessClick={() => setAdjustmentModalVisible(true)}
+        accessDraft={accessDraft}
+        isSavingAccess={isSavingAccess}
+        onAccessChange={setAccessDraft}
+        onAccessCancel={cancelAccessChange}
+        onAccessSave={saveAccess}
         onResendInviteClick={resendInvite}
         isResendingInvite={isResendingInvite}
-      />
-
-      <MemberAccessDialog
-        open={adjustmentModalVisible}
-        role={addUserFormData.role}
-        onOpenChange={setAdjustmentModalVisible}
-        onRoleChange={handleAddUserRoleChange}
-        onSave={handleCampaignActionUpdate}
       />
 
       <ConfirmActionDialog

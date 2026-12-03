@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import React, { useState, useRef, useEffect } from "react";
+import { orgRoleLabel } from "@/lib/org-role";
 
 interface EmailInputWithSuggestionsProps {
   staffDetails: any[];
@@ -111,7 +112,7 @@ const EmailInputWithSuggestions: React.FC<EmailInputWithSuggestionsProps> = ({
                     {staff.staff_email}
                   </span>
                   <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                    {staff.fullname} · {staff.role}
+                    {staff.fullname} · {orgRoleLabel(staff.role)}
                   </span>
                 </div>
               ),
