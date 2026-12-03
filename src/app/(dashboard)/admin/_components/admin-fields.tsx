@@ -146,6 +146,34 @@ export function AdminTextField({
   );
 }
 
+export function AdminTextareaField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  id: string;
+  label: string;
+  value: string | null;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <div className="space-y-1.5 sm:col-span-2">
+      <Label htmlFor={id} className={LABEL_CLASS}>{label}</Label>
+      <textarea
+        id={id}
+        rows={6}
+        value={value ?? ""}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-2xl border border-input bg-background px-4 py-3 text-sm leading-relaxed outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+      />
+    </div>
+  );
+}
+
 export function AdminSelectField({
   id,
   label,

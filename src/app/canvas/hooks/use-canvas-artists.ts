@@ -26,34 +26,26 @@ export function useCanvasArtists() {
     artistSearchText,
   );
 
-  const [page, setPage] = useState(1);
-  const totalPages = Math.max(1, Math.ceil(artists.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageArtists = artists.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
-  );
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const visibleArtists = artists.slice(0, visibleCount);
+  const hasMore = visibleCount < artists.length;
 
-  const goToPage = (next: number) => {
-    setPage(next);
-    document
-      .getElementById("dashboard-scroll-container")
-      ?.scrollTo({ top: 0, behavior: "smooth" });
+  const loadMore = () => {
+    if (hasMore) setVisibleCount((count) => count + PAGE_SIZE);
   };
 
   const setQuery = (value: string) => {
     search.setQuery(value);
-    setPage(1);
+    setVisibleCount(PAGE_SIZE);
   };
 
   return {
     ...search,
     setQuery,
-    artists: pageArtists,
+    artists: visibleArtists,
     hasArtists: artists.length > 0,
-    currentPage,
-    totalPages,
-    setPage: goToPage,
+    hasMore,
+    loadMore,
     isLoading,
     isError,
   };

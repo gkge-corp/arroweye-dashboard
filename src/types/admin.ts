@@ -84,6 +84,7 @@ export interface AdminArtist {
   countries: string[];
   verified: boolean;
   songstats_artist_id: string | null;
+  bio: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -114,4 +115,4 @@ export type AdminCampaignPatch = Partial<
   Pick<AdminCampaign, "title" | "status" | "archived" | "is_active" | "artist_name" | "isrc">
 > & { owner_org_id?: number; agency_org_id?: number | null };
 export type AdminArtistInput = Pick<AdminArtist, "name" | "slug"> &
-  Partial<Pick<AdminArtist, "image_url" | "countries" | "verified" | "songstats_artist_id">>;
+  Partial<Pick<AdminArtist, "image_url" | "countries" | "verified" | "songstats_artist_id" | "bio">>;

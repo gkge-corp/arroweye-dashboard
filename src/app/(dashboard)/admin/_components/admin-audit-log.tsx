@@ -24,9 +24,9 @@ function AuditChanges({ entry }: { entry: AdminAuditEntry }) {
         <li key={key} className="flex flex-wrap gap-x-1.5">
           <span className="text-muted-foreground">{humanizeKey(key)}:</span>
           {entry.before && key in entry.before && (
-            <span className="text-muted-foreground line-through">{formatAuditValue(entry.before[key])}</span>
+            <span className="line-clamp-3 text-muted-foreground line-through">{formatAuditValue(entry.before[key])}</span>
           )}
-          {entry.after && key in entry.after && <span>{formatAuditValue(entry.after[key])}</span>}
+          {entry.after && key in entry.after && <span className="line-clamp-3">{formatAuditValue(entry.after[key])}</span>}
         </li>
       ))}
     </ul>
