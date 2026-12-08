@@ -76,6 +76,7 @@ const DashboardLayoutClient: FC<LayoutProps> = ({
     pathname === "/campaigns/setup" ||
     pathname === "/campaigns/setup/launch";
   const useLogoOnlySidebar = pathname === "/create";
+  const isFullWidth = pathname?.startsWith("/chaser/automations/");
 
   if (isLoading) {
     return (
@@ -90,7 +91,7 @@ const DashboardLayoutClient: FC<LayoutProps> = ({
           {!isSetupLanding && <TopNav />}
           <main
             className={
-              isSetupLanding
+              isSetupLanding || isFullWidth
                 ? "min-h-full w-full"
                 : `w-full max-w-7xl mx-auto ${withBorder ? "border border-gray-100" : ""} ${
                     pathname !== "/campaigns/spins-notifications" &&
@@ -130,7 +131,7 @@ const DashboardLayoutClient: FC<LayoutProps> = ({
         {!isSetupLanding && <TopNav />}
         <main
           className={
-            isSetupLanding
+            isSetupLanding || isFullWidth
               ? "min-h-full w-full"
               : `w-full max-w-7xl mx-auto ${withBorder ? "border border-gray-100" : ""} ${
                   pathname !== "/campaigns/spins-notifications" &&

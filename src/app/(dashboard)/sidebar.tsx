@@ -17,6 +17,7 @@ import { Settings } from "lucide-react";
 import Icon from "@mdi/react";
 import {
   mdiCalendarMonthOutline,
+  mdiClipboardCheckOutline,
   mdiCurrencyUsd,
   mdiCreationOutline,
   mdiFormatListBulletedType,
@@ -62,7 +63,7 @@ import { ToolsMenuItems } from "@/components/tools-menu-items";
 import { useAuth } from "@/context/auth-session";
 import { canManageRadioMonitor } from "@/lib/radio-monitor/radio-monitor-access";
 import { isPlatformStaff } from "@/lib/admin-access";
-import { isOrgManager } from "@/lib/org-role";
+import { canManageCampaigns, isOrgManager } from "@/lib/org-role";
 
 type NavItemProps = {
   href?: string;
@@ -449,6 +450,15 @@ const CampaignsSidebarContent = () => {
                     label="Schedule"
                     active={isActive("/schedule")}
                     icon={<Icon path={mdiCalendarMonthOutline} size={0.88} />}
+                  />
+                )}
+
+                {(canManageCampaigns(userProfile) || isPlatformStaff(user)) && (
+                  <NavItem
+                    href="/chaser"
+                    label="Chaser"
+                    active={isActive("/chaser")}
+                    icon={<Icon path={mdiClipboardCheckOutline} size={0.85} />}
                   />
                 )}
 
