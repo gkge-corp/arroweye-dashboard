@@ -78,7 +78,7 @@ export function MeetingReview({ meetingId }: { meetingId: string }) {
             {actions.length === 0 && <p className="text-[14px] text-zinc-500">No agreed actions were found in these minutes.</p>}
             {canManage && state.readyCount > 0 && (
               <label className="flex w-fit cursor-pointer items-center gap-2 text-[13px] text-zinc-600 dark:text-zinc-300">
-                <input type="checkbox" className="size-4 accent-violet-600" checked={state.allReadySelected} onChange={state.toggleAllReady} />
+                <input type="checkbox" className="size-4 accent-brand-600" checked={state.allReadySelected} onChange={state.toggleAllReady} />
                 Select all ready ({state.readyCount})
               </label>
             )}
@@ -95,6 +95,7 @@ export function MeetingReview({ meetingId }: { meetingId: string }) {
                   isLast={index === actions.length - 1}
                   selected={state.selectedIds.includes(item.id)}
                   disabled={!canManage || state.isUpdatingItem || state.isApproving}
+                  isSaving={state.savingItemId === item.id}
                   onToggle={() => state.toggleSelected(item.id)}
                   onUpdate={(input) => state.updateItem(item.id, input)}
                 />

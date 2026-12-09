@@ -107,7 +107,7 @@ export function NewMeetingForm({ form }: { form: NewMeetingState }) {
           }}
           placeholder={form.isReadingFile ? "Reading the PDF…" : "Paste the minutes, notes or transcript here, or drop a PDF, .txt or .md file…"}
           aria-label="Minutes"
-          className="mx-4 block min-h-80 w-[calc(100%-2rem)] resize-y rounded-lg bg-white p-4 text-[14px] leading-relaxed text-zinc-950 outline-none placeholder:text-zinc-400 focus:ring-2 focus:ring-violet-500/25 dark:bg-zinc-800 dark:text-zinc-100"
+          className="mx-4 block min-h-80 w-[calc(100%-2rem)] resize-y rounded-lg bg-white p-4 text-[14px] leading-relaxed text-zinc-950 outline-none placeholder:text-zinc-400 focus:ring-2 focus:ring-brand-500/25 dark:bg-zinc-800 dark:text-zinc-100"
         />
 
         <footer className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">

@@ -4,9 +4,11 @@ import { Background, ReactFlow, ReactFlowProvider, useReactFlow } from "@xyflow/
 import "@xyflow/react/dist/style.css";
 import { TriangleAlert } from "lucide-react";
 import { useMemo, type DragEvent } from "react";
+import { useFlowActivity } from "@/hooks/chaser/use-flow-activity";
 import { useFlowEditor, type FlowEditorState } from "@/hooks/chaser/use-flow-editor";
 import { STEP_DRAG_TYPE, STEP_WIDTH } from "@/lib/automations/flow-graph";
 import { FlowEditorContext } from "./flow-editor-context";
+import { FlowActivitySheet } from "./flow-activity-sheet";
 import { FlowToolbar } from "./flow-toolbar";
 import { StepEdgeView } from "./step-edge";
 import { StepNodeView } from "./step-node";
@@ -46,15 +48,18 @@ function ProblemsList({ editor }: { editor: FlowEditorState }) {
 }
 
 function FlowCanvas({ editor }: { editor: FlowEditorState }) {
+  const activity = useFlowActivity(editor.flow!.id, editor.saveNow);
   const { screenToFlowPosition } = useReactFlow();
   const context = useMemo(
     () => ({
       specOf: editor.specOf,
       problems: editor.problems,
+      warnings: editor.warnings,
+      onFix: editor.applyFix,
       insertEdgeId: editor.insertEdgeId,
       onInsert: editor.setInsertEdgeId,
     }),
-    [editor.specOf, editor.problems, editor.insertEdgeId, editor.setInsertEdgeId],
+    [editor.specOf, editor.problems, editor.warnings, editor.applyFix, editor.insertEdgeId, editor.setInsertEdgeId],
   );
   const selectedSpec = editor.selected ? editor.specOf(editor.selected.data.type) : undefined;
 
@@ -76,7 +81,7 @@ function FlowCanvas({ editor }: { editor: FlowEditorState }) {
   return (
     <FlowEditorContext.Provider value={context}>
       <div className="flex h-[calc(100dvh-7rem)] min-h-[520px] flex-col overflow-hidden rounded-xl bg-white dark:bg-zinc-950">
-        <FlowToolbar editor={editor} />
+        <FlowToolbar editor={editor} onOpenActivity={activity.open} />
         <div className="flex min-h-0 flex-1">
           <StepPalette
             specs={editor.catalog?.nodes ?? []}
@@ -93,6 +98,12 @@ function FlowCanvas({ editor }: { editor: FlowEditorState }) {
               onNodesChange={editor.onNodesChange}
               onEdgesChange={editor.onEdgesChange}
               onConnect={editor.onConnect}
+              onNodeDragStart={editor.recordHistory}
+              onSelectionDragStart={editor.recordHistory}
+              onBeforeDelete={async () => {
+                editor.recordHistory();
+                return true;
+              }}
               onNodeClick={(_, node) => editor.setSelectedId(node.id)}
               onPaneClick={() => {
                 editor.setSelectedId(null);
@@ -114,7 +125,7 @@ function FlowCanvas({ editor }: { editor: FlowEditorState }) {
               node={editor.selected}
               spec={selectedSpec}
               routerFields={editor.catalog?.router_fields ?? []}
-              problems={editor.problems.filter((problem) => problem.node_id === editor.selected?.id)}
+              problems={[...editor.problems, ...editor.warnings].filter((problem) => problem.node_id === editor.selected?.id)}
               onChange={(config) => editor.updateConfig(editor.selected!.id, config)}
               onRemove={() => editor.removeStep(editor.selected!.id)}
               onClose={() => editor.setSelectedId(null)}
@@ -122,6 +133,7 @@ function FlowCanvas({ editor }: { editor: FlowEditorState }) {
           )}
         </div>
       </div>
+      <FlowActivitySheet activity={activity} />
     </FlowEditorContext.Provider>
   );
 }

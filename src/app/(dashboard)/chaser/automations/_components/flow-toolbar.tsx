@@ -1,9 +1,10 @@
 "use client";
 
 import { useReactFlow, useViewport } from "@xyflow/react";
-import { ChevronLeft, ExternalLink, Maximize, Minus, Pause, Play, Plus, Rocket } from "lucide-react";
+import { ChevronLeft, ExternalLink, FlaskConical, History, Maximize, Minus, Pause, Play, Plus, Redo2, Rocket, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { ActivityPanel } from "@/hooks/chaser/use-flow-activity";
 import type { FlowEditorState, SaveState } from "@/hooks/chaser/use-flow-editor";
 import { OptionSelect } from "../../_components/option-select";
 
@@ -57,7 +58,7 @@ function ProjectSheet({ editor }: { editor: FlowEditorState }) {
   );
 }
 
-export function FlowToolbar({ editor }: { editor: FlowEditorState }) {
+export function FlowToolbar({ editor, onOpenActivity }: { editor: FlowEditorState; onOpenActivity: (panel: ActivityPanel) => void }) {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
   const { zoom } = useViewport();
   const flow = editor.flow;
@@ -89,6 +90,13 @@ export function FlowToolbar({ editor }: { editor: FlowEditorState }) {
       </button>
 
       <div className="mx-auto flex items-center gap-1 rounded-lg bg-zinc-100 px-1 dark:bg-zinc-900">
+        <Button variant="ghost" size="icon" aria-label="Undo" title="Undo (⌘Z)" disabled={!editor.canUndo} onClick={editor.undo}>
+          <Undo2 />
+        </Button>
+        <Button variant="ghost" size="icon" aria-label="Redo" title="Redo (⌘⇧Z or ⌘Y)" disabled={!editor.canRedo} onClick={editor.redo}>
+          <Redo2 />
+        </Button>
+        <span aria-hidden className="mx-0.5 h-4 w-px bg-zinc-300 dark:bg-zinc-700" />
         <Button variant="ghost" size="icon" aria-label="Zoom out" onClick={() => zoomOut()}>
           <Minus />
         </Button>
@@ -102,6 +110,12 @@ export function FlowToolbar({ editor }: { editor: FlowEditorState }) {
       </div>
 
       <div className="flex items-center gap-2">
+        <Button variant="ghost" size="lg" onClick={() => onOpenActivity("runs")}>
+          <History /> Runs
+        </Button>
+        <Button variant="outline" size="lg" disabled={editor.problems.length > 0} onClick={() => onOpenActivity("test")}>
+          <FlaskConical /> Test
+        </Button>
         {flow?.published_version && (
           <Button variant="outline" size="lg" disabled={editor.isTogglingPause} onClick={editor.togglePause}>
             {flow.status === "paused" ? <Play /> : <Pause />}

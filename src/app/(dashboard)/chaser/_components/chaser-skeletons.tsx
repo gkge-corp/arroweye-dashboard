@@ -142,3 +142,80 @@ export function FlowEditorSkeleton() {
     </Loading>
   );
 }
+
+export function SheetsListSkeleton() {
+  return (
+    <Loading label="Loading project sheets" className="space-y-4">
+      <div className="space-y-2">
+        <Bone className="h-5 w-36" />
+        <Bone className="h-4 w-96 max-w-full" />
+      </div>
+      <ul className="space-y-3">
+        {repeat(2).map((index) => (
+          <li key={index} className="space-y-3 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-900">
+            <div className="flex items-center gap-3">
+              <Bone className="size-9 shrink-0 rounded-lg bg-white dark:bg-zinc-800" />
+              <div className="flex-1 space-y-2">
+                <Bone className="h-4 w-40 bg-white dark:bg-zinc-800" />
+                <Bone className="h-3 w-28 bg-white dark:bg-zinc-800" />
+              </div>
+              <Bone className="h-8 w-24 rounded-lg bg-white dark:bg-zinc-800" />
+            </div>
+            <Bone className="h-12 w-full rounded-lg bg-white dark:bg-zinc-800" />
+          </li>
+        ))}
+      </ul>
+    </Loading>
+  );
+}
+
+export function FollowUpsListSkeleton() {
+  return (
+    <Loading label="Loading follow-ups" className="space-y-4">
+      <div className="space-y-2">
+        <Bone className="h-5 w-28" />
+        <Bone className="h-4 w-96 max-w-full" />
+      </div>
+      <ul className="space-y-3">
+        {repeat(3).map((index) => (
+          <li key={index} className="space-y-3 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-900">
+            <div className="flex items-center justify-between gap-3">
+              <Bone className="h-4 w-64 max-w-full bg-white dark:bg-zinc-800" />
+              <Bone className="h-5 w-16 rounded-full bg-white dark:bg-zinc-800" />
+            </div>
+            <Bone className="h-3 w-48 bg-white dark:bg-zinc-800" />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {repeat(4).map((cell) => (
+                <Bone key={cell} className="h-8 bg-white dark:bg-zinc-800" />
+              ))}
+            </div>
+            <Bone className="h-8 w-72 max-w-full rounded-lg bg-white dark:bg-zinc-800" />
+          </li>
+        ))}
+      </ul>
+    </Loading>
+  );
+}
+
+export function AttentionListSkeleton() {
+  return (
+    <Loading label="Loading the attention queue" className="space-y-4">
+      <div className="space-y-2">
+        <Bone className="h-5 w-36" />
+        <Bone className="h-4 w-96 max-w-full" />
+      </div>
+      <ul className="space-y-2">
+        {repeat(4).map((index) => (
+          <li key={index} className="flex items-start gap-3 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-900">
+            <Bone className="size-9 shrink-0 rounded-lg bg-white dark:bg-zinc-800" />
+            <div className="flex-1 space-y-2">
+              <Bone className="h-4 w-40 bg-white dark:bg-zinc-800" />
+              <Bone className="h-3 w-64 max-w-full bg-white dark:bg-zinc-800" />
+            </div>
+            <Bone className="h-8 w-24 rounded-lg bg-white dark:bg-zinc-800" />
+          </li>
+        ))}
+      </ul>
+    </Loading>
+  );
+}

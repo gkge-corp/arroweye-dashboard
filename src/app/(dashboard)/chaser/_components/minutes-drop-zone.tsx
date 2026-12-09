@@ -32,7 +32,7 @@ export function MinutesDropZone({ onFile, onPaste, isReading }: MinutesDropZoneP
       className={cn(
         "flex flex-col items-center gap-4 rounded-xl border-2 border-dashed px-6 py-16 text-center transition-colors",
         isDragging
-          ? "border-violet-400 bg-violet-50 dark:bg-violet-500/10"
+          ? "border-brand-400 bg-brand-50 dark:bg-brand-500/10"
           : "border-transparent bg-zinc-50 dark:bg-zinc-900",
       )}
     >

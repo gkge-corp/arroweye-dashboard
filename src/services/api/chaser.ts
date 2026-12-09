@@ -1,11 +1,19 @@
 import apiRequest from "@/Server/Api";
 import type {
   ApproveResult,
+  AttentionItem,
   CreateMeetingInput,
+  FollowUp,
+  FollowUpAction,
+  FollowUpList,
   MeetingDetail,
   MeetingListItem,
   MeetingSummary,
   ProjectSheet,
+  ReplyInput,
+  ReplySummary,
+  SheetProject,
+  SyncResult,
   UpdateItemInput,
   UpdateRecapInput,
 } from "@/types/chaser";
@@ -23,6 +31,14 @@ export const connectProjectSheet = (campaignId: number, sheetUrl: string) =>
     url: `/api/chaser/projects/${campaignId}/sheet`,
     data: { sheet_url: sheetUrl },
   });
+
+export const getSheets = () => apiRequest<SheetProject[]>({ method: "GET", url: "/api/chaser/sheets" });
+
+export const syncProjectSheet = (campaignId: number) =>
+  apiRequest<SyncResult>({ method: "POST", url: `/api/chaser/projects/${campaignId}/sheet/sync` });
+
+export const resolveSyncIssue = (issueId: number, keep?: "sheet" | "chaser") =>
+  apiRequest<{ message: string }>({ method: "POST", url: `/api/chaser/sync-issues/${issueId}/resolve`, data: { keep } });
 
 export const getProjectMeetings = (campaignId: number) =>
   apiRequest<MeetingSummary[]>({
@@ -88,4 +104,40 @@ export const sendMeetingRecap = (meetingId: string) =>
   apiRequest<{ sent: number; failed: string[]; meeting: MeetingDetail }>({
     method: "POST",
     url: `/api/chaser/meetings/${encodeURIComponent(meetingId)}/recap/send`,
+  });
+
+export const getFollowUps = () => apiRequest<FollowUpList>({ method: "GET", url: "/api/chaser/follow-ups" });
+
+export const updateFollowUp = (taskId: string, action: FollowUpAction, date?: string) =>
+  apiRequest<FollowUp>({
+    method: "PATCH",
+    url: `/api/chaser/follow-ups/${encodeURIComponent(taskId)}`,
+    data: { action, date },
+  });
+
+// Public: the owner's reply link works without signing in, and shows its own errors.
+export const getReply = (token: string) =>
+  apiRequest<ReplySummary>({
+    method: "GET",
+    url: `/api/chaser-replies/${encodeURIComponent(token)}`,
+    requireToken: false,
+    skipErrorHandling: true,
+  });
+
+export const submitReply = (token: string, input: ReplyInput) =>
+  apiRequest<{ message: string }>({
+    method: "POST",
+    url: `/api/chaser-replies/${encodeURIComponent(token)}`,
+    data: input,
+    requireToken: false,
+    skipErrorHandling: true,
+  });
+
+export const getAttention = () => apiRequest<{ items: AttentionItem[] }>({ method: "GET", url: "/api/chaser/attention" });
+
+export const snoozeAttention = (item: AttentionItem, days: number) =>
+  apiRequest<{ until: string }>({
+    method: "POST",
+    url: "/api/chaser/attention/snooze",
+    data: { key: item.key, campaign_id: item.project.id, days },
   });

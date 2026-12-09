@@ -2,15 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAttentionQuery } from "@/hooks/chaser/use-attention";
+import { useSheetsQuery } from "@/hooks/chaser/use-sheets";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
   { href: "/chaser", label: "Meetings", matches: (path: string) => path === "/chaser" || path.startsWith("/chaser/meetings") },
+  { href: "/chaser/attention", label: "Attention", matches: (path: string) => path.startsWith("/chaser/attention") },
+  { href: "/chaser/follow-ups", label: "Follow-ups", matches: (path: string) => path.startsWith("/chaser/follow-ups") },
   { href: "/chaser/automations", label: "Automations", matches: (path: string) => path.startsWith("/chaser/automations") },
+  { href: "/chaser/sheets", label: "Sheets", matches: (path: string) => path.startsWith("/chaser/sheets") },
 ];
 
 export function ChaserHeader() {
   const pathname = usePathname() ?? "";
+  const sheets = useSheetsQuery();
+  const openIssues = (sheets.data ?? []).reduce((total, project) => total + project.issues.length, 0);
+  const attention = useAttentionQuery();
+  const badges: Record<string, number> = {
+    "/chaser/attention": attention.data?.items.length ?? 0,
+    "/chaser/sheets": openIssues,
+  };
 
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
@@ -36,6 +48,9 @@ export function ChaserHeader() {
               )}
             >
               {section.label}
+              {(badges[section.href] ?? 0) > 0 && (
+                <span className="ml-1.5 rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold tabular-nums text-white">{badges[section.href]}</span>
+              )}
             </Link>
           );
         })}

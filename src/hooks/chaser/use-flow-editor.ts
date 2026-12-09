@@ -17,7 +17,8 @@ import {
   type StepNode,
 } from "@/lib/automations/flow-graph";
 import { getFlow, getFlowCatalog, getFlows, pauseFlow, publishFlow, resumeFlow, updateFlow } from "@/services/api/chaser-flows";
-import type { FlowDetail, GraphProblem, NodeSpec } from "@/types/automations";
+import type { FlowDetail, FlowFix, FlowWarning, GraphProblem, NodeSpec } from "@/types/automations";
+import { useFlowHistory, type Canvas } from "./use-flow-history";
 
 const AUTOSAVE_MS = 1200;
 
@@ -35,6 +36,7 @@ export function useFlowEditor(flowId: string) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [insertEdgeId, setInsertEdgeId] = useState<string | null>(null);
   const [problems, setProblems] = useState<GraphProblem[]>([]);
+  const [warnings, setWarnings] = useState<FlowWarning[]>([]);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const loaded = useRef(false);
   const savedSnapshot = useRef("");
@@ -52,6 +54,7 @@ export function useFlowEditor(flowId: string) {
     setEdges(canvas.edges);
     setName(flow.name);
     setProblems(flow.problems);
+    setWarnings(flow.warnings);
     // Built the same way as the live snapshot: stored JSON comes back with its keys reordered.
     savedSnapshot.current = JSON.stringify({ name: flow.name, graph: toGraph(canvas.nodes, canvas.edges) });
   }, [flowQuery.data, setNodes, setEdges]);
@@ -64,6 +67,7 @@ export function useFlowEditor(flowId: string) {
     (flow: FlowDetail) => {
       queryClient.setQueryData(["chaser", "flow", flowId], flow);
       setProblems(flow.problems);
+      setWarnings(flow.warnings);
     },
     [queryClient, flowId],
   );
@@ -116,8 +120,18 @@ export function useFlowEditor(flowId: string) {
     },
   });
 
+  const restoreCanvas = useCallback(
+    (canvas: Canvas) => {
+      setNodes(canvas.nodes);
+      setEdges(canvas.edges);
+    },
+    [setNodes, setEdges],
+  );
+  const history = useFlowHistory({ nodes, edges }, restoreCanvas);
+
   const addConnection = useCallback(
     (connection: Connection) => {
+      history.record();
       const handle = connection.sourceHandle ?? "next";
       setEdges((current) =>
         addEdge(
@@ -127,7 +141,7 @@ export function useFlowEditor(flowId: string) {
         ),
       );
     },
-    [setEdges],
+    [setEdges, history.record],
   );
 
   const replaceTrigger = (spec: NodeSpec, dropAt?: XYPosition) => {
@@ -144,6 +158,7 @@ export function useFlowEditor(flowId: string) {
 
   /** Adds a step: where it was dropped, on the chosen connection, after the selected step, or on its own. */
   const addStep = (spec: NodeSpec, dropAt?: XYPosition) => {
+    history.record();
     if (spec.group === "trigger") return replaceTrigger(spec, dropAt);
 
     const config = defaultConfig(spec);
@@ -169,6 +184,7 @@ export function useFlowEditor(flowId: string) {
 
   /** New settings for a step; connections from Router branches that were removed go too. */
   const updateConfig = (nodeId: string, config: Record<string, unknown>) => {
+    history.record();
     setNodes((current) => current.map((node) => (node.id === nodeId ? { ...node, data: { ...node.data, config } } : node)));
     const node = nodes.find((item) => item.id === nodeId);
     const spec = node && specOf(node.data.type);
@@ -178,9 +194,34 @@ export function useFlowEditor(flowId: string) {
   };
 
   const removeStep = (nodeId: string) => {
+    history.record();
     setNodes((current) => current.filter((node) => node.id !== nodeId));
     setEdges((current) => current.filter((edge) => edge.source !== nodeId && edge.target !== nodeId));
     setSelectedId(null);
+  };
+
+  /** A warning's suggested fix: a new step just before the node, or on one of its loose outputs. */
+  const applyFix = (nodeId: string, fix: FlowFix) => {
+    const node = nodes.find((item) => item.id === nodeId);
+    const spec = specOf(fix.step);
+    if (!node || !spec) return;
+    history.record();
+    const incoming = edges.filter((edge) => edge.target === nodeId);
+    const anchor = fix.type === "connect" ? node : nodes.find((item) => item.id === incoming[0]?.source);
+    const step: StepNode = { id: newId(spec.type), type: "step", position: positionAfter(anchor, nodes), data: { type: spec.type, config: defaultConfig(spec) } };
+
+    setNodes((current) => [...current, step]);
+    if (fix.type === "connect") {
+      setEdges((current) => [...current, { id: edgeId(nodeId, fix.handle, step.id), source: nodeId, target: step.id, sourceHandle: fix.handle, type: "step" }]);
+    } else {
+      setEdges((current) => [
+        ...current.map((edge) =>
+          edge.target === nodeId ? { ...edge, id: edgeId(edge.source, edge.sourceHandle ?? "next", step.id), target: step.id } : edge,
+        ),
+        { id: edgeId(step.id, "next", nodeId), source: step.id, target: nodeId, sourceHandle: "next", type: "step" },
+      ]);
+    }
+    setSelectedId(step.id);
   };
 
   const flow = flowQuery.data;
@@ -207,9 +248,19 @@ export function useFlowEditor(flowId: string) {
     addStep,
     updateConfig,
     removeStep,
+    applyFix,
+    /** Call before React Flow changes the canvas itself (dragging, deleting), so it can be undone. */
+    recordHistory: history.record,
+    undo: history.undo,
+    redo: history.redo,
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
     problems,
+    warnings,
     saveState,
     retrySave: () => save.mutate(snapshot),
+    /** Saves pending edits first, so a test runs what's on the canvas. */
+    saveNow: () => (isDirty ? save.mutateAsync(snapshot).then(() => undefined) : Promise.resolve()),
     publish: () => publish.mutate(),
     isPublishing: publish.isPending,
     projects,

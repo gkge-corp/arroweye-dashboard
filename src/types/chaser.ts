@@ -128,3 +128,103 @@ export interface UpdateRecapInput {
   body?: string;
   recipients?: string[];
 }
+
+export type SyncIssueKind = "conflict" | "missing" | "invalid" | "unknown_row" | "error";
+
+export interface SyncIssue {
+  id: number;
+  kind: SyncIssueKind;
+  task: { task_id: string; title: string | null } | null;
+  field: string | null;
+  sheet_value: string | null;
+  message: string | null;
+  attempts: number;
+  updated_at: string;
+}
+
+export interface SheetProject {
+  id: number;
+  title: string;
+  code: string | null;
+  sheet_url: string;
+  last_synced_at: string | null;
+  issues: SyncIssue[];
+}
+
+export interface SyncResult {
+  updated: string[];
+  written: string[];
+  failed: boolean;
+}
+
+export type FollowUpState = "active" | "paused" | "resolved";
+
+export type FollowUpAction = "pause" | "resume" | "resolve" | "reschedule" | "allow_external" | "block_external";
+
+export type ReplyAnswer = "done" | "new_date" | "blocked";
+
+export interface FollowUpEvent {
+  id: number;
+  kind: string;
+  detail: string | null;
+  actor: "chaser" | "owner" | "user";
+  created_at: string;
+}
+
+export interface FollowUp {
+  task: {
+    task_id: string;
+    title: string;
+    owner: string | null;
+    owner_email: string | null;
+    due_date: string | null;
+    status: string;
+    next_follow_up_date: string | null;
+  };
+  project: { id: number; title: string };
+  state: FollowUpState;
+  commitment: string | null;
+  last_sent_at: string | null;
+  last_response: ReplyAnswer | null;
+  last_response_at: string | null;
+  allow_external: boolean;
+  outside_team: boolean;
+  history: FollowUpEvent[];
+}
+
+export interface FollowUpList {
+  follow_ups: FollowUp[];
+  projects: { id: number; title: string }[];
+}
+
+export interface ReplySummary {
+  task_id: string;
+  title: string;
+  project: string;
+  owner: string | null;
+  due_date: string | null;
+  status: string;
+  answered: boolean;
+  expired: boolean;
+  closed: boolean;
+  min_date: string;
+}
+
+export interface ReplyInput {
+  answer: ReplyAnswer;
+  date?: string;
+  note?: string;
+}
+
+export type AttentionKind = "blocked" | "overdue" | "no_reply" | "outside_team" | "missing_owner" | "sync_issue" | "failed_run";
+
+export interface AttentionItem {
+  key: string;
+  kind: AttentionKind;
+  title: string;
+  detail: string | null;
+  project: { id: number; title: string };
+  task: { task_id: string; title: string; owner: string | null; owner_email: string | null; due_date: string | null; priority: number } | null;
+  since: string | null;
+  link: { label: string; href: string } | null;
+}

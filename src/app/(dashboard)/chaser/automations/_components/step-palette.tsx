@@ -17,7 +17,7 @@ export function StepPalette({ specs, isInserting, onPick, onCancelInsert }: Step
   return (
     <aside className="flex w-60 shrink-0 flex-col gap-4 overflow-y-auto bg-white p-3 dark:bg-zinc-950">
       {isInserting && (
-        <div className="rounded-lg bg-violet-50 p-2 text-[12px] text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
+        <div className="rounded-lg bg-brand-50 p-2 text-[12px] text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
           Pick a step to insert on the selected connection.{" "}
           <button type="button" onClick={onCancelInsert} className="underline">
             Cancel

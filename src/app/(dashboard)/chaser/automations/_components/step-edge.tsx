@@ -28,8 +28,8 @@ export function StepEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePos
           className={cn(
             "nodrag nopan pointer-events-auto absolute flex size-6 items-center justify-center rounded-full border text-zinc-600 transition-colors",
             isInserting
-              ? "border-violet-500 bg-violet-500 text-white"
-              : "border-zinc-200 bg-white hover:border-violet-400 hover:text-violet-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
+              ? "border-brand-500 bg-brand-500 text-white"
+              : "border-zinc-200 bg-white hover:border-brand-400 hover:text-brand-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
           )}
         >
           <Plus className="size-3.5" />

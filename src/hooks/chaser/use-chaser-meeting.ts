@@ -44,7 +44,10 @@ export function useChaserMeeting(meetingId: string) {
   const updateItem = useMutation({
     mutationFn: ({ itemId, input }: { itemId: number; input: UpdateItemInput }) =>
       updateMeetingItem(meetingId, itemId, input),
-    onSuccess: setMeeting,
+    onSuccess: (meeting, { input }) => {
+      setMeeting(meeting);
+      if (input.fields) toast.success("Changes saved");
+    },
   });
 
   const approve = useMutation({
@@ -92,6 +95,7 @@ export function useChaserMeeting(meetingId: string) {
     isExtracting: extract.isPending,
     updateItem: (itemId: number, input: UpdateItemInput) => updateItem.mutate({ itemId, input }),
     isUpdatingItem: updateItem.isPending,
+    savingItemId: updateItem.isPending && updateItem.variables.input.fields ? updateItem.variables.itemId : null,
     selectedIds,
     toggleSelected,
     readyCount: readyIds.length,

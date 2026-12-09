@@ -1,5 +1,5 @@
 import apiRequest from "@/Server/Api";
-import type { FlowCatalog, FlowDetail, FlowGraph, FlowList, FlowSummary } from "@/types/automations";
+import type { FlowCatalog, FlowDetail, FlowGraph, FlowList, FlowRun, FlowSummary, FlowTestResult } from "@/types/automations";
 
 const BASE = "/api/chaser/flows";
 
@@ -26,3 +26,8 @@ export const pauseFlow = (id: string) => apiRequest<FlowDetail>({ method: "POST"
 export const resumeFlow = (id: string) => apiRequest<FlowDetail>({ method: "POST", url: `${BASE}/${id}/resume` });
 
 export const deleteFlow = (id: string) => apiRequest<void>({ method: "DELETE", url: `${BASE}/${id}` });
+
+export const testFlow = (id: string, taskId?: string) =>
+  apiRequest<FlowTestResult>({ method: "POST", url: `${BASE}/${id}/test`, data: { task_id: taskId } });
+
+export const getFlowRuns = (id: string) => apiRequest<FlowRun[]>({ method: "GET", url: `${BASE}/${id}/runs` });

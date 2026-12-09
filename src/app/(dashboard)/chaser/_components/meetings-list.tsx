@@ -115,7 +115,7 @@ export function MeetingsList() {
             onChange={(e) => meetings.setSearch(e.target.value)}
             placeholder="Search projects or meeting ID"
             aria-label="Search meetings"
-            className="h-10 w-full rounded-lg bg-zinc-50 pl-9 pr-3 text-[14px] outline-none placeholder:text-zinc-400 focus:ring-2 focus:ring-violet-500/25 dark:bg-zinc-900"
+            className="h-10 w-full rounded-lg bg-zinc-50 pl-9 pr-3 text-[14px] outline-none placeholder:text-zinc-400 focus:ring-2 focus:ring-brand-500/25 dark:bg-zinc-900"
           />
         </label>
         <div className="flex flex-wrap gap-1">

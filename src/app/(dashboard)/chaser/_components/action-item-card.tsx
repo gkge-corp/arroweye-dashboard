@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleAlert, Clock, X } from "lucide-react";
+import { Check, CircleAlert, Clock, LoaderCircle, X } from "lucide-react";
 import { useState } from "react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -50,8 +50,8 @@ const stepState = (item: ExtractedItem): StepState => {
 };
 
 const MARKERS: Record<StepState, { icon: typeof Check; className: string }> = {
-  approved: { icon: Check, className: "bg-violet-600 text-white ring-violet-600" },
-  pending: { icon: Clock, className: "bg-white text-violet-600 ring-violet-500 dark:bg-zinc-950" },
+  approved: { icon: Check, className: "bg-brand-600 text-white ring-brand-600" },
+  pending: { icon: Clock, className: "bg-white text-brand-600 ring-brand-500 dark:bg-zinc-950" },
   flagged: { icon: CircleAlert, className: "bg-white text-amber-600 ring-amber-400 dark:bg-zinc-950" },
   rejected: { icon: X, className: "bg-white text-zinc-400 ring-zinc-300 dark:bg-zinc-950 dark:ring-zinc-700" },
 };
@@ -66,7 +66,7 @@ function StepMarker({ state, isLast }: { state: StepState; isLast: boolean }) {
       {!isLast && (
         <span
           aria-hidden
-          className={cn("absolute bottom-0 left-[13px] top-12 w-0.5", state === "approved" ? "bg-violet-500" : "bg-zinc-200 dark:bg-zinc-800")}
+          className={cn("absolute bottom-0 left-[13px] top-12 w-0.5", state === "approved" ? "bg-brand-500" : "bg-zinc-200 dark:bg-zinc-800")}
         />
       )}
     </>
@@ -79,11 +79,12 @@ interface ActionItemCardProps {
   isLast: boolean;
   selected: boolean;
   disabled: boolean;
+  isSaving: boolean;
   onToggle: () => void;
   onUpdate: (input: UpdateItemInput) => void;
 }
 
-export function ActionItemCard({ item, meeting, isLast, selected, disabled, onToggle, onUpdate }: ActionItemCardProps) {
+export function ActionItemCard({ item, meeting, isLast, selected, disabled, isSaving, onToggle, onUpdate }: ActionItemCardProps) {
   const [draft, setDraft] = useState<TaskFields>(item.fields);
   const state = stepState(item);
   const isPending = item.review_state === "pending";
@@ -117,7 +118,7 @@ export function ActionItemCard({ item, meeting, isLast, selected, disabled, onTo
           {isPending && (
             <input
               type="checkbox"
-              className="mt-4 size-4 shrink-0 accent-violet-600"
+              className="mt-4 size-4 shrink-0 accent-brand-600"
               checked={selected}
               disabled={!canApprove || disabled}
               onChange={onToggle}
@@ -227,7 +228,13 @@ export function ActionItemCard({ item, meeting, isLast, selected, disabled, onTo
                 Not a task
               </Button>
               <Button variant="outline" size="lg" disabled={!isDirty || disabled} onClick={() => onUpdate({ fields: draft })}>
-                Save changes
+                {isSaving ? (
+                  <>
+                    <LoaderCircle className="animate-spin" /> Saving…
+                  </>
+                ) : (
+                  "Save changes"
+                )}
               </Button>
             </footer>
           )}

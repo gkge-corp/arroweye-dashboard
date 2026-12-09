@@ -152,7 +152,7 @@ export function RouterSettings({ config, fields, onChange }: RouterSettingsProps
             <button
               type="button"
               onClick={() => setBranch(index, { ...branch, conditions: [...branch.conditions, { field: "status", op: "eq", value: "Blocked" }] })}
-              className="text-[12px] text-violet-600 hover:underline"
+              className="text-[12px] text-brand-600 hover:underline"
             >
               + Add condition
             </button>
@@ -161,7 +161,7 @@ export function RouterSettings({ config, fields, onChange }: RouterSettingsProps
         <button
           type="button"
           onClick={addBranch}
-          className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-zinc-300 py-2 text-[12px] text-zinc-600 hover:border-violet-400 hover:text-violet-600 dark:border-zinc-700 dark:text-zinc-300"
+          className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-zinc-300 py-2 text-[12px] text-zinc-600 hover:border-brand-400 hover:text-brand-600 dark:border-zinc-700 dark:text-zinc-300"
         >
           <Plus className="size-3.5" /> Add branch
         </button>
