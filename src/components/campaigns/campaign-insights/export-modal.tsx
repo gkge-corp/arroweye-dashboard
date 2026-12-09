@@ -42,7 +42,7 @@ export function ExportModal({
             {/* 
             <button
               type="button"
-              className="flex flex-col items-center justify-center gap-3 rounded-xl border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-750 p-6 transition-colors active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-violet-500/25 cursor-pointer"
+              className="flex flex-col items-center justify-center gap-3 rounded-xl border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-750 p-6 transition-colors active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 cursor-pointer"
               onClick={() => {
                 if (onExportPDF) onExportPDF();
                 onOpenChange(false);
@@ -57,7 +57,7 @@ export function ExportModal({
 
             <button
               type="button"
-              className="flex flex-col items-center justify-center gap-3 rounded-xl border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-750 p-8 transition-colors active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-violet-500/25 cursor-pointer"
+              className="flex flex-col items-center justify-center gap-3 rounded-xl border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-750 p-8 transition-colors active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-brand-500/25 cursor-pointer"
               onClick={() => {
                 if (onExportCSV) onExportCSV();
                 onOpenChange(false);

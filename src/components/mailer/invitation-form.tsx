@@ -172,7 +172,7 @@ function HeroImagePicker({ mailer, disabled }: { mailer: Mailer; disabled: boole
         onDrop={handleDrop}
         className={cn(
           "rounded-lg transition-shadow",
-          isDragging && "ring-2 ring-violet-500/40",
+          isDragging && "ring-2 ring-brand-500/40",
         )}
       >
         {image ? (

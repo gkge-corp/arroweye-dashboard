@@ -126,6 +126,18 @@
 }
 
 @theme inline {
+  /* Platform green (#17954c, the sidebar's active colour) as a scale, e.g. bg-brand-500, text-brand-700. */
+  --color-brand-50: #ecf8f0;
+  --color-brand-100: #d3efdc;
+  --color-brand-200: #a8dfba;
+  --color-brand-300: #73c993;
+  --color-brand-400: #3fb06d;
+  --color-brand-500: #17954c;
+  --color-brand-600: #127c3f;
+  --color-brand-700: #0f6434;
+  --color-brand-800: #0c4f2a;
+  --color-brand-900: #0a3d21;
+  --color-brand-950: #062212;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

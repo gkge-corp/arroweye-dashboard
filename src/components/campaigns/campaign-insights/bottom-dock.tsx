@@ -535,7 +535,7 @@ export function BottomDock({
                           schedule.openEventDetails(event.details);
                         }}
                       >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
                           <MdiIcon
                             className="size-5"
                             path={mdiCalendarMonthOutline}

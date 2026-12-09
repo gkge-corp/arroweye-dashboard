@@ -31,7 +31,7 @@ import {
 } from "@/types/campaign-detail";
 
 const memberDialogFieldClassName =
-  "!h-11 !rounded-[6px] !border-zinc-300 !bg-white !px-4 !text-[14px] !font-[400] !text-zinc-950 !shadow-none placeholder:!text-zinc-400 focus-visible:!ring-2 focus-visible:!ring-violet-500/25 dark:!border-zinc-600 dark:!bg-zinc-800 dark:!text-zinc-100 dark:placeholder:!text-zinc-400";
+  "!h-11 !rounded-[6px] !border-zinc-300 !bg-white !px-4 !text-[14px] !font-[400] !text-zinc-950 !shadow-none placeholder:!text-zinc-400 focus-visible:!ring-2 focus-visible:!ring-brand-500/25 dark:!border-zinc-600 dark:!bg-zinc-800 dark:!text-zinc-100 dark:placeholder:!text-zinc-400";
 
 interface AddMemberDialogProps {
   open: boolean;
@@ -352,7 +352,7 @@ export function ConfirmActionDialog({
           <Button
             type="button"
             variant="outline"
-            className="h-9 rounded-full border-zinc-300 dark:border-zinc-600 px-5 text-sm font-medium !text-zinc-950 dark:!text-zinc-100 shadow-none hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:!text-zinc-950 dark:hover:!text-zinc-100 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-violet-500/25"
+            className="h-9 rounded-full border-zinc-300 dark:border-zinc-600 px-5 text-sm font-medium !text-zinc-950 dark:!text-zinc-100 shadow-none hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:!text-zinc-950 dark:hover:!text-zinc-100 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-brand-500/25"
             onClick={onCancel || (() => onOpenChange(false))}
           >
             {cancelLabel}

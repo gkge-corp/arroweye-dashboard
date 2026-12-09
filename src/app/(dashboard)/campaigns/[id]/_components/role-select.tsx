@@ -35,7 +35,7 @@ export function RoleSelect({
       >
         <SelectTrigger
           className={cn(
-            "h-11 w-full rounded-[6px] border-zinc-300 bg-white px-4 text-[14px] text-zinc-950 shadow-none focus:ring-2 focus:ring-violet-500/25 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 [&>span]:line-clamp-1",
+            "h-11 w-full rounded-[6px] border-zinc-300 bg-white px-4 text-[14px] text-zinc-950 shadow-none focus:ring-2 focus:ring-brand-500/25 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 [&>span]:line-clamp-1",
             error && "border-red-500 focus:ring-red-500",
           )}
         >
