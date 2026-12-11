@@ -16,6 +16,13 @@ import type { InvitationFields, InvitationTextField } from "@/types/mailer";
 
 const MAX_FIELD_LENGTH = 200;
 const MAX_MESSAGE_LENGTH = 1_000;
+const MAX_DESCRIPTION_LENGTH = 500;
+
+const maxLengthFor = (key: InvitationTextField) => {
+  if (key === "message") return MAX_MESSAGE_LENGTH;
+  if (key === "description") return MAX_DESCRIPTION_LENGTH;
+  return MAX_FIELD_LENGTH;
+};
 const HERO_IMAGE_CID = "invitation-hero@arroweye";
 const FOOTER_IMAGE_CID = "invitation-footer@arroweye";
 
@@ -26,6 +33,8 @@ const INVITATION_KEYS: InvitationTextField[] = [
   "startTime",
   "endTime",
   "location",
+  "host",
+  "description",
   "respondBy",
   "heading",
   "message",
@@ -38,7 +47,7 @@ export const toInvitationFields = (input: InvitationFields): InvitationFields =>
       key,
       String(input?.[key] ?? "")
         .trim()
-        .slice(0, key === "message" ? MAX_MESSAGE_LENGTH : MAX_FIELD_LENGTH),
+        .slice(0, maxLengthFor(key)),
     ]),
   ) as Record<InvitationTextField, string>),
   design: resolveInvitationDesign(input?.design),
@@ -106,6 +115,11 @@ const getRsvpLinks = (
       email,
       title: context.fields.title.slice(0, 150),
       eventDate: context.fields.date,
+      startTime: context.fields.startTime,
+      endTime: context.fields.endTime,
+      location: context.fields.location,
+      host: context.fields.host,
+      description: context.fields.description,
       test: context.test,
     }),
   );

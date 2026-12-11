@@ -286,6 +286,16 @@ export function InvitationForm({ mailer, disabled }: { mailer: Mailer; disabled:
         {timeField("endTime", "End time")}
       </div>
       {textField("location", "Location *", "Lagos, Nigeria")}
+      {textField("host", "Host", "Asake")}
+      <CountedTextarea
+        id="invitation-description"
+        name="description"
+        label="Event description"
+        value={invitation.description}
+        maxLength={500}
+        placeholder="Shown in the confirmation email guests get after accepting"
+        onChange={(event) => updateInvitation("description", event.target.value)}
+      />
       <DatePickerField
         id="invitation-respond-by"
         label="Respond by"

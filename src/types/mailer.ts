@@ -54,6 +54,8 @@ export interface InvitationFields {
   startTime: string;
   endTime: string;
   location: string;
+  host: string;
+  description: string;
   respondBy: string;
   heading: string;
   message: string;

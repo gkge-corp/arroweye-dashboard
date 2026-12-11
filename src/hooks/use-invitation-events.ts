@@ -9,7 +9,7 @@ import type { InvitationFields } from "@/types/mailer";
 
 export type InvitationEventFields = Pick<
   InvitationFields,
-  "title" | "date" | "startTime" | "endTime" | "location"
+  "title" | "date" | "startTime" | "endTime" | "location" | "description"
 >;
 
 export const toInvitationEventFields = (event: Event): InvitationEventFields => {
@@ -24,6 +24,7 @@ export const toInvitationEventFields = (event: Event): InvitationEventFields => 
     // Multi-day events only show their start time; the template has one date.
     endTime: end.date === start.date ? end.time : "",
     location: event.location ?? "",
+    description: event.description ?? "",
   };
 };
 
