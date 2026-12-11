@@ -35,6 +35,8 @@ interface RenderInvitationInput {
   links: InvitationLinks;
   /** `cid:` reference when sending, a local preview URL in the compose window. */
   imageSrc?: string;
+  /** Same as imageSrc, for the image under the Accept and Decline buttons. */
+  footerImageSrc?: string;
 }
 
 export const formatInvitationDate = (value: string) => {
@@ -113,6 +115,7 @@ export const renderInvitationHtml = ({
   fields,
   links,
   imageSrc,
+  footerImageSrc,
 }: RenderInvitationInput) => {
   const design = resolveInvitationDesign(fields.design);
   const cardStyle = [
@@ -131,6 +134,7 @@ export const renderInvitationHtml = ({
 ${heroHtml(fields, design)}
 ${imageSrc ? imageHtml(imageSrc, fields.title, design) : ""}
 ${rsvpHtml(fields, links, design)}
+${footerImageSrc ? imageHtml(footerImageSrc, fields.title, design) : ""}
 ${footerHtml(design)}
 </table></td></tr></table></body></html>`;
 };

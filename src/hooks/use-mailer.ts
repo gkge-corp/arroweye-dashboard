@@ -57,6 +57,26 @@ const toBatches = (recipients: MailerRecipient[]) =>
       ),
   );
 
+interface InvitationImageKeys {
+  imageKey?: string;
+  footerImageKey?: string;
+}
+
+/** Shows a saved invitation's image again from its storage key. */
+const restoreImage = async (
+  image: ReturnType<typeof useInvitationImage>,
+  key?: string,
+) => {
+  if (!key) return;
+  try {
+    const previewUrl = await getInvitationImageUrl(key);
+    if (previewUrl) image.setStoredImage(key, previewUrl);
+  } catch (error) {
+    console.error("Loading the saved invitation image failed:", error);
+    toast.error("The saved image couldn't be loaded. Add it again.");
+  }
+};
+
 const markBatchFailed = (batch: MailerRecipient[], message: string) =>
   batch.map(({ email }) => ({ email, message }));
 
@@ -79,6 +99,7 @@ export const useMailer = () => {
   /** Title of the saved invitation loaded into the composer, if any. */
   const [openedTitle, setOpenedTitle] = useState<string | null>(null);
   const heroImage = useInvitationImage();
+  const footerImage = useInvitationImage();
 
   // Restored after mount: localStorage doesn't exist during the server render.
   useEffect(() => {
@@ -176,15 +197,16 @@ export const useMailer = () => {
     setSheetUrl("");
     setInvitation(DEFAULT_INVITATION);
     heroImage.removeImage();
+    footerImage.removeImage();
     setOpenedTitle(null);
   };
 
   /**
-   * Checks the sheet can take answers, then uploads the hero image.
-   * The image only reaches storage once something is actually being sent.
+   * Checks the sheet can take answers, then uploads the images.
+   * Images only reach storage once something is actually being sent.
    */
   const prepareSend = async (): Promise<
-    { ready: true; imageKey?: string } | { ready: false }
+    { ready: true; images: InvitationImageKeys } | { ready: false }
   > => {
     setIsPreparing(true);
     try {
@@ -193,7 +215,13 @@ export const useMailer = () => {
         toast.error(rsvp.message);
         return { ready: false };
       }
-      return { ready: true, imageKey: await heroImage.ensureImageUploaded() };
+      return {
+        ready: true,
+        images: {
+          imageKey: await heroImage.ensureImageUploaded(),
+          footerImageKey: await footerImage.ensureImageUploaded(),
+        },
+      };
     } catch (error) {
       console.error("Invitation send preparation failed:", error);
       toast.error(
@@ -208,11 +236,11 @@ export const useMailer = () => {
   const sendBatch = (
     batch: MailerRecipient[],
     test: boolean,
-    imageKey?: string,
+    images: InvitationImageKeys,
   ) =>
     sendMailerBatch({
       invitation,
-      imageKey,
+      ...images,
       recipients: batch,
       sheetUrl: importedSheetUrl,
       test,
@@ -230,7 +258,7 @@ export const useMailer = () => {
     const result = await sendBatch(
       [{ email: user.email, fields: {} }],
       true,
-      prepared.imageKey,
+      prepared.images,
     );
     setIsSendingTest(false);
 
@@ -249,7 +277,7 @@ export const useMailer = () => {
       const result = await scheduleInvitation({
         sheetUrl: importedSheetUrl,
         invitation,
-        imageKey: prepared.imageKey,
+        ...prepared.images,
         sendOn,
       });
       if (!result.success) {
@@ -277,25 +305,18 @@ export const useMailer = () => {
     setSheetUrl(saved.sheetUrl);
     setOpenedTitle(saved.invitation.title);
 
-    if (saved.imageKey) {
-      try {
-        const previewUrl = await getInvitationImageUrl(saved.imageKey);
-        if (previewUrl) heroImage.setStoredImage(saved.imageKey, previewUrl);
-      } catch (error) {
-        console.error("Loading the saved invitation image failed:", error);
-        toast.error("The saved image couldn't be loaded. Add it again.");
-      }
-    }
+    await restoreImage(heroImage, saved.imageKey);
+    await restoreImage(footerImage, saved.footerImageKey);
 
     await importSheet(saved.sheetUrl);
   };
 
-  const saveSentInvitation = async (sentCount: number, imageKey?: string) => {
+  const saveSentInvitation = async (sentCount: number, images: InvitationImageKeys) => {
     try {
       const result = await recordSentInvitation({
         sheetUrl: importedSheetUrl,
         invitation,
-        imageKey,
+        ...images,
         sentCount,
       });
       if (!result.success) {
@@ -321,7 +342,7 @@ export const useMailer = () => {
 
     for (const batch of toBatches(recipients)) {
       try {
-        const result = await sendBatch(batch, false, prepared.imageKey);
+        const result = await sendBatch(batch, false, prepared.images);
         if (result.success) {
           sent += result.sent;
           failed = [...failed, ...result.failed];
@@ -337,7 +358,7 @@ export const useMailer = () => {
     }
 
     setProgress({ total, sent, failed, done: true });
-    if (sent > 0) await saveSentInvitation(sent, prepared.imageKey);
+    if (sent > 0) await saveSentInvitation(sent, prepared.images);
     if (failed.length) toast.error(`${failed.length} invitations failed to send`);
     else toast.success(`Sent ${sent} invitations`);
     if (!sheetUpdated) {
@@ -361,6 +382,9 @@ export const useMailer = () => {
     image: heroImage.image,
     pickImage: heroImage.pickImage,
     removeImage: heroImage.removeImage,
+    footerImage: footerImage.image,
+    pickFooterImage: footerImage.pickImage,
+    removeFooterImage: footerImage.removeImage,
     isImporting,
     isSendingTest,
     isSending,

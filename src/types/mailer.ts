@@ -100,6 +100,8 @@ export interface ScheduledInvitation {
   sheetUrl: string;
   invitation: InvitationFields;
   imageKey?: string;
+  /** Shown under the Accept and Decline buttons. */
+  footerImageKey?: string;
   /** Origin the RSVP links point at, captured when scheduled. */
   baseUrl: string;
   /** yyyy-mm-dd, Lagos time: first day the cron sends. */

@@ -143,21 +143,32 @@ function EventPicker({ mailer, disabled }: { mailer: Mailer; disabled: boolean }
   );
 }
 
-function HeroImagePicker({ mailer, disabled }: { mailer: Mailer; disabled: boolean }) {
+function ImagePicker({
+  label,
+  image,
+  onPick,
+  onRemove,
+  disabled,
+}: {
+  label: string;
+  image: Mailer["image"];
+  onPick: (file: File) => void;
+  onRemove: () => void;
+  disabled: boolean;
+}) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const { image } = mailer;
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setIsDragging(false);
     const file = event.dataTransfer.files[0];
-    if (file && !disabled) mailer.pickImage(file);
+    if (file && !disabled) onPick(file);
   };
 
   return (
     <div>
-      <FieldLabel>Hero image</FieldLabel>
+      <FieldLabel>{label}</FieldLabel>
       <div
         onDragOver={(event) => {
           event.preventDefault();
@@ -189,7 +200,7 @@ function HeroImagePicker({ mailer, disabled }: { mailer: Mailer; disabled: boole
               variant="secondary"
               aria-label="Remove image"
               disabled={disabled}
-              onClick={mailer.removeImage}
+              onClick={onRemove}
               className="absolute right-2 top-2 rounded-full"
             >
               <Icon path={mdiClose} className="size-3.5" />
@@ -215,7 +226,7 @@ function HeroImagePicker({ mailer, disabled }: { mailer: Mailer; disabled: boole
         hidden
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (file) mailer.pickImage(file);
+          if (file) onPick(file);
           event.target.value = "";
         }}
       />
@@ -282,7 +293,13 @@ export function InvitationForm({ mailer, disabled }: { mailer: Mailer; disabled:
         onChange={(value) => updateInvitation("respondBy", value)}
         disabled={disabled}
       />
-      <HeroImagePicker mailer={mailer} disabled={disabled} />
+      <ImagePicker
+        label="Hero image"
+        image={mailer.image}
+        onPick={mailer.pickImage}
+        onRemove={mailer.removeImage}
+        disabled={disabled}
+      />
       {textField("heading", "Heading")}
       <CountedTextarea
         id="invitation-message"
@@ -291,6 +308,13 @@ export function InvitationForm({ mailer, disabled }: { mailer: Mailer; disabled:
         value={invitation.message}
         maxLength={1000}
         onChange={(event) => updateInvitation("message", event.target.value)}
+      />
+      <ImagePicker
+        label="Image under Accept / Decline"
+        image={mailer.footerImage}
+        onPick={mailer.pickFooterImage}
+        onRemove={mailer.removeFooterImage}
+        disabled={disabled}
       />
     </div>
   );

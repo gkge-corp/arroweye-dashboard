@@ -17,6 +17,7 @@ import type { InvitationFields, InvitationTextField } from "@/types/mailer";
 const MAX_FIELD_LENGTH = 200;
 const MAX_MESSAGE_LENGTH = 1_000;
 const HERO_IMAGE_CID = "invitation-hero@arroweye";
+const FOOTER_IMAGE_CID = "invitation-footer@arroweye";
 
 const INVITATION_KEYS: InvitationTextField[] = [
   "tagline",
@@ -51,28 +52,35 @@ export interface InvitationSendContext extends SheetRef {
   attachments: { filename: string; content: Buffer; cid: string }[];
 }
 
-const loadHeroImage = async (imageKey?: string) =>
+const loadImage = async (cid: string, name: string, imageKey?: string) =>
   imageKey
     ? [
         {
-          filename: `invitation.${imageKey.split(".").pop()}`,
+          filename: `${name}.${imageKey.split(".").pop()}`,
           content: await readMailerImage(imageKey),
-          cid: HERO_IMAGE_CID,
+          cid,
         },
       ]
     : [];
 
-/** Loads the hero image once so every email in a run reuses it. */
+const imageSrc = (context: InvitationSendContext, cid: string) =>
+  context.attachments.some((attachment) => attachment.cid === cid)
+    ? `cid:${cid}`
+    : undefined;
+
+/** Loads the images once so every email in a run reuses them. */
 export const createSendContext = async ({
   sheet,
   invitation,
   imageKey,
+  footerImageKey,
   baseUrl,
   test,
 }: {
   sheet: SheetRef;
   invitation: InvitationFields;
   imageKey?: string;
+  footerImageKey?: string;
   baseUrl: string;
   test: boolean;
 }): Promise<InvitationSendContext> => ({
@@ -80,7 +88,10 @@ export const createSendContext = async ({
   fields: toInvitationFields(invitation),
   baseUrl,
   test,
-  attachments: await loadHeroImage(imageKey),
+  attachments: [
+    ...(await loadImage(HERO_IMAGE_CID, "invitation", imageKey)),
+    ...(await loadImage(FOOTER_IMAGE_CID, "invitation-footer", footerImageKey)),
+  ],
 });
 
 const getRsvpLinks = (
@@ -113,7 +124,8 @@ export const sendInvitation = async (
     html: renderInvitationHtml({
       fields: context.fields,
       links,
-      imageSrc: context.attachments.length ? `cid:${HERO_IMAGE_CID}` : undefined,
+      imageSrc: imageSrc(context, HERO_IMAGE_CID),
+      footerImageSrc: imageSrc(context, FOOTER_IMAGE_CID),
     }),
     clientReference,
     attachments: context.attachments,

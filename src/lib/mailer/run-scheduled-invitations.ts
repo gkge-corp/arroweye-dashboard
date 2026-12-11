@@ -45,6 +45,7 @@ const runSchedule = async (
     sheet,
     invitation: schedule.invitation,
     imageKey: schedule.imageKey,
+    footerImageKey: schedule.footerImageKey,
     baseUrl: schedule.baseUrl,
     test: false,
   });

@@ -205,6 +205,23 @@ function OpenedInvitationBar({ mailer, disabled }: { mailer: Mailer; disabled: b
   );
 }
 
+/** Full screen editing: the form beside a preview that follows every change. */
+function SplitEditor({ mailer, disabled }: { mailer: Mailer; disabled: boolean }) {
+  return (
+    <div className="h-full overflow-y-auto @3xl:grid @3xl:grid-cols-2 @3xl:overflow-hidden">
+      <div className="@3xl:overflow-y-auto @3xl:border-r @3xl:border-border">
+        <InvitationForm mailer={mailer} disabled={disabled} />
+      </div>
+      <div className="flex flex-col border-t border-border @3xl:min-h-0 @3xl:border-t-0">
+        <p className="px-4 pt-3 text-[11px] font-medium uppercase tracking-wide text-muted-foreground @3xl:hidden">
+          Preview
+        </p>
+        <InvitationPreview mailer={mailer} className="h-[520px] @3xl:h-full @3xl:min-h-0" />
+      </div>
+    </div>
+  );
+}
+
 function SendStatus({ mailer }: { mailer: Mailer }) {
   const { progress } = mailer;
   if (!progress) return null;
@@ -377,6 +394,7 @@ export function MailerComposeWindow({
     mailer.isPreparing ||
     mailer.isScheduling;
   const isMaximized = mode === "maximized";
+  const isSplit = isMaximized && view === "edit";
 
   return (
     <>
@@ -398,7 +416,7 @@ export function MailerComposeWindow({
             "bottom-0 right-0 h-[min(640px,90vh)] w-full sm:right-16 sm:w-[560px]",
           isMaximized &&
             "inset-x-4 bottom-[5vh] top-[5vh] mx-auto rounded-b-xl",
-          isMaximized && (view === "design" ? "max-w-6xl" : "max-w-3xl"),
+          isMaximized && (view === "preview" ? "max-w-3xl" : "max-w-6xl"),
         )}
       >
         <ComposeHeader
@@ -414,7 +432,7 @@ export function MailerComposeWindow({
             <div
               className={cn(
                 "min-h-0 flex-1",
-                view === "design" ? "@container overflow-hidden" : "overflow-y-auto",
+                view === "design" || isSplit ? "@container overflow-hidden" : "overflow-y-auto",
               )}
             >
               {view === "preview" && <InvitationPreview mailer={mailer} />}
@@ -425,7 +443,8 @@ export function MailerComposeWindow({
                   onBack={() => setView("edit")}
                 />
               )}
-              {view === "edit" && <InvitationForm mailer={mailer} disabled={busy} />}
+              {isSplit && <SplitEditor mailer={mailer} disabled={busy} />}
+              {view === "edit" && !isSplit && <InvitationForm mailer={mailer} disabled={busy} />}
             </div>
             <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
               Sending ticks &quot;Invite sent?&quot;. Accept ticks &quot;Confirmed&quot;;

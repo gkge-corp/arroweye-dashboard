@@ -39,6 +39,7 @@ interface ScheduleInvitationInput {
   sheetUrl: string;
   invitation: InvitationFields;
   imageKey?: string;
+  footerImageKey?: string;
   sendOn: string;
 }
 
@@ -56,6 +57,9 @@ const validateSchedule = (input: ScheduleInvitationInput) => {
   }
   if (input.imageKey && !isMailerImageKey(String(input.imageKey))) {
     return "The image is invalid. Remove it and try again.";
+  }
+  if (input.footerImageKey && !isMailerImageKey(String(input.footerImageKey))) {
+    return "The bottom image is invalid. Remove it and try again.";
   }
   return null;
 };
@@ -79,6 +83,7 @@ export async function scheduleInvitation(
       sheetUrl: input.sheetUrl.trim(),
       invitation,
       imageKey: input.imageKey,
+      footerImageKey: input.footerImageKey,
       baseUrl: await getAppBaseUrl(),
       sendOn: input.sendOn,
       autoInviteUntil: getAutoInviteUntil(
@@ -111,6 +116,7 @@ interface RecordSentInvitationInput {
   sheetUrl: string;
   invitation: InvitationFields;
   imageKey?: string;
+  footerImageKey?: string;
   sentCount: number;
 }
 
@@ -124,6 +130,9 @@ export async function recordSentInvitation(
   if (input.imageKey && !isMailerImageKey(String(input.imageKey))) {
     return { success: false, message: "The image is invalid." };
   }
+  if (input.footerImageKey && !isMailerImageKey(String(input.footerImageKey))) {
+    return { success: false, message: "The bottom image is invalid." };
+  }
 
   try {
     const user = await getAuthorizedStaff();
@@ -135,6 +144,7 @@ export async function recordSentInvitation(
       sheetUrl: input.sheetUrl.trim(),
       invitation: toInvitationFields(input.invitation),
       imageKey: input.imageKey,
+      footerImageKey: input.footerImageKey,
       baseUrl: await getAppBaseUrl(),
       sendOn: today,
       autoInviteUntil: today,
@@ -150,7 +160,7 @@ export async function recordSentInvitation(
   }
 }
 
-/** A short-lived link to show a saved invitation's hero image in the composer. */
+/** A short-lived link to show a saved invitation's image in the composer. */
 export async function getInvitationImageUrl(key: string): Promise<string | null> {
   if (!isMailerImageKey(String(key))) return null;
   await getAuthorizedStaff();
