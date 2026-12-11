@@ -12,23 +12,29 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { FlowProject, FlowSummary } from "@/types/automations";
+import type { FlowProject, FlowSummary, FlowTemplate } from "@/types/automations";
 import { inputClassName, labelClassName } from "../../_components/field-classes";
 import { OptionSelect } from "../../_components/option-select";
+import { TemplatePicker } from "./template-picker";
 
 const projectOptions = (projects: FlowProject[]) =>
   projects.map((project) => ({ value: String(project.id), label: project.title }));
 
 interface NewAutomationDialogProps {
   projects: FlowProject[];
+  templates: FlowTemplate[];
   isCreating: boolean;
-  onCreate: (campaignId: number, name: string) => void;
+  onCreate: (campaignId: number, name: string, templateId: string) => void;
 }
 
-export function NewAutomationDialog({ projects, isCreating, onCreate }: NewAutomationDialogProps) {
+export function NewAutomationDialog({ projects, templates, isCreating, onCreate }: NewAutomationDialogProps) {
   const [name, setName] = useState("");
   const [projectId, setProjectId] = useState(projects.length === 1 ? String(projects[0].id) : "");
-  const canCreate = Boolean(name.trim() && projectId) && !isCreating;
+  const [templateId, setTemplateId] = useState("simple_reminder");
+  const template = templates.find((item) => item.id === templateId);
+  // A blank name takes the template's name.
+  const finalName = name.trim() || template?.name || "";
+  const canCreate = Boolean(finalName && projectId) && !isCreating;
 
   return (
     <Dialog>
@@ -37,28 +43,28 @@ export function NewAutomationDialog({ projects, isCreating, onCreate }: NewAutom
           <Plus /> New automation
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-3xl">
         <form
-          className="grid gap-4"
+          className="grid min-w-0 gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (canCreate) onCreate(Number(projectId), name.trim());
+            if (canCreate) onCreate(Number(projectId), finalName, templateId);
           }}
         >
           <DialogHeader>
             <DialogTitle className="text-[16px]">New automation</DialogTitle>
             <DialogDescription className="text-[13px]">
-              It runs against one project&apos;s sheet. It starts as a draft with a simple reminder, and nothing runs until
-              you publish it.
+              Pick a starting point. It runs against one project&apos;s sheet, starts as a draft, and nothing runs until you
+              publish it.
             </DialogDescription>
           </DialogHeader>
+          <TemplatePicker templates={templates} value={templateId} onChange={setTemplateId} />
           <label className="space-y-1">
             <span className={labelClassName}>Name</span>
             <input
-              autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Deadline reminders"
+              placeholder={template?.name ?? "e.g. Deadline reminders"}
               className={inputClassName}
             />
           </label>

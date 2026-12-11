@@ -130,6 +130,23 @@ export interface FlowTestResult {
   steps: RunStep[];
 }
 
+/** A ready-made automation to start from, with what it does step by step. */
+export interface FlowTemplate {
+  id: string;
+  name: string;
+  summary: string;
+  steps: string[];
+}
+
+/** An owner email rendered for one task, as it would go out. Nothing is sent. */
+export interface EmailPreview {
+  to: string | null;
+  subject: string;
+  html: string;
+  task: FlowTaskRef;
+  tasks: FlowTaskRef[];
+}
+
 export interface FlowRun {
   id: number;
   version: number;

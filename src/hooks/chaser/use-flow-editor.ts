@@ -11,6 +11,7 @@ import {
   newId,
   outputsOf,
   positionAfter,
+  shiftFrom,
   toCanvas,
   toGraph,
   type StepEdge,
@@ -165,10 +166,11 @@ export function useFlowEditor(flowId: string) {
     const firstOutput = outputsOf(spec, config)[0]?.id;
     const edge = dropAt ? undefined : edges.find((item) => item.id === insertEdgeId);
     const anchor = dropAt ? undefined : nodes.find((node) => node.id === (edge?.source ?? selectedId));
-    const position = dropAt ?? positionAfter(anchor, nodes);
+    const target = edge && nodes.find((node) => node.id === edge.target);
+    const position = dropAt ?? target?.position ?? positionAfter(anchor, nodes);
     const step: StepNode = { id: newId(spec.type), type: "step", position, data: { type: spec.type, config } };
 
-    setNodes((current) => [...current, step]);
+    setNodes((current) => [...(target ? shiftFrom(target.id, current, edges) : current), step]);
     if (edge) {
       setEdges((current) => [...current.filter((item) => item.id !== edge.id), ...insertOnEdge(edge, step, firstOutput)]);
     } else if (anchor) {
@@ -201,16 +203,22 @@ export function useFlowEditor(flowId: string) {
   };
 
   /** A warning's suggested fix: a new step just before the node, or on one of its loose outputs. */
+  /** The email template an Email task owner step uses, for previews. */
+  const templateOf = (nodeId: string) => {
+    const template = nodes.find((node) => node.id === nodeId)?.data.config.template;
+    return typeof template === "string" ? template : null;
+  };
+
   const applyFix = (nodeId: string, fix: FlowFix) => {
     const node = nodes.find((item) => item.id === nodeId);
     const spec = specOf(fix.step);
     if (!node || !spec) return;
     history.record();
-    const incoming = edges.filter((edge) => edge.target === nodeId);
-    const anchor = fix.type === "connect" ? node : nodes.find((item) => item.id === incoming[0]?.source);
-    const step: StepNode = { id: newId(spec.type), type: "step", position: positionAfter(anchor, nodes), data: { type: spec.type, config: defaultConfig(spec) } };
+    // A step put before the node takes its place, and the node and what follows move right.
+    const position = fix.type === "connect" ? positionAfter(node, nodes) : node.position;
+    const step: StepNode = { id: newId(spec.type), type: "step", position, data: { type: spec.type, config: defaultConfig(spec) } };
 
-    setNodes((current) => [...current, step]);
+    setNodes((current) => [...(fix.type === "insert_before" ? shiftFrom(nodeId, current, edges) : current), step]);
     if (fix.type === "connect") {
       setEdges((current) => [...current, { id: edgeId(nodeId, fix.handle, step.id), source: nodeId, target: step.id, sourceHandle: fix.handle, type: "step" }]);
     } else {
@@ -249,6 +257,7 @@ export function useFlowEditor(flowId: string) {
     updateConfig,
     removeStep,
     applyFix,
+    templateOf,
     /** Call before React Flow changes the canvas itself (dragging, deleting), so it can be undone. */
     recordHistory: history.record,
     undo: history.undo,

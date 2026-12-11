@@ -18,6 +18,7 @@ export function AutomationsList() {
   const newButton = canCreate ? (
     <NewAutomationDialog
       projects={automations.projects}
+      templates={automations.templates}
       isCreating={automations.isCreating}
       onCreate={automations.create}
     />

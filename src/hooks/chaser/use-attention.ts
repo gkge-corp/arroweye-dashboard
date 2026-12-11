@@ -8,7 +8,8 @@ import type { AttentionItem, FollowUpAction } from "@/types/chaser";
 
 const ATTENTION_KEY = ["chaser", "attention"];
 
-export const useAttentionQuery = () => useQuery({ queryKey: ATTENTION_KEY, queryFn: getAttention });
+// Replies, sheet syncs and automation runs change this without the page doing anything, so it polls while visible.
+export const useAttentionQuery = () => useQuery({ queryKey: ATTENTION_KEY, queryFn: getAttention, refetchInterval: 60_000 });
 
 const ACTION_MESSAGES: Partial<Record<FollowUpAction, string>> = {
   pause: "Reminders paused",

@@ -1,5 +1,5 @@
 import apiRequest from "@/Server/Api";
-import type { FlowCatalog, FlowDetail, FlowGraph, FlowList, FlowRun, FlowSummary, FlowTestResult } from "@/types/automations";
+import type { EmailPreview, FlowCatalog, FlowTemplate, FlowDetail, FlowGraph, FlowList, FlowRun, FlowSummary, FlowTestResult } from "@/types/automations";
 
 const BASE = "/api/chaser/flows";
 
@@ -7,7 +7,9 @@ export const getFlowCatalog = () => apiRequest<FlowCatalog>({ method: "GET", url
 
 export const getFlows = () => apiRequest<FlowList>({ method: "GET", url: BASE });
 
-export const createFlow = (input: { campaign_id: number; name: string }) =>
+export const getFlowTemplates = () => apiRequest<FlowTemplate[]>({ method: "GET", url: `${BASE}/templates` });
+
+export const createFlow = (input: { campaign_id: number; name: string; template_id: string }) =>
   apiRequest<FlowSummary>({ method: "POST", url: BASE, data: input });
 
 export const duplicateFlow = (id: string, input: { campaign_id: number }) =>
@@ -29,5 +31,8 @@ export const deleteFlow = (id: string) => apiRequest<void>({ method: "DELETE", u
 
 export const testFlow = (id: string, taskId?: string) =>
   apiRequest<FlowTestResult>({ method: "POST", url: `${BASE}/${id}/test`, data: { task_id: taskId } });
+
+export const previewEmail = (id: string, input: { template: string; task_id?: string }) =>
+  apiRequest<EmailPreview>({ method: "POST", url: `${BASE}/${id}/preview-email`, data: input });
 
 export const getFlowRuns = (id: string) => apiRequest<FlowRun[]>({ method: "GET", url: `${BASE}/${id}/runs` });

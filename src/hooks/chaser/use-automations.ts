@@ -4,13 +4,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { createFlow, deleteFlow, duplicateFlow, getFlows, pauseFlow, resumeFlow } from "@/services/api/chaser-flows";
+import { createFlow, deleteFlow, duplicateFlow, getFlows, getFlowTemplates, pauseFlow, resumeFlow } from "@/services/api/chaser-flows";
 import type { FlowSummary } from "@/types/automations";
 
 export function useAutomations() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ["chaser", "flows"], queryFn: getFlows });
+  const templates = useQuery({ queryKey: ["chaser", "flow-templates"], queryFn: getFlowTemplates, staleTime: Infinity });
   const [pendingDelete, setPendingDelete] = useState<FlowSummary | null>(null);
   const [pendingDuplicate, setPendingDuplicate] = useState<FlowSummary | null>(null);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["chaser", "flows"] });
@@ -51,7 +52,8 @@ export function useAutomations() {
     projects: query.data?.projects ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
-    create: (campaignId: number, name: string) => create.mutate({ campaign_id: campaignId, name }),
+    templates: templates.data ?? [],
+    create: (campaignId: number, name: string, templateId: string) => create.mutate({ campaign_id: campaignId, name, template_id: templateId }),
     isCreating: create.isPending,
     pendingDelete,
     askDelete: setPendingDelete,

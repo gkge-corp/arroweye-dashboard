@@ -6,10 +6,12 @@ import type { StepNode } from "@/lib/automations/flow-graph";
 import type { ConfigField, GraphProblem, NodeSpec, RouterConfig, RouterFieldSpec } from "@/types/automations";
 import { inputClassName, labelClassName } from "../../_components/field-classes";
 import { OptionSelect } from "../../_components/option-select";
+import { EmailPreviewDialog } from "./email-preview-dialog";
 import { RouterSettings } from "./router-settings";
 import { StepIcon } from "./step-icons";
 
 interface StepSettingsPanelProps {
+  flowId: string;
   node: StepNode;
   spec: NodeSpec;
   routerFields: RouterFieldSpec[];
@@ -50,7 +52,7 @@ function FieldInput({ field, value, onChange }: { field: ConfigField; value: unk
   );
 }
 
-export function StepSettingsPanel({ node, spec, routerFields, problems, onChange, onRemove, onClose }: StepSettingsPanelProps) {
+export function StepSettingsPanel({ flowId, node, spec, routerFields, problems, onChange, onRemove, onClose }: StepSettingsPanelProps) {
   const config = node.data.config;
 
   return (
@@ -81,6 +83,10 @@ export function StepSettingsPanel({ node, spec, routerFields, problems, onChange
             <FieldInput field={field} value={config[field.key]} onChange={(value) => onChange({ ...config, [field.key]: value })} />
           </label>
         ))
+      )}
+
+      {spec.type === "email_owner" && typeof config.template === "string" && (
+        <EmailPreviewDialog flowId={flowId} template={config.template} />
       )}
 
       {spec.fields.length === 0 && spec.type !== "router" && (

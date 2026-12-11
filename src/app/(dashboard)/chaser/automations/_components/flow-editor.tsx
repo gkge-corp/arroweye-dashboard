@@ -122,6 +122,7 @@ function FlowCanvas({ editor }: { editor: FlowEditorState }) {
           {editor.selected && selectedSpec && (
             <StepSettingsPanel
               key={editor.selected.id}
+              flowId={editor.flow!.id}
               node={editor.selected}
               spec={selectedSpec}
               routerFields={editor.catalog?.router_fields ?? []}
@@ -133,7 +134,7 @@ function FlowCanvas({ editor }: { editor: FlowEditorState }) {
           )}
         </div>
       </div>
-      <FlowActivitySheet activity={activity} />
+      <FlowActivitySheet activity={activity} templateOf={editor.templateOf} />
     </FlowEditorContext.Provider>
   );
 }

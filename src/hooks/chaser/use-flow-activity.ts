@@ -15,6 +15,8 @@ export function useFlowActivity(flowId: string, saveNow: () => Promise<void>) {
     queryKey: ["chaser", "flow-runs", flowId],
     queryFn: () => getFlowRuns(flowId),
     enabled: panel === "runs",
+    // Runs move on in the background (waits end, the cron picks up tasks), so refresh while the panel is open.
+    refetchInterval: 15_000,
   });
 
   const test = useMutation({
@@ -31,6 +33,7 @@ export function useFlowActivity(flowId: string, saveNow: () => Promise<void>) {
   };
 
   return {
+    flowId,
     panel,
     open,
     close: () => setPanel(null),

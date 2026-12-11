@@ -24,7 +24,8 @@ const matchesFilter = (followUp: FollowUp, filter: FollowUpFilter) =>
 
 export function useFollowUps() {
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: FOLLOW_UPS_KEY, queryFn: getFollowUps });
+  // Owners reply and automations send in the background, so refresh while the page is open.
+  const query = useQuery({ queryKey: FOLLOW_UPS_KEY, queryFn: getFollowUps, refetchInterval: 60_000 });
   const [filter, setFilter] = useState<FollowUpFilter>("open");
   const [projectId, setProjectId] = useState("");
 

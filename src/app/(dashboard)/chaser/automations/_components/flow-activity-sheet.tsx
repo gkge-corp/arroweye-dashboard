@@ -9,6 +9,7 @@ import type { FlowActivityState } from "@/hooks/chaser/use-flow-activity";
 import { cn } from "@/lib/utils";
 import type { FlowRun, RunStep } from "@/types/automations";
 import { OptionSelect } from "../../_components/option-select";
+import { EmailPreviewDialog } from "./email-preview-dialog";
 
 const RUN_STATUS: Record<FlowRun["status"], { label: string; icon: typeof Clock; tone: string }> = {
   running: { label: "Running", icon: RotateCw, tone: "text-brand-600" },
@@ -20,7 +21,10 @@ const RUN_STATUS: Record<FlowRun["status"], { label: string; icon: typeof Clock;
 
 const ago = (iso: string) => formatDistanceToNow(new Date(iso), { addSuffix: true });
 
-function StepTrail({ steps }: { steps: RunStep[] }) {
+// Lets an email step in the test trail open the email it would send.
+type EmailPreviewOf = { flowId: string; taskId?: string; templateOf: (nodeId: string) => string | null };
+
+function StepTrail({ steps, preview }: { steps: RunStep[]; preview?: EmailPreviewOf }) {
   return (
     <ol className="space-y-0">
       {steps.map((step, index) => (
@@ -35,6 +39,11 @@ function StepTrail({ steps }: { steps: RunStep[] }) {
           <div className="min-w-0">
             <p className="text-[13px] font-medium">{step.label}</p>
             {step.detail && <p className="text-[12px] text-zinc-500">{step.detail}</p>}
+            {preview && step.detail?.startsWith("Would email") && preview.templateOf(step.node_id) && (
+              <div className="mt-1.5">
+                <EmailPreviewDialog flowId={preview.flowId} template={preview.templateOf(step.node_id)!} taskId={preview.taskId} />
+              </div>
+            )}
           </div>
         </li>
       ))}
@@ -42,7 +51,7 @@ function StepTrail({ steps }: { steps: RunStep[] }) {
   );
 }
 
-function TestPanel({ activity }: { activity: FlowActivityState }) {
+function TestPanel({ activity, templateOf }: { activity: FlowActivityState; templateOf: EmailPreviewOf["templateOf"] }) {
   const result = activity.testResult;
   return (
     <div className="space-y-4">
@@ -63,7 +72,7 @@ function TestPanel({ activity }: { activity: FlowActivityState }) {
       )}
       {activity.isTesting && <p className="text-[13px] text-zinc-500">Testing…</p>}
       {!activity.isTesting && activity.testError && <p className="text-[13px] text-zinc-500">The test couldn&apos;t run. Fix what the message says, then try again.</p>}
-      {!activity.isTesting && result && <StepTrail steps={result.steps} />}
+      {!activity.isTesting && result && <StepTrail steps={result.steps} preview={{ flowId: activity.flowId, taskId: activity.taskId, templateOf }} />}
       <Button variant="outline" size="sm" disabled={activity.isTesting} onClick={activity.retest}>
         <RotateCw /> Test again
       </Button>
@@ -111,7 +120,7 @@ function RunsPanel({ activity }: { activity: FlowActivityState }) {
   );
 }
 
-export function FlowActivitySheet({ activity }: { activity: FlowActivityState }) {
+export function FlowActivitySheet({ activity, templateOf }: { activity: FlowActivityState; templateOf: EmailPreviewOf["templateOf"] }) {
   const isTest = activity.panel === "test";
   return (
     <Sheet open={activity.panel !== null} onOpenChange={(open) => !open && activity.close()}>
@@ -122,7 +131,7 @@ export function FlowActivitySheet({ activity }: { activity: FlowActivityState })
             {isTest ? "See which steps a task would go through." : "The latest 30 runs of the published versions."}
           </SheetDescription>
         </SheetHeader>
-        <div className="px-4 pb-6">{isTest ? <TestPanel activity={activity} /> : <RunsPanel activity={activity} />}</div>
+        <div className="px-4 pb-6">{isTest ? <TestPanel activity={activity} templateOf={templateOf} /> : <RunsPanel activity={activity} />}</div>
       </SheetContent>
     </Sheet>
   );

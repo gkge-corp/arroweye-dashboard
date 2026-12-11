@@ -74,6 +74,19 @@ export const insertOnEdge = (edge: StepEdge, step: StepNode, firstOutput: string
     : []),
 ];
 
+/** Moves a node and every step after it one column right, so a new step fits where the node was. */
+export const shiftFrom = (nodeId: string, nodes: StepNode[], edges: StepEdge[]): StepNode[] => {
+  const moved = new Set<string>();
+  const queue = [nodeId];
+  while (queue.length) {
+    const id = queue.shift()!;
+    if (moved.has(id)) continue;
+    moved.add(id);
+    queue.push(...edges.filter((edge) => edge.source === id).map((edge) => edge.target));
+  }
+  return nodes.map((node) => (moved.has(node.id) ? { ...node, position: { x: node.position.x + COLUMN_GAP, y: node.position.y } } : node));
+};
+
 /** Next free spot to the right of a node, so a new step doesn't land on top of another. */
 export const positionAfter = (node: StepNode | undefined, nodes: StepNode[]) => {
   const base = node ? { x: node.position.x + COLUMN_GAP, y: node.position.y } : { x: 0, y: 0 };
