@@ -12,6 +12,19 @@ export interface DesignCorners {
   bottomLeft: number;
 }
 
+export const DESIGN_FONTS = ["avenir", "helvetica", "arial", "verdana", "trebuchet", "georgia", "times", "script"] as const;
+export type DesignFont = (typeof DESIGN_FONTS)[number];
+
+export const DESIGN_WEIGHTS = [400, 500, 600, 700] as const;
+export type DesignWeight = (typeof DESIGN_WEIGHTS)[number];
+
+export const DESIGN_ALIGNS = ["left", "center"] as const;
+export type DesignAlign = (typeof DESIGN_ALIGNS)[number];
+
+export const BUTTON_STYLES = ["filled", "outline"] as const;
+export type ButtonStyle = (typeof BUTTON_STYLES)[number];
+
+/** Mirrors Chaser's design: colours are #rrggbb, sizes pixels, fonts ids Chaser turns into email-safe stacks. */
 export interface InvitationDesign {
   pageBackground: string;
   cardBackground: string;
@@ -26,6 +39,26 @@ export interface InvitationDesign {
   headingColor: string;
   buttonColor: string;
   buttonTextColor: string;
+  scriptFont: DesignFont;
+  headingFont: DesignFont;
+  bodyFont: DesignFont;
+  buttonFont: DesignFont;
+  titleSize: number;
+  titleWeight: DesignWeight;
+  headingSize: number;
+  headingWeight: DesignWeight;
+  bodySize: number;
+  bodyWeight: DesignWeight;
+  buttonSize: number;
+  buttonWeight: DesignWeight;
+  heroAlign: DesignAlign;
+  bodyAlign: DesignAlign;
+  footerAlign: DesignAlign;
+  heroPadding: DesignSides;
+  bodyPadding: DesignSides;
+  footerPadding: DesignSides;
+  buttonRadius: number;
+  buttonStyle: ButtonStyle;
 }
 
 export interface InvitationFields {
