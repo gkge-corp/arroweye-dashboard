@@ -54,6 +54,8 @@ export interface InvitationFields {
   startTime: string;
   endTime: string;
   location: string;
+  host: string;
+  description: string;
   respondBy: string;
   heading: string;
   message: string;
@@ -82,6 +84,8 @@ export type SendMailerBatchResult =
     }
   | { success: false; message: string };
 
+export type ReminderStage = "3-day" | "1-day";
+
 export type ScheduledInvitationStatus =
   | "scheduled"
   | "active"
@@ -100,6 +104,8 @@ export interface ScheduledInvitation {
   sheetUrl: string;
   invitation: InvitationFields;
   imageKey?: string;
+  /** Shown under the Accept and Decline buttons. */
+  footerImageKey?: string;
   /** Origin the RSVP links point at, captured when scheduled. */
   baseUrl: string;
   /** yyyy-mm-dd, Lagos time: first day the cron sends. */
@@ -110,6 +116,8 @@ export interface ScheduledInvitation {
   sentCount: number;
   lastRunAt?: string;
   lastError?: string;
+  /** Confirmed guests already sent each event reminder, so reruns skip them. */
+  remindersSent?: Partial<Record<ReminderStage, string[]>>;
 }
 
 export type ScheduleActionResult =

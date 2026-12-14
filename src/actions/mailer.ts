@@ -113,6 +113,7 @@ export async function getMailerImageUpload(
 interface SendMailerBatchInput {
   invitation: InvitationFields;
   imageKey?: string;
+  footerImageKey?: string;
   recipients: MailerRecipient[];
   sheetUrl: string;
   /** Test sends carry RSVP links that record nothing. */
@@ -133,6 +134,9 @@ const validateBatch = (input: SendMailerBatchInput) => {
   }
   if (input.imageKey && !isMailerImageKey(String(input.imageKey))) {
     return "The image is invalid. Remove it and try again.";
+  }
+  if (input.footerImageKey && !isMailerImageKey(String(input.footerImageKey))) {
+    return "The bottom image is invalid. Remove it and try again.";
   }
   return null;
 };
@@ -183,6 +187,7 @@ export async function sendMailerBatch(
       sheet: parseSheetUrl(String(input.sheetUrl))!,
       invitation: input.invitation,
       imageKey: input.imageKey,
+      footerImageKey: input.footerImageKey,
       baseUrl: await getAppBaseUrl(),
       test: input.test === true,
     });

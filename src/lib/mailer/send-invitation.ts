@@ -16,7 +16,15 @@ import type { InvitationFields, InvitationTextField } from "@/types/mailer";
 
 const MAX_FIELD_LENGTH = 200;
 const MAX_MESSAGE_LENGTH = 1_000;
+const MAX_DESCRIPTION_LENGTH = 500;
+
+const maxLengthFor = (key: InvitationTextField) => {
+  if (key === "message") return MAX_MESSAGE_LENGTH;
+  if (key === "description") return MAX_DESCRIPTION_LENGTH;
+  return MAX_FIELD_LENGTH;
+};
 const HERO_IMAGE_CID = "invitation-hero@arroweye";
+const FOOTER_IMAGE_CID = "invitation-footer@arroweye";
 
 const INVITATION_KEYS: InvitationTextField[] = [
   "tagline",
@@ -25,6 +33,8 @@ const INVITATION_KEYS: InvitationTextField[] = [
   "startTime",
   "endTime",
   "location",
+  "host",
+  "description",
   "respondBy",
   "heading",
   "message",
@@ -37,7 +47,7 @@ export const toInvitationFields = (input: InvitationFields): InvitationFields =>
       key,
       String(input?.[key] ?? "")
         .trim()
-        .slice(0, key === "message" ? MAX_MESSAGE_LENGTH : MAX_FIELD_LENGTH),
+        .slice(0, maxLengthFor(key)),
     ]),
   ) as Record<InvitationTextField, string>),
   design: resolveInvitationDesign(input?.design),
@@ -51,28 +61,35 @@ export interface InvitationSendContext extends SheetRef {
   attachments: { filename: string; content: Buffer; cid: string }[];
 }
 
-const loadHeroImage = async (imageKey?: string) =>
+const loadImage = async (cid: string, name: string, imageKey?: string) =>
   imageKey
     ? [
         {
-          filename: `invitation.${imageKey.split(".").pop()}`,
+          filename: `${name}.${imageKey.split(".").pop()}`,
           content: await readMailerImage(imageKey),
-          cid: HERO_IMAGE_CID,
+          cid,
         },
       ]
     : [];
 
-/** Loads the hero image once so every email in a run reuses it. */
+const imageSrc = (context: InvitationSendContext, cid: string) =>
+  context.attachments.some((attachment) => attachment.cid === cid)
+    ? `cid:${cid}`
+    : undefined;
+
+/** Loads the images once so every email in a run reuses them. */
 export const createSendContext = async ({
   sheet,
   invitation,
   imageKey,
+  footerImageKey,
   baseUrl,
   test,
 }: {
   sheet: SheetRef;
   invitation: InvitationFields;
   imageKey?: string;
+  footerImageKey?: string;
   baseUrl: string;
   test: boolean;
 }): Promise<InvitationSendContext> => ({
@@ -80,11 +97,17 @@ export const createSendContext = async ({
   fields: toInvitationFields(invitation),
   baseUrl,
   test,
-  attachments: await loadHeroImage(imageKey),
+  attachments: [
+    ...(await loadImage(HERO_IMAGE_CID, "invitation", imageKey)),
+    ...(await loadImage(FOOTER_IMAGE_CID, "invitation-footer", footerImageKey)),
+  ],
 });
 
-const getRsvpLinks = (
-  context: InvitationSendContext,
+export const getRsvpLinks = (
+  context: Pick<
+    InvitationSendContext,
+    "sheetId" | "gid" | "fields" | "baseUrl" | "test"
+  >,
   email: string,
 ): InvitationLinks =>
   buildRsvpLinks(
@@ -95,6 +118,11 @@ const getRsvpLinks = (
       email,
       title: context.fields.title.slice(0, 150),
       eventDate: context.fields.date,
+      startTime: context.fields.startTime,
+      endTime: context.fields.endTime,
+      location: context.fields.location,
+      host: context.fields.host,
+      description: context.fields.description,
       test: context.test,
     }),
   );
@@ -113,7 +141,8 @@ export const sendInvitation = async (
     html: renderInvitationHtml({
       fields: context.fields,
       links,
-      imageSrc: context.attachments.length ? `cid:${HERO_IMAGE_CID}` : undefined,
+      imageSrc: imageSrc(context, HERO_IMAGE_CID),
+      footerImageSrc: imageSrc(context, FOOTER_IMAGE_CID),
     }),
     clientReference,
     attachments: context.attachments,

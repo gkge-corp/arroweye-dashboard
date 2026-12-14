@@ -13,6 +13,12 @@ export interface RsvpPayload extends SheetRef {
   title: string;
   /** yyyy-mm-dd; answers close after this day. Missing on links sent before it existed. */
   eventDate?: string;
+  /** HH:mm, Lagos time. These are missing on links sent before the confirmation email showed them. */
+  startTime?: string;
+  endTime?: string;
+  location?: string;
+  host?: string;
+  description?: string;
   /** Test sends record nothing in the sheet. */
   test: boolean;
   exp: number;

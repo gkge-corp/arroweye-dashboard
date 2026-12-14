@@ -25,8 +25,9 @@ export function InvitationPreview({
         fields: mailer.invitation,
         links: PREVIEW_LINKS,
         imageSrc: mailer.image?.previewUrl,
+        footerImageSrc: mailer.footerImage?.previewUrl,
       }),
-    [mailer.invitation, mailer.image?.previewUrl],
+    [mailer.invitation, mailer.image?.previewUrl, mailer.footerImage?.previewUrl],
   );
 
   const iframeRef = useIframeDocument(html);

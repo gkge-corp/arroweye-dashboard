@@ -220,6 +220,16 @@ export const listUninvitedEmails = async (sheet: SheetRef) => {
   return [...new Set(emails)];
 };
 
+/** Valid, unique emails with "Confirmed" ticked on any of their rows. */
+export const listConfirmedEmails = async (sheet: SheetRef) => {
+  const guests = await loadGuestSheet(sheet);
+  const emails = guests.rows
+    .filter((row) => isTicked(row[guests.confirmed]))
+    .map(guests.emailAt)
+    .filter((email) => emailPattern.test(email));
+  return [...new Set(emails)];
+};
+
 /** Ticks "Invite sent?" on every row of each delivered email. */
 export const markInvitesSent = async (sheet: SheetRef, emails: string[]) => {
   if (emails.length === 0) return;

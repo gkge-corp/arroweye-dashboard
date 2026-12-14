@@ -10,7 +10,7 @@ import type { InvitationDesign, InvitationFields } from "@/types/mailer";
 
 const FONT = "Avenir,'DM Sans',Futura,Helvetica,Arial,sans-serif";
 const SCRIPT_FONT = "'Snell Roundhand','Apple Chancery','Segoe Script',cursive";
-const FOOTER_LOGO =
+export const FOOTER_LOGO =
   "https://res.cloudinary.com/dyueswnzk/image/upload/v1792488685/showtime_pvn0ln.png";
 
 export const DEFAULT_INVITATION: InvitationFields = {
@@ -20,6 +20,8 @@ export const DEFAULT_INVITATION: InvitationFields = {
   startTime: "",
   endTime: "",
   location: "",
+  host: "",
+  description: "",
   respondBy: "",
   heading: "Will you be joining us?",
   message: "Please confirm your attendance below.",
@@ -35,6 +37,8 @@ interface RenderInvitationInput {
   links: InvitationLinks;
   /** `cid:` reference when sending, a local preview URL in the compose window. */
   imageSrc?: string;
+  /** Same as imageSrc, for the image under the Accept and Decline buttons. */
+  footerImageSrc?: string;
 }
 
 export const formatInvitationDate = (value: string) => {
@@ -51,7 +55,10 @@ const formatTime = (value: string) => {
   return isValid(time) ? format(time, "h:mm a") : "";
 };
 
-export const formatInvitationTime = ({ startTime, endTime }: InvitationFields) =>
+export const formatInvitationTime = ({
+  startTime,
+  endTime,
+}: Pick<InvitationFields, "startTime" | "endTime">) =>
   [formatTime(startTime), formatTime(endTime)].filter(Boolean).join(" – ");
 
 export const getInvitationSubject = ({ title }: InvitationFields) =>
@@ -113,6 +120,7 @@ export const renderInvitationHtml = ({
   fields,
   links,
   imageSrc,
+  footerImageSrc,
 }: RenderInvitationInput) => {
   const design = resolveInvitationDesign(fields.design);
   const cardStyle = [
@@ -131,6 +139,7 @@ export const renderInvitationHtml = ({
 ${heroHtml(fields, design)}
 ${imageSrc ? imageHtml(imageSrc, fields.title, design) : ""}
 ${rsvpHtml(fields, links, design)}
+${footerImageSrc ? imageHtml(footerImageSrc, fields.title, design) : ""}
 ${footerHtml(design)}
 </table></td></tr></table></body></html>`;
 };
