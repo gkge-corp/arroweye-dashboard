@@ -9,7 +9,8 @@ export const PREVIEW_PARTS = [
   "body",
   "heading",
   "message",
-  "buttons",
+  "primaryButton",
+  "secondaryButton",
   "footer",
 ] as const;
 

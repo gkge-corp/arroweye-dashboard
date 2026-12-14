@@ -18,9 +18,9 @@ const partOf = (target: EventTarget | null) => {
 };
 
 /**
- * Lets the preview's parts be clicked to pick them: outlines the hovered and selected part
- * and stops links from navigating. Listeners belong to this page, so the frame stays script-free.
- * Off while `onSelect` is undefined.
+ * Lets the preview's parts be clicked to pick them, outlining the hovered and selected part.
+ * Picking is off while `onSelect` is undefined; links never navigate either way, since they'd
+ * leave the preview for a real RSVP page. Listeners belong to this page, so the frame stays script-free.
  */
 export const usePreviewPartPicker = (
   iframeRef: RefObject<HTMLIFrameElement | null>,
@@ -30,7 +30,11 @@ export const usePreviewPartPicker = (
 ) => {
   useEffect(() => {
     const frameDocument = iframeRef.current?.contentDocument;
-    if (!frameDocument?.head || !onSelect) return;
+    if (!frameDocument?.head) return;
+
+    const blockLinks = (event: MouseEvent) => event.preventDefault();
+    frameDocument.addEventListener("click", blockLinks);
+    if (!onSelect) return () => frameDocument.removeEventListener("click", blockLinks);
 
     const style = frameDocument.createElement("style");
     style.textContent = PICKER_STYLE;
@@ -50,7 +54,6 @@ export const usePreviewPartPicker = (
       hovered = element;
     };
     const handleClick = (event: MouseEvent) => {
-      event.preventDefault();
       const picked = partOf(event.target);
       if (picked) onSelect(picked.part);
     };
@@ -58,6 +61,7 @@ export const usePreviewPartPicker = (
     frameDocument.addEventListener("mouseover", handleMouseOver);
     frameDocument.addEventListener("click", handleClick);
     return () => {
+      frameDocument.removeEventListener("click", blockLinks);
       frameDocument.removeEventListener("mouseover", handleMouseOver);
       frameDocument.removeEventListener("click", handleClick);
       hovered?.removeAttribute("data-part-hover");

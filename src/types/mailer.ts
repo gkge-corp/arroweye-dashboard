@@ -59,6 +59,10 @@ export interface InvitationDesign {
   footerPadding: DesignSides;
   buttonRadius: number;
   buttonStyle: ButtonStyle;
+  /** The invitation's Decline button; font, size, weight and corners are shared with the main button. */
+  secondaryButtonColor: string;
+  secondaryButtonTextColor: string;
+  secondaryButtonStyle: ButtonStyle;
 }
 
 export interface InvitationFields {

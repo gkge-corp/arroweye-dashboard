@@ -83,6 +83,9 @@ export const DEFAULT_DESIGN: InvitationDesign = {
   footerPadding: { top: 24, right: 24, bottom: 27, left: 24 },
   buttonRadius: 0,
   buttonStyle: "filled",
+  secondaryButtonColor: "#c9bea9",
+  secondaryButtonTextColor: "#5e594e",
+  secondaryButtonStyle: "outline",
 };
 
 export type DesignColorKey = {
@@ -170,5 +173,12 @@ export const resolveInvitationDesign = (
     footerPadding: padding("footerPadding"),
     buttonRadius: clampSize(design?.buttonRadius, 0, RADIUS_MAX, DEFAULT_DESIGN.buttonRadius),
     buttonStyle: toOption(design?.buttonStyle, BUTTON_STYLES, DEFAULT_DESIGN.buttonStyle),
+    secondaryButtonColor: color("secondaryButtonColor"),
+    secondaryButtonTextColor: color("secondaryButtonTextColor"),
+    secondaryButtonStyle: toOption(
+      design?.secondaryButtonStyle,
+      BUTTON_STYLES,
+      DEFAULT_DESIGN.secondaryButtonStyle,
+    ),
   };
 };

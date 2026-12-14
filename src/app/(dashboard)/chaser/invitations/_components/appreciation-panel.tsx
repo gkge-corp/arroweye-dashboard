@@ -115,6 +115,7 @@ export function AppreciationPanel({
               </p>
             )}
             <DesignControls
+              email="appreciation"
               design={composer.appreciationDesign}
               onChange={composer.updateAppreciationDesign}
               disabled={disabled}

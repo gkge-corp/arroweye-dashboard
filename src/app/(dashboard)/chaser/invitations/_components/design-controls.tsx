@@ -18,6 +18,7 @@ import {
   type SizeKey,
 } from "@/lib/mailer/invitation-design";
 import { cn } from "@/lib/utils";
+import type { InvitationEmail } from "@/services/api/chaser-invitations";
 import {
   BUTTON_STYLES,
   DESIGN_ALIGNS,
@@ -41,12 +42,41 @@ type DesignControl =
   | { type: "weight"; key: DesignWeightKey; label: string }
   | { type: "align"; key: DesignAlignKey; label: string }
   | { type: "buttonRadius"; key: "buttonRadius"; label: string }
-  | { type: "buttonStyle"; key: "buttonStyle"; label: string };
+  | { type: "buttonStyle"; key: "buttonStyle" | "secondaryButtonStyle"; label: string };
 
-type SectionId = "page" | "card" | "header" | "script" | "headings" | "body" | "buttons" | "footer";
+type SectionId =
+  | "page"
+  | "card"
+  | "header"
+  | "script"
+  | "headings"
+  | "body"
+  | "primaryButton"
+  | "secondaryButton"
+  | "footer";
+
+/** A plain title, or one per email: a section with no title for an email isn't shown for it. */
+type SectionTitle = string | Partial<Record<InvitationEmail, string>>;
+
+const SHARED_BUTTON_CONTROLS: DesignControl[] = [
+  { type: "font", key: "buttonFont", label: "Font" },
+  { type: "size", key: "buttonSize", label: "Text size" },
+  { type: "weight", key: "buttonWeight", label: "Text weight" },
+  { type: "buttonRadius", key: "buttonRadius", label: "Corner radius" },
+];
+
+const SHARED_BUTTON_NOTE: SectionTitle = {
+  invitation: "Font, text size, weight and corners apply to both buttons.",
+};
 
 /** Each section is opened by its first part; clicking any of its parts in the preview opens it too. */
-const DESIGN_SECTIONS: { id: SectionId; title: string; parts: PreviewPart[]; controls: DesignControl[] }[] = [
+const DESIGN_SECTIONS: {
+  id: SectionId;
+  title: SectionTitle;
+  note?: SectionTitle;
+  parts: PreviewPart[];
+  controls: DesignControl[];
+}[] = [
   {
     id: "page",
     title: "Page",
@@ -114,17 +144,27 @@ const DESIGN_SECTIONS: { id: SectionId; title: string; parts: PreviewPart[]; con
     ],
   },
   {
-    id: "buttons",
-    title: "Buttons",
-    parts: ["buttons"],
+    id: "primaryButton",
+    title: { invitation: "Accept button", appreciation: "Photos button" },
+    note: SHARED_BUTTON_NOTE,
+    parts: ["primaryButton"],
     controls: [
-      { type: "font", key: "buttonFont", label: "Font" },
-      { type: "size", key: "buttonSize", label: "Text size" },
-      { type: "weight", key: "buttonWeight", label: "Text weight" },
       { type: "buttonStyle", key: "buttonStyle", label: "Style" },
-      { type: "buttonRadius", key: "buttonRadius", label: "Corner radius" },
       { type: "color", key: "buttonColor", label: "Colour" },
       { type: "color", key: "buttonTextColor", label: "Text colour" },
+      ...SHARED_BUTTON_CONTROLS,
+    ],
+  },
+  {
+    id: "secondaryButton",
+    title: { invitation: "Decline button" },
+    note: SHARED_BUTTON_NOTE,
+    parts: ["secondaryButton"],
+    controls: [
+      { type: "buttonStyle", key: "secondaryButtonStyle", label: "Style" },
+      { type: "color", key: "secondaryButtonColor", label: "Colour" },
+      { type: "color", key: "secondaryButtonTextColor", label: "Text colour" },
+      ...SHARED_BUTTON_CONTROLS,
     ],
   },
   {
@@ -144,6 +184,9 @@ const ALIGN_LABELS: Record<DesignAlign, string> = { left: "Left", center: "Centr
 const ALIGN_OPTIONS = DESIGN_ALIGNS.map((align) => ({ value: align, label: ALIGN_LABELS[align] }));
 const BUTTON_STYLE_LABELS: Record<ButtonStyle, string> = { filled: "Filled", outline: "Outline" };
 const BUTTON_STYLE_OPTIONS = BUTTON_STYLES.map((style) => ({ value: style, label: BUTTON_STYLE_LABELS[style] }));
+
+const forEmail = (text: SectionTitle | undefined, email: InvitationEmail) =>
+  typeof text === "string" ? text : text?.[email];
 
 const sectionOf = (part: PreviewPart | null) =>
   part ? DESIGN_SECTIONS.find((section) => section.parts.includes(part)) : undefined;
@@ -262,10 +305,10 @@ function DesignControlField({
       return (
         <ChoiceField
           label={control.label}
-          value={design.buttonStyle}
+          value={design[control.key]}
           options={BUTTON_STYLE_OPTIONS}
           disabled={disabled}
-          onChange={(value) => onChange("buttonStyle", value)}
+          onChange={(value) => onChange(control.key, value)}
         />
       );
   }
@@ -273,12 +316,14 @@ function DesignControlField({
 
 /** One email's design, a section per part; the open section follows the part picked in the preview. */
 export function DesignControls({
+  email,
   design,
   onChange,
   disabled,
   selectedPart,
   onSelectPart,
 }: {
+  email: InvitationEmail;
   design: InvitationDesign;
   onChange: DesignChange;
   disabled: boolean;
@@ -301,6 +346,9 @@ export function DesignControls({
       </p>
       <div className="flex flex-col divide-y divide-border border-t border-border">
         {DESIGN_SECTIONS.map((section) => {
+          const title = forEmail(section.title, email);
+          if (!title) return null;
+          const note = forEmail(section.note, email);
           const isOpen = section.id === openSection;
           return (
             <section
@@ -322,7 +370,7 @@ export function DesignControls({
                     isOpen ? "text-foreground" : "text-muted-foreground",
                   )}
                 >
-                  {section.title}
+                  {title}
                 </span>
                 <ChevronDown
                   className={cn(
@@ -333,6 +381,7 @@ export function DesignControls({
               </button>
               {isOpen && (
                 <div className="flex flex-col gap-3 px-4 pb-4">
+                  {note && <p className="text-[12px] text-zinc-500">{note}</p>}
                   {section.controls.map((control) => (
                     <DesignControlField
                       key={control.key}

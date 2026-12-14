@@ -33,6 +33,7 @@ export function InvitationPanel({
           <InvitationForm mailer={composer} disabled={disabled} />
         ) : (
           <DesignControls
+            email="invitation"
             design={composer.design}
             onChange={composer.updateDesign}
             disabled={disabled}
