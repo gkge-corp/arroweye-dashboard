@@ -3,11 +3,11 @@
 import { useMemo } from "react";
 
 import { useIframeDocument } from "@/hooks/use-iframe-document";
-import type { useMailer } from "@/hooks/use-mailer";
+import type { InvitationComposer } from "@/hooks/chaser/use-invitation-composer";
 import { renderInvitationHtml } from "@/lib/mailer/invitation-template";
 import { cn } from "@/lib/utils";
 
-type Mailer = ReturnType<typeof useMailer>;
+type Mailer = InvitationComposer;
 
 const PREVIEW_LINKS = { accept: "#", decline: "#" };
 

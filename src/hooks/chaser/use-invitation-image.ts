@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { getMailerImageUpload } from "@/actions/mailer";
 import { MAILER_IMAGE_MAX_BYTES, MAILER_IMAGE_TYPES } from "@/lib/mailer/limits";
+import { createInvitationImageUpload } from "@/services/api/chaser-invitations";
 
 export interface InvitationImage {
   /** Missing when reopened from a saved invitation: it's already in storage. */
@@ -26,12 +26,10 @@ const validateImageFile = (file: File) => {
 };
 
 const uploadImageFile = async (file: File) => {
-  const upload = await getMailerImageUpload(file.name, file.size);
-  if (!upload.success) throw new Error(upload.message);
-
-  const response = await fetch(upload.uploadUrl, {
+  const upload = await createInvitationImageUpload(file.name);
+  const response = await fetch(upload.upload_url, {
     method: "PUT",
-    headers: { "Content-Type": upload.contentType },
+    headers: { "Content-Type": upload.content_type },
     body: file,
   });
   if (!response.ok) throw new Error("The image could not be uploaded.");

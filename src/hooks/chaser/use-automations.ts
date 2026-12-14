@@ -52,7 +52,8 @@ export function useAutomations() {
     projects: query.data?.projects ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
-    templates: templates.data ?? [],
+    // Guest automations are made when an invitation is scheduled, so they aren't offered here.
+    templates: (templates.data ?? []).filter((template) => template.scope !== "guest"),
     create: (campaignId: number, name: string, templateId: string) => create.mutate({ campaign_id: campaignId, name, template_id: templateId }),
     isCreating: create.isPending,
     pendingDelete,

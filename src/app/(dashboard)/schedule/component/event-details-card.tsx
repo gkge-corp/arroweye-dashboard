@@ -16,8 +16,10 @@ import {
   Pencil,
   Share2,
   Trash2,
+  UserPlus,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -289,6 +291,18 @@ const EventDetailsCard = ({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+        )}
+        {canEdit && formData.id && (
+          <Button
+            asChild
+            variant="ghost"
+            className="h-10 flex-1 rounded-xl bg-zinc-100 text-[14px] font-medium text-zinc-900 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100"
+          >
+            <Link href={`/chaser/invitations/new?event=${formData.id}`}>
+              <UserPlus />
+              Invite guests
+            </Link>
+          </Button>
         )}
         <Button
           type="button"

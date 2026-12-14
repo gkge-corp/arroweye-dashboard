@@ -31,6 +31,16 @@ interface AutomationCardProps {
 }
 
 function ProjectSheet({ flow }: { flow: FlowSummary }) {
+  if (flow.invitation) {
+    return (
+      <Link
+        href={`/chaser/invitations/${flow.invitation.id}`}
+        className="relative z-10 min-w-0 truncate hover:text-zinc-900 dark:hover:text-zinc-100"
+      >
+        {flow.project.title} · {flow.invitation.title}
+      </Link>
+    );
+  }
   if (!flow.sheet_url) {
     return (
       <span className="truncate">

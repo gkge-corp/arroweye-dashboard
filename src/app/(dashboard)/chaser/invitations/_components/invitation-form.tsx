@@ -38,12 +38,12 @@ import {
   toInvitationEventFields,
   useInvitationEvents,
 } from "@/hooks/use-invitation-events";
-import type { useMailer } from "@/hooks/use-mailer";
+import type { InvitationComposer } from "@/hooks/chaser/use-invitation-composer";
 import { MAILER_IMAGE_TYPES } from "@/lib/mailer/limits";
 import { cn } from "@/lib/utils";
 import type { InvitationTextField } from "@/types/mailer";
 
-type Mailer = ReturnType<typeof useMailer>;
+type Mailer = InvitationComposer;
 
 function DatePickerField({
   id,
@@ -101,7 +101,7 @@ function EventPicker({ mailer, disabled }: { mailer: Mailer; disabled: boolean }
     const event = events.find((item) => String(item.id) === value);
     if (!event) return;
     setEventId(value);
-    mailer.fillFromEvent(toInvitationEventFields(event));
+    mailer.fillFromEvent(event);
   };
 
   return (

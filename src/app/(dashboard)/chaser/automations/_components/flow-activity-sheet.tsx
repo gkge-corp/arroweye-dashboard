@@ -86,7 +86,7 @@ function RunSummary({ run }: { run: FlowRun }) {
   const when = run.status === "waiting" && run.resume_at ? `resumes ${ago(run.resume_at)}` : `started ${ago(run.started_at)}`;
   return (
     <div className="min-w-0 flex-1 text-left">
-      <p className="truncate text-[13px] font-medium">{run.task ? `${run.task.task_id} · ${run.task.title}` : "Whole project"}</p>
+      <p className="truncate text-[13px] font-medium">{run.task ? `${run.task.task_id} · ${run.task.title}` : run.guest ? run.guest.email : "Whole project"}</p>
       <p className={cn("flex items-center gap-1 text-[12px]", status.tone)}>
         <Icon className="size-3" /> {status.label}
         <span className="text-zinc-500">

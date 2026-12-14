@@ -142,12 +142,16 @@ export interface SyncIssue {
   updated_at: string;
 }
 
+/** A project's task sheet, or an invitation's guest sheet (kind "guests", synced on its own). */
 export interface SheetProject {
+  kind: "tasks" | "guests";
   id: number;
   title: string;
   code: string | null;
+  invitation: { id: string; title: string; status: string } | null;
   sheet_url: string;
   last_synced_at: string | null;
+  sync_error: string | null;
   issues: SyncIssue[];
 }
 

@@ -3,13 +3,13 @@
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
-import type { useMailer } from "@/hooks/use-mailer";
+import type { InvitationComposer } from "@/hooks/chaser/use-invitation-composer";
 import type { DesignColorKey } from "@/lib/mailer/invitation-design";
 
 import { CornersInput, SidesInput } from "./design-box-input";
 import { InvitationPreview } from "./invitation-preview";
 
-type Mailer = ReturnType<typeof useMailer>;
+type Mailer = InvitationComposer;
 
 const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
 

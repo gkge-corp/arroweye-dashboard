@@ -11,6 +11,7 @@ const SECTIONS = [
   { href: "/chaser/attention", label: "Attention", matches: (path: string) => path.startsWith("/chaser/attention") },
   { href: "/chaser/follow-ups", label: "Follow-ups", matches: (path: string) => path.startsWith("/chaser/follow-ups") },
   { href: "/chaser/automations", label: "Automations", matches: (path: string) => path.startsWith("/chaser/automations") },
+  { href: "/chaser/invitations", label: "Invitations", matches: (path: string) => path.startsWith("/chaser/invitations") },
   { href: "/chaser/sheets", label: "Sheets", matches: (path: string) => path.startsWith("/chaser/sheets") },
 ];
 

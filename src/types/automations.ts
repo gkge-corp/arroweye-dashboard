@@ -12,7 +12,7 @@ export interface NodeSpec {
   description: string;
   outputs: { id: string; label: string }[];
   fields: ConfigField[];
-  scope: "task" | "weekly" | "any";
+  scope: "task" | "weekly" | "guest" | "any";
 }
 
 export interface RouterFieldSpec {
@@ -79,6 +79,8 @@ export interface FlowSummary {
   id: string;
   name: string;
   project: FlowProject;
+  /** Set on guest automations: the event invitation they send for. */
+  invitation: { id: string; title: string; status: string } | null;
   sheet_url: string | null;
   status: "draft" | "published" | "paused";
   trigger: string | null;
@@ -136,6 +138,7 @@ export interface FlowTemplate {
   name: string;
   summary: string;
   steps: string[];
+  scope: NodeSpec["scope"];
 }
 
 /** An owner email rendered for one task, as it would go out. Nothing is sent. */
@@ -152,6 +155,7 @@ export interface FlowRun {
   version: number;
   status: "running" | "waiting" | "done" | "cancelled" | "failed";
   task: FlowTaskRef | null;
+  guest: { email: string } | null;
   started_at: string;
   finished_at: string | null;
   resume_at: string | null;
