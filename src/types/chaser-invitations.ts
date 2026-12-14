@@ -43,6 +43,8 @@ export interface InvitationDetail extends InvitationSummary {
   fields: Omit<InvitationFields, "design">;
   design: InvitationDesign;
   appreciation: AppreciationContent;
+  /** Null uses the invitation's design. */
+  appreciation_design: InvitationDesign | null;
   image_key: string | null;
   image_url: string | null;
   footer_image_key: string | null;
@@ -69,6 +71,7 @@ export interface InvitationContent {
   fields: Omit<InvitationFields, "design">;
   design: InvitationDesign | null;
   appreciation: AppreciationContent;
+  appreciation_design: InvitationDesign | null;
   image_key: string | null;
   footer_image_key: string | null;
 }

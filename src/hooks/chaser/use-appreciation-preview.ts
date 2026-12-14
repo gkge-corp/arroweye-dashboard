@@ -13,7 +13,7 @@ export function useAppreciationPreview(composer: InvitationComposer) {
   const { design, ...fields } = composer.invitation;
   // A string, so the debounce settles: a fresh object every render would restart it forever.
   const content = useDebouncedValue(
-    JSON.stringify({ fields, design: design ?? null, appreciation: composer.appreciation, image_key: null, footer_image_key: null }),
+    JSON.stringify({ fields, design: design ?? null, appreciation: composer.appreciation, appreciation_design: composer.hasOwnAppreciationDesign ? composer.appreciationDesign : null, image_key: null, footer_image_key: null }),
     PREVIEW_DEBOUNCE_MS,
   );
   const query = useQuery({

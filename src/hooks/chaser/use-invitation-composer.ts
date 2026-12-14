@@ -49,6 +49,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
 
   const [invitation, setInvitation] = useState<InvitationFields>(DEFAULT_INVITATION);
   const [appreciation, setAppreciation] = useState<AppreciationContent>(DEFAULT_APPRECIATION);
+  const [appreciationDesignOverride, setAppreciationDesignOverride] = useState<InvitationDesign | null>(null);
   const [projectId, setProjectId] = useState<number | null>(null);
   const [eventId, setEventId] = useState<number | null>(null);
   const [sheetUrl, setSheetUrlState] = useState("");
@@ -62,6 +63,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
   const fillFromSaved = (saved: InvitationDetail) => {
     setInvitation({ ...DEFAULT_INVITATION, ...saved.fields, design: saved.design });
     setAppreciation(saved.appreciation);
+    setAppreciationDesignOverride(saved.appreciation_design);
     setProjectId(saved.project.id);
     setEventId(saved.event_id);
     setSheetUrlState(saved.sheet_url);
@@ -81,6 +83,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
       if (draft) {
         setInvitation(draft.invitation);
         setAppreciation(draft.appreciation);
+        setAppreciationDesignOverride(draft.appreciationDesign);
         setProjectId(draft.projectId);
         setEventId(draft.eventId);
         setSheetUrlState(draft.sheetUrl);
@@ -93,8 +96,8 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
 
   useEffect(() => {
     if (invitationId || !isRestored) return;
-    writeInvitationDraft({ projectId, eventId, sheetUrl, sendOn, invitation, appreciation });
-  }, [invitationId, isRestored, projectId, eventId, sheetUrl, sendOn, invitation, appreciation]);
+    writeInvitationDraft({ projectId, eventId, sheetUrl, sendOn, invitation, appreciation, appreciationDesign: appreciationDesignOverride });
+  }, [invitationId, isRestored, projectId, eventId, sheetUrl, sendOn, invitation, appreciation, appreciationDesignOverride]);
 
   const fillFromEvent = (event: Event) => {
     setEventId(event.id);
@@ -130,6 +133,15 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
 
   const resetDesign = () => setInvitation((current) => ({ ...current, design: DEFAULT_DESIGN }));
 
+  // The appreciation email uses the invitation's design until one of its own is set.
+  const appreciationDesign = appreciationDesignOverride ?? design;
+  const hasOwnAppreciationDesign = appreciationDesignOverride !== null;
+
+  const updateAppreciationDesign = <K extends keyof InvitationDesign>(key: K, value: InvitationDesign[K]) =>
+    setAppreciationDesignOverride((current) => ({ ...(current ?? design), [key]: value }));
+
+  const resetAppreciationDesign = () => setAppreciationDesignOverride(null);
+
   /** Images reach storage only once the invitation is saved or a test is sent. */
   const toContent = async (): Promise<InvitationContent> => {
     const { design: savedDesign, ...fields } = invitation;
@@ -137,6 +149,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
       fields,
       design: savedDesign ?? null,
       appreciation: { ...appreciation, galleryUrl: appreciation.galleryUrl.trim() },
+      appreciation_design: appreciationDesignOverride,
       image_key: (await heroImage.ensureImageUploaded()) ?? null,
       footer_image_key: (await footerImage.ensureImageUploaded()) ?? null,
     };
@@ -225,6 +238,10 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     design,
     updateDesign,
     resetDesign,
+    appreciationDesign,
+    hasOwnAppreciationDesign,
+    updateAppreciationDesign,
+    resetAppreciationDesign,
     fillFromEvent,
     invitationError,
     missing,

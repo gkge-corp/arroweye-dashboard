@@ -1,6 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
+import { useState } from "react";
 import {
   CountedTextarea,
   eventFieldClassName,
@@ -10,7 +11,10 @@ import { Input } from "@/components/ui/input";
 import { useAppreciationPreview } from "@/hooks/chaser/use-appreciation-preview";
 import type { InvitationComposer } from "@/hooks/chaser/use-invitation-composer";
 import { useIframeDocument } from "@/hooks/use-iframe-document";
+import { cn } from "@/lib/utils";
 import type { AppreciationContent } from "@/types/chaser-invitations";
+
+import { DesignControls } from "./invitation-design-panel";
 
 type LineField = Exclude<keyof AppreciationContent, "message">;
 
@@ -49,7 +53,7 @@ function AppreciationPreview({ composer }: { composer: InvitationComposer }) {
       title="Appreciation preview"
       sandbox="allow-same-origin"
       className="h-[520px] w-full border-0 @3xl:h-full @3xl:min-h-0"
-      style={{ background: composer.design.pageBackground }}
+      style={{ background: composer.appreciationDesign.pageBackground }}
     />
   );
 }
@@ -63,6 +67,7 @@ export function AppreciationPanel({
   disabled: boolean;
 }) {
   const { appreciation, updateAppreciation } = composer;
+  const [section, setSection] = useState<"copy" | "design">("copy");
 
   const line = ({
     key,
@@ -91,31 +96,79 @@ export function AppreciationPanel({
     <div className="h-full overflow-y-auto @3xl:grid @3xl:grid-cols-2 @3xl:overflow-hidden">
       <div className="@3xl:overflow-y-auto @3xl:border-r @3xl:border-border">
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2 text-[12px] text-zinc-500">
-          <span>Sent the day after the event to guests who accepted.</span>
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={composer.resetAppreciation}
-            className="inline-flex items-center gap-1 font-medium text-primary hover:underline disabled:opacity-40"
-          >
-            <RotateCcw className="size-3.5" />
-            Reset
-          </button>
+          <div className="flex items-center gap-1">
+            {(["copy", "design"] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={section === id}
+                onClick={() => setSection(id)}
+                className={cn(
+                  "rounded-md px-2.5 py-1 text-[12px] font-medium capitalize transition-colors",
+                  section === id
+                    ? "bg-zinc-100 text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50"
+                    : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100",
+                )}
+              >
+                {id}
+              </button>
+            ))}
+          </div>
+          {section === "copy" ? (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={composer.resetAppreciation}
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline disabled:opacity-40"
+            >
+              <RotateCcw className="size-3.5" />
+              Reset
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={disabled || !composer.hasOwnAppreciationDesign}
+              onClick={composer.resetAppreciationDesign}
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline disabled:opacity-40"
+            >
+              <RotateCcw className="size-3.5" />
+              Match the invitation
+            </button>
+          )}
         </div>
-        <div className="flex flex-col gap-4 px-4 py-4">
-          {LINES.map(line)}
-          <CountedTextarea
-            id="appreciation-message"
-            name="message"
-            label="Message (a blank line starts a new paragraph)"
-            value={appreciation.message}
-            maxLength={2000}
-            onChange={(event) =>
-              updateAppreciation("message", event.target.value)
-            }
-          />
-          {GALLERY_LINES.map(line)}
-        </div>
+        {section === "copy" ? (
+          <div className="flex flex-col gap-4 px-4 py-4">
+            <p className="text-[12px] text-zinc-500">
+              Sent the day after the event to guests who accepted.
+            </p>
+            {LINES.map(line)}
+            <CountedTextarea
+              id="appreciation-message"
+              name="message"
+              label="Message (a blank line starts a new paragraph)"
+              value={appreciation.message}
+              maxLength={2000}
+              onChange={(event) =>
+                updateAppreciation("message", event.target.value)
+              }
+            />
+            {GALLERY_LINES.map(line)}
+          </div>
+        ) : (
+          <>
+            {!composer.hasOwnAppreciationDesign && (
+              <p className="px-4 pt-3 text-[12px] text-zinc-500">
+                Uses the invitation&apos;s design until you change something
+                here.
+              </p>
+            )}
+            <DesignControls
+              design={composer.appreciationDesign}
+              onChange={composer.updateAppreciationDesign}
+              disabled={disabled}
+            />
+          </>
+        )}
       </div>
       <div className="flex flex-col border-t border-border @3xl:min-h-0 @3xl:border-t-0">
         <AppreciationPreview composer={composer} />

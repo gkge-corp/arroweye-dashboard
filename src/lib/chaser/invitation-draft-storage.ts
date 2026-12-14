@@ -1,7 +1,7 @@
 import { DEFAULT_APPRECIATION } from "@/lib/chaser/appreciation-defaults";
 import { DEFAULT_INVITATION } from "@/lib/mailer/invitation-template";
 import type { AppreciationContent } from "@/types/chaser-invitations";
-import type { InvitationFields } from "@/types/mailer";
+import type { InvitationDesign, InvitationFields } from "@/types/mailer";
 
 const STORAGE_KEY = "arroweye-invitation-draft";
 
@@ -13,6 +13,7 @@ export interface InvitationDraft {
   sendOn: string;
   invitation: InvitationFields;
   appreciation: AppreciationContent;
+  appreciationDesign: InvitationDesign | null;
 }
 
 export const readInvitationDraft = (): InvitationDraft | null => {
@@ -30,6 +31,7 @@ export const readInvitationDraft = (): InvitationDraft | null => {
       sendOn: String(draft.sendOn ?? ""),
       invitation: { ...DEFAULT_INVITATION, ...draft.invitation },
       appreciation: { ...DEFAULT_APPRECIATION, ...draft.appreciation },
+      appreciationDesign: draft.appreciationDesign ?? null,
     };
   } catch (error) {
     console.error("Failed to read the invitation draft:", error);

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import type { InvitationComposer } from "@/hooks/chaser/use-invitation-composer";
 import type { DesignColorKey } from "@/lib/mailer/invitation-design";
+import type { InvitationDesign } from "@/types/mailer";
 
 import { CornersInput, SidesInput } from "./design-box-input";
 import { InvitationPreview } from "./invitation-preview";
@@ -101,17 +102,22 @@ function ColorField({
   );
 }
 
+type DesignChange = <K extends keyof InvitationDesign>(
+  key: K,
+  value: InvitationDesign[K],
+) => void;
+
 function DesignControlField({
   control,
-  mailer,
+  design,
+  onChange,
   disabled,
 }: {
   control: DesignControl;
-  mailer: Mailer;
+  design: InvitationDesign;
+  onChange: DesignChange;
   disabled: boolean;
 }) {
-  const { design, updateDesign } = mailer;
-
   switch (control.type) {
     case "color":
       return (
@@ -120,7 +126,7 @@ function DesignControlField({
           label={control.label}
           value={design[control.key]}
           disabled={disabled}
-          onChange={(value) => updateDesign(control.key, value)}
+          onChange={(value) => onChange(control.key, value)}
         />
       );
     case "sides":
@@ -129,7 +135,7 @@ function DesignControlField({
           label={control.label}
           value={design[control.key]}
           disabled={disabled}
-          onChange={(value) => updateDesign(control.key, value)}
+          onChange={(value) => onChange(control.key, value)}
         />
       );
     case "corners":
@@ -138,10 +144,42 @@ function DesignControlField({
           label={control.label}
           value={design[control.key]}
           disabled={disabled}
-          onChange={(value) => updateDesign(control.key, value)}
+          onChange={(value) => onChange(control.key, value)}
         />
       );
   }
+}
+
+/** Colour, border and corner controls for one email's design. */
+export function DesignControls({
+  design,
+  onChange,
+  disabled,
+}: {
+  design: InvitationDesign;
+  onChange: DesignChange;
+  disabled: boolean;
+}) {
+  return (
+    <div className="flex flex-col divide-y divide-border">
+      {DESIGN_SECTIONS.map((section) => (
+        <section key={section.title} className="flex flex-col gap-3 px-4 py-3">
+          <h3 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            {section.title}
+          </h3>
+          {section.controls.map((control) => (
+            <DesignControlField
+              key={control.key}
+              control={control}
+              design={design}
+              onChange={onChange}
+              disabled={disabled}
+            />
+          ))}
+        </section>
+      ))}
+    </div>
+  );
 }
 
 /** Inner page of the composer: colours, border and corners, with a live preview. */
@@ -180,29 +218,22 @@ export function InvitationDesignPanel({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto @3xl:grid @3xl:grid-cols-[22rem_minmax(0,1fr)] @3xl:overflow-hidden">
-        <div className="flex flex-col divide-y divide-border @3xl:overflow-y-auto @3xl:border-r @3xl:border-border">
-          {DESIGN_SECTIONS.map((section) => (
-            <section key={section.title} className="flex flex-col gap-3 px-4 py-3">
-              <h3 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                {section.title}
-              </h3>
-              {section.controls.map((control) => (
-                <DesignControlField
-                  key={control.key}
-                  control={control}
-                  mailer={mailer}
-                  disabled={disabled}
-                />
-              ))}
-            </section>
-          ))}
+        <div className="@3xl:overflow-y-auto @3xl:border-r @3xl:border-border">
+          <DesignControls
+            design={mailer.design}
+            onChange={mailer.updateDesign}
+            disabled={disabled}
+          />
         </div>
 
         <div className="flex flex-col border-t border-border @3xl:min-h-0 @3xl:border-t-0">
           <p className="px-4 pt-3 text-[11px] font-medium uppercase tracking-wide text-muted-foreground @3xl:hidden">
             Preview
           </p>
-          <InvitationPreview mailer={mailer} className="h-[520px] @3xl:h-full @3xl:min-h-0" />
+          <InvitationPreview
+            mailer={mailer}
+            className="h-[520px] @3xl:h-full @3xl:min-h-0"
+          />
         </div>
       </div>
     </div>
