@@ -7,12 +7,12 @@ import {
   FieldLabel,
 } from "@/app/(dashboard)/schedule/component/event-fields";
 import { Input } from "@/components/ui/input";
-import { useAppreciationPreview } from "@/hooks/chaser/use-appreciation-preview";
 import type { InvitationComposer } from "@/hooks/chaser/use-invitation-composer";
-import { useIframeDocument } from "@/hooks/use-iframe-document";
+import type { PreviewPart } from "@/lib/mailer/design-parts";
 import type { AppreciationContent } from "@/types/chaser-invitations";
 
 import { DesignControls } from "./design-controls";
+import { EmailPreviewFrame } from "./email-preview-frame";
 import { EmailSectionBar, type EmailSection } from "./email-section-bar";
 
 type LineField = Exclude<keyof AppreciationContent, "message">;
@@ -36,27 +36,6 @@ const GALLERY_LINES: { key: LineField; label: string; placeholder?: string }[] =
     { key: "galleryNote", label: "Note under the button" },
   ];
 
-function AppreciationPreview({ composer }: { composer: InvitationComposer }) {
-  const preview = useAppreciationPreview(composer);
-  const iframeRef = useIframeDocument(preview.html);
-
-  if (preview.isError)
-    return (
-      <p className="p-4 text-[13px] text-zinc-500">
-        The preview couldn&apos;t be loaded.
-      </p>
-    );
-  return (
-    <iframe
-      ref={iframeRef}
-      title="Appreciation preview"
-      sandbox="allow-same-origin"
-      className="h-[520px] w-full border-0 @3xl:h-full @3xl:min-h-0"
-      style={{ background: composer.appreciationDesign.pageBackground }}
-    />
-  );
-}
-
 /** The thank-you guests who accepted get after the event; its timing lives in the Appreciation automation. */
 export function AppreciationPanel({
   composer,
@@ -67,6 +46,7 @@ export function AppreciationPanel({
 }) {
   const { appreciation, updateAppreciation } = composer;
   const [section, setSection] = useState<EmailSection>("copy");
+  const [selectedPart, setSelectedPart] = useState<PreviewPart | null>(null);
 
   const line = ({
     key,
@@ -138,12 +118,19 @@ export function AppreciationPanel({
               design={composer.appreciationDesign}
               onChange={composer.updateAppreciationDesign}
               disabled={disabled}
+              selectedPart={selectedPart}
+              onSelectPart={setSelectedPart}
             />
           </>
         )}
       </div>
       <div className="flex flex-col border-t border-border @3xl:min-h-0 @3xl:border-t-0">
-        <AppreciationPreview composer={composer} />
+        <EmailPreviewFrame
+          composer={composer}
+          email="appreciation"
+          selectedPart={section === "design" ? selectedPart : null}
+          onSelectPart={section === "design" ? setSelectedPart : undefined}
+        />
       </div>
     </div>
   );

@@ -1,26 +1,62 @@
 "use client";
 
-import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useRef } from "react";
 
-import type { DesignColorKey } from "@/lib/mailer/invitation-design";
-import type { InvitationDesign } from "@/types/mailer";
+import type { PreviewPart } from "@/lib/mailer/design-parts";
+import {
+  FONT_LABELS,
+  PADDING_MAX,
+  RADIUS_MAX,
+  SIZE_LIMITS,
+  WEIGHT_LABELS,
+  type DesignAlignKey,
+  type DesignColorKey,
+  type DesignFontKey,
+  type DesignPaddingKey,
+  type DesignWeightKey,
+  type SizeKey,
+} from "@/lib/mailer/invitation-design";
+import { cn } from "@/lib/utils";
+import {
+  BUTTON_STYLES,
+  DESIGN_ALIGNS,
+  DESIGN_FONTS,
+  DESIGN_WEIGHTS,
+  type ButtonStyle,
+  type DesignAlign,
+  type InvitationDesign,
+} from "@/types/mailer";
 
 import { CornersInput, SidesInput } from "./design-box-input";
-
-const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
+import { ChoiceField, ColorField, SelectField, SizeField } from "./design-fields";
 
 type DesignControl =
   | { type: "color"; key: DesignColorKey; label: string }
   | { type: "sides"; key: "cardBorder" | "heroBorder"; label: string }
-  | { type: "corners"; key: "cardRadius"; label: string };
+  | { type: "padding"; key: DesignPaddingKey; label: string }
+  | { type: "corners"; key: "cardRadius"; label: string }
+  | { type: "font"; key: DesignFontKey; label: string }
+  | { type: "size"; key: SizeKey; label: string }
+  | { type: "weight"; key: DesignWeightKey; label: string }
+  | { type: "align"; key: DesignAlignKey; label: string }
+  | { type: "buttonRadius"; key: "buttonRadius"; label: string }
+  | { type: "buttonStyle"; key: "buttonStyle"; label: string };
 
-const DESIGN_SECTIONS: { title: string; controls: DesignControl[] }[] = [
+type SectionId = "page" | "card" | "header" | "script" | "headings" | "body" | "buttons" | "footer";
+
+/** Each section is opened by its first part; clicking any of its parts in the preview opens it too. */
+const DESIGN_SECTIONS: { id: SectionId; title: string; parts: PreviewPart[]; controls: DesignControl[] }[] = [
   {
+    id: "page",
     title: "Page",
+    parts: ["page"],
     controls: [{ type: "color", key: "pageBackground", label: "Background" }],
   },
   {
+    id: "card",
     title: "Card",
+    parts: ["card"],
     controls: [
       { type: "color", key: "cardBackground", label: "Background" },
       { type: "color", key: "cardBorderColor", label: "Border colour" },
@@ -29,73 +65,88 @@ const DESIGN_SECTIONS: { title: string; controls: DesignControl[] }[] = [
     ],
   },
   {
+    id: "header",
     title: "Header",
+    parts: ["header", "details"],
     controls: [
       { type: "color", key: "heroBackground", label: "Background" },
-      { type: "color", key: "heroTextColor", label: "Title" },
-      { type: "color", key: "accentColor", label: "Tagline & date" },
+      { type: "color", key: "heroTextColor", label: "Title & place" },
+      { type: "color", key: "accentColor", label: "Script line & date" },
       { type: "color", key: "heroBorderColor", label: "Frame colour" },
       { type: "sides", key: "heroBorder", label: "Frame width" },
+      { type: "padding", key: "heroPadding", label: "Padding" },
+      { type: "align", key: "heroAlign", label: "Alignment" },
     ],
   },
   {
-    title: "Response",
+    id: "script",
+    title: "Script line",
+    parts: ["script"],
     controls: [
-      { type: "color", key: "headingColor", label: "Heading" },
-      { type: "color", key: "buttonColor", label: "Button" },
-      { type: "color", key: "buttonTextColor", label: "Button text" },
+      { type: "font", key: "scriptFont", label: "Font" },
+      { type: "color", key: "accentColor", label: "Colour (also the date)" },
+    ],
+  },
+  {
+    id: "headings",
+    title: "Titles & headings",
+    parts: ["title", "heading"],
+    controls: [
+      { type: "font", key: "headingFont", label: "Font" },
+      { type: "size", key: "titleSize", label: "Title size" },
+      { type: "weight", key: "titleWeight", label: "Title weight" },
+      { type: "color", key: "heroTextColor", label: "Title colour" },
+      { type: "size", key: "headingSize", label: "Heading size" },
+      { type: "weight", key: "headingWeight", label: "Heading weight" },
+      { type: "color", key: "headingColor", label: "Heading colour" },
+    ],
+  },
+  {
+    id: "body",
+    title: "Body",
+    parts: ["body", "message"],
+    controls: [
+      { type: "font", key: "bodyFont", label: "Font" },
+      { type: "size", key: "bodySize", label: "Text size" },
+      { type: "weight", key: "bodyWeight", label: "Text weight" },
+      { type: "padding", key: "bodyPadding", label: "Padding" },
+      { type: "align", key: "bodyAlign", label: "Alignment" },
+    ],
+  },
+  {
+    id: "buttons",
+    title: "Buttons",
+    parts: ["buttons"],
+    controls: [
+      { type: "font", key: "buttonFont", label: "Font" },
+      { type: "size", key: "buttonSize", label: "Text size" },
+      { type: "weight", key: "buttonWeight", label: "Text weight" },
+      { type: "buttonStyle", key: "buttonStyle", label: "Style" },
+      { type: "buttonRadius", key: "buttonRadius", label: "Corner radius" },
+      { type: "color", key: "buttonColor", label: "Colour" },
+      { type: "color", key: "buttonTextColor", label: "Text colour" },
+    ],
+  },
+  {
+    id: "footer",
+    title: "Footer",
+    parts: ["footer"],
+    controls: [
+      { type: "padding", key: "footerPadding", label: "Padding" },
+      { type: "align", key: "footerAlign", label: "Alignment" },
     ],
   },
 ];
 
-function ColorField({
-  id,
-  label,
-  value,
-  disabled,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  disabled: boolean;
-  onChange: (value: string) => void;
-}) {
-  // Holds a half-typed hex until it's valid; the saved colour shows otherwise.
-  const [typed, setTyped] = useState<string | null>(null);
+const FONT_OPTIONS = DESIGN_FONTS.map((font) => ({ value: font, label: FONT_LABELS[font] }));
+const WEIGHT_OPTIONS = DESIGN_WEIGHTS.map((weight) => ({ value: weight, label: WEIGHT_LABELS[weight] }));
+const ALIGN_LABELS: Record<DesignAlign, string> = { left: "Left", center: "Centre" };
+const ALIGN_OPTIONS = DESIGN_ALIGNS.map((align) => ({ value: align, label: ALIGN_LABELS[align] }));
+const BUTTON_STYLE_LABELS: Record<ButtonStyle, string> = { filled: "Filled", outline: "Outline" };
+const BUTTON_STYLE_OPTIONS = BUTTON_STYLES.map((style) => ({ value: style, label: BUTTON_STYLE_LABELS[style] }));
 
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <label htmlFor={id} className="text-sm text-foreground">
-        {label}
-      </label>
-      <div className="flex h-9 items-center gap-2 rounded-lg border border-border px-2">
-        <input
-          type="color"
-          aria-label={`${label} colour picker`}
-          value={value}
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.value)}
-          className="size-6 cursor-pointer rounded border-0 bg-transparent p-0 disabled:cursor-not-allowed"
-        />
-        <input
-          id={id}
-          value={typed !== null && !HEX_PATTERN.test(typed) ? typed : value}
-          disabled={disabled}
-          maxLength={7}
-          spellCheck={false}
-          onChange={(event) => {
-            const next = event.target.value.trim();
-            setTyped(next);
-            if (HEX_PATTERN.test(next)) onChange(next.toLowerCase());
-          }}
-          onBlur={() => setTyped(null)}
-          className="w-[4.5rem] bg-transparent font-mono text-xs uppercase outline-none"
-        />
-      </div>
-    </div>
-  );
-}
+const sectionOf = (part: PreviewPart | null) =>
+  part ? DESIGN_SECTIONS.find((section) => section.parts.includes(part)) : undefined;
 
 type DesignChange = <K extends keyof InvitationDesign>(
   key: K,
@@ -113,11 +164,12 @@ function DesignControlField({
   onChange: DesignChange;
   disabled: boolean;
 }) {
+  const id = `design-${control.key}`;
   switch (control.type) {
     case "color":
       return (
         <ColorField
-          id={`design-${control.key}`}
+          id={id}
           label={control.label}
           value={design[control.key]}
           disabled={disabled}
@@ -133,6 +185,16 @@ function DesignControlField({
           onChange={(value) => onChange(control.key, value)}
         />
       );
+    case "padding":
+      return (
+        <SidesInput
+          label={control.label}
+          value={design[control.key]}
+          max={PADDING_MAX}
+          disabled={disabled}
+          onChange={(value) => onChange(control.key, value)}
+        />
+      );
     case "corners":
       return (
         <CornersInput
@@ -142,37 +204,150 @@ function DesignControlField({
           onChange={(value) => onChange(control.key, value)}
         />
       );
+    case "font":
+      return (
+        <SelectField
+          id={id}
+          label={control.label}
+          value={design[control.key]}
+          options={FONT_OPTIONS}
+          disabled={disabled}
+          onChange={(value) => onChange(control.key, value)}
+        />
+      );
+    case "size":
+      return (
+        <SizeField
+          label={control.label}
+          value={design[control.key]}
+          min={SIZE_LIMITS[control.key].min}
+          max={SIZE_LIMITS[control.key].max}
+          disabled={disabled}
+          onChange={(value) => onChange(control.key, value)}
+        />
+      );
+    case "weight":
+      return (
+        <SelectField
+          id={id}
+          label={control.label}
+          value={design[control.key]}
+          options={WEIGHT_OPTIONS}
+          disabled={disabled}
+          onChange={(value) => onChange(control.key, value)}
+        />
+      );
+    case "align":
+      return (
+        <ChoiceField
+          label={control.label}
+          value={design[control.key]}
+          options={ALIGN_OPTIONS}
+          disabled={disabled}
+          onChange={(value) => onChange(control.key, value)}
+        />
+      );
+    case "buttonRadius":
+      return (
+        <SizeField
+          label={control.label}
+          value={design.buttonRadius}
+          min={0}
+          max={RADIUS_MAX}
+          disabled={disabled}
+          onChange={(value) => onChange("buttonRadius", value)}
+        />
+      );
+    case "buttonStyle":
+      return (
+        <ChoiceField
+          label={control.label}
+          value={design.buttonStyle}
+          options={BUTTON_STYLE_OPTIONS}
+          disabled={disabled}
+          onChange={(value) => onChange("buttonStyle", value)}
+        />
+      );
   }
 }
 
-/** Colour, border and corner controls for one email's design. */
+/** One email's design, a section per part; the open section follows the part picked in the preview. */
 export function DesignControls({
   design,
   onChange,
   disabled,
+  selectedPart,
+  onSelectPart,
 }: {
   design: InvitationDesign;
   onChange: DesignChange;
   disabled: boolean;
+  selectedPart: PreviewPart | null;
+  onSelectPart: (part: PreviewPart | null) => void;
 }) {
+  const openSection = sectionOf(selectedPart)?.id;
+  const sectionRefs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({});
+
+  useEffect(() => {
+    if (openSection) sectionRefs.current[openSection]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [openSection]);
+
   return (
-    <div className="flex flex-col divide-y divide-border">
-      {DESIGN_SECTIONS.map((section) => (
-        <section key={section.title} className="flex flex-col gap-3 px-4 py-3">
-          <h3 className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-            {section.title}
-          </h3>
-          {section.controls.map((control) => (
-            <DesignControlField
-              key={control.key}
-              control={control}
-              design={design}
-              onChange={onChange}
-              disabled={disabled}
-            />
-          ))}
-        </section>
-      ))}
+    <div className="flex flex-col">
+      <p className="px-4 pb-2 pt-3 text-[12px] text-zinc-500">
+        Click any part of the preview to style it. Fonts fall back to a similar one where a
+        reader&apos;s device doesn&apos;t have them: Avenir, for one, often shows as Helvetica or
+        Arial.
+      </p>
+      <div className="flex flex-col divide-y divide-border border-t border-border">
+        {DESIGN_SECTIONS.map((section) => {
+          const isOpen = section.id === openSection;
+          return (
+            <section
+              key={section.id}
+              ref={(element) => {
+                sectionRefs.current[section.id] = element;
+              }}
+              className="flex scroll-mt-12 flex-col"
+            >
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => onSelectPart(isOpen ? null : section.parts[0])}
+                className="flex items-center justify-between px-4 py-3 text-left"
+              >
+                <span
+                  className={cn(
+                    "text-[11px] font-medium uppercase tracking-wide",
+                    isOpen ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {section.title}
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "size-4 text-muted-foreground transition-transform",
+                    isOpen && "rotate-180",
+                  )}
+                />
+              </button>
+              {isOpen && (
+                <div className="flex flex-col gap-3 px-4 pb-4">
+                  {section.controls.map((control) => (
+                    <DesignControlField
+                      key={control.key}
+                      control={control}
+                      design={design}
+                      onChange={onChange}
+                      disabled={disabled}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

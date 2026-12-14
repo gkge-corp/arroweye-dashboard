@@ -44,9 +44,11 @@ const CORNER_CELLS: Record<keyof DesignCorners, string> = {
 
 const allEqual = (values: number[]) => values.every((value) => value === values[0]);
 
-function PxInput({
+/** A px number; the typed text shows until blur, so a value below `min` can be typed on the way to a valid one. */
+export function PxInput({
   label,
   value,
+  min = 0,
   max,
   disabled,
   className,
@@ -54,23 +56,31 @@ function PxInput({
 }: {
   label: string;
   value: number;
+  min?: number;
   max: number;
   disabled: boolean;
   className?: string;
   onChange: (value: number) => void;
 }) {
+  const [typed, setTyped] = useState<string | null>(null);
+
   return (
     <label className={cn("relative block", className)}>
       <span className="sr-only">{label}</span>
       <input
         type="number"
         inputMode="numeric"
-        min={0}
+        min={min}
         max={max}
-        value={value}
+        value={typed ?? value}
         disabled={disabled}
         title={label}
-        onChange={(event) => onChange(clampSize(event.target.value, max, 0))}
+        onChange={(event) => {
+          setTyped(event.target.value);
+          onChange(clampSize(event.target.value, 0, max, value));
+        }}
+        // The design resolves anything below min to min, so blur just shows that value.
+        onBlur={() => setTyped(null)}
         className="h-8 w-full rounded-md border border-border bg-background pl-2 pr-6 text-xs tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
       />
       <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">
@@ -181,11 +191,13 @@ function BoxInput<K extends string>({
 export function SidesInput({
   label,
   value,
+  max = BORDER_MAX,
   disabled,
   onChange,
 }: {
   label: string;
   value: DesignSides;
+  max?: number;
   disabled: boolean;
   onChange: (value: DesignSides) => void;
 }) {
@@ -196,7 +208,7 @@ export function SidesInput({
       labels={SIDE_LABELS}
       cells={SIDE_CELLS}
       values={value}
-      max={BORDER_MAX}
+      max={max}
       disabled={disabled}
       boxStyle={{
         borderStyle: "solid",

@@ -7,6 +7,7 @@ import type {
   InvitationImageUpload,
   InvitationInput,
   InvitationList,
+  InvitationPreviewInput,
   RsvpAnswer,
   RsvpSummary,
 } from "@/types/chaser-invitations";
@@ -42,7 +43,7 @@ export type InvitationEmail = "invitation" | "appreciation";
 export const sendTestInvitation = (content: InvitationContent, email: InvitationEmail) =>
   apiRequest<{ sent_to: string }>({ method: "POST", url: `${BASE}/test-send`, data: { ...content, email } });
 
-export const previewInvitationEmail = (content: InvitationContent, email: InvitationEmail) =>
+export const previewInvitationEmail = (content: InvitationPreviewInput, email: InvitationEmail) =>
   apiRequest<{ subject: string; html: string }>({ method: "POST", url: `${BASE}/preview`, data: { ...content, email }, silent: true });
 
 export const getRsvp = (token: string) =>

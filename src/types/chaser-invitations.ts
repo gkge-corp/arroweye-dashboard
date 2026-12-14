@@ -76,6 +76,12 @@ export interface InvitationContent {
   footer_image_key: string | null;
 }
 
+/** Previews also take the composer's own image URLs, so a picked image shows before it's uploaded. */
+export interface InvitationPreviewInput extends InvitationContent {
+  image_src: string | null;
+  footer_image_src: string | null;
+}
+
 export interface InvitationInput extends InvitationContent {
   campaign_id: number;
   event_id: number | null;
