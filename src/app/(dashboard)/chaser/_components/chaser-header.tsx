@@ -36,8 +36,9 @@ export function ChaserHeader() {
           Turn meetings into tracked tasks, then let Chaser follow up. Nothing is written or sent until you approve it.
         </p>
       </div>
-      <nav aria-label="Chaser sections" className="fixed inset-x-0 bottom-4 z-30 flex justify-center lg:left-32">
-        <div className="flex h-[50px] items-center gap-4 rounded-sm border border-zinc-200/90 bg-white/95 px-3 shadow-sm backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/95">
+      {/* The strip spans the page width to centre the dock; only the dock itself takes clicks. */}
+      <nav aria-label="Chaser sections" className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center lg:left-32">
+        <div className="pointer-events-auto flex h-[50px] items-center gap-4 rounded-sm border border-zinc-200/90 bg-white/95 px-3 shadow-sm backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/95">
           {SECTIONS.map((section) => {
             const active = section.matches(pathname);
             const count = badges[section.href] ?? 0;
