@@ -1,8 +1,5 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import { useEffect, useRef } from "react";
-
 import type { PreviewPart } from "@/lib/mailer/design-parts";
 import {
   FONT_LABELS,
@@ -17,7 +14,6 @@ import {
   type DesignWeightKey,
   type SizeKey,
 } from "@/lib/mailer/invitation-design";
-import { cn } from "@/lib/utils";
 import type { InvitationEmail } from "@/services/api/chaser-invitations";
 import {
   BUTTON_STYLES,
@@ -44,138 +40,123 @@ type DesignControl =
   | { type: "buttonRadius"; key: "buttonRadius"; label: string }
   | { type: "buttonStyle"; key: "buttonStyle" | "secondaryButtonStyle"; label: string };
 
-type SectionId =
-  | "page"
-  | "card"
-  | "header"
-  | "script"
-  | "headings"
-  | "body"
-  | "primaryButton"
-  | "secondaryButton"
-  | "footer";
-
-/** A plain title, or one per email: a section with no title for an email isn't shown for it. */
-type SectionTitle = string | Partial<Record<InvitationEmail, string>>;
+/** A plain title, or one per email: a part with no title for an email isn't offered for it. */
+type PartTitle = string | Partial<Record<InvitationEmail, string>>;
 
 const SHARED_BUTTON_CONTROLS: DesignControl[] = [
   { type: "font", key: "buttonFont", label: "Font" },
   { type: "size", key: "buttonSize", label: "Text size" },
   { type: "weight", key: "buttonWeight", label: "Text weight" },
-  { type: "buttonRadius", key: "buttonRadius", label: "Corner radius" },
+  { type: "buttonRadius", key: "buttonRadius", label: "Corners" },
 ];
 
-const SHARED_BUTTON_NOTE: SectionTitle = {
-  invitation: "Font, text size, weight and corners apply to both buttons.",
-};
+const BODY_CONTROLS: DesignControl[] = [
+  { type: "font", key: "bodyFont", label: "Font" },
+  { type: "size", key: "bodySize", label: "Size" },
+  { type: "weight", key: "bodyWeight", label: "Weight" },
+  { type: "padding", key: "bodyPadding", label: "Padding" },
+  { type: "align", key: "bodyAlign", label: "Alignment" },
+];
 
-/** Each section is opened by its first part; clicking any of its parts in the preview opens it too. */
-const DESIGN_SECTIONS: {
-  id: SectionId;
-  title: SectionTitle;
-  note?: SectionTitle;
-  parts: PreviewPart[];
-  controls: DesignControl[];
-}[] = [
-  {
-    id: "page",
-    title: "Page",
-    parts: ["page"],
-    controls: [{ type: "color", key: "pageBackground", label: "Background" }],
-  },
-  {
-    id: "card",
+/** Exactly what each clicked part can change; settings shared by both buttons are listed under each. */
+const PART_CONTROLS: Record<
+  PreviewPart,
+  { title: PartTitle; controls: DesignControl[]; shared?: DesignControl[] }
+> = {
+  page: { title: "Page", controls: [{ type: "color", key: "pageBackground", label: "Background" }] },
+  card: {
     title: "Card",
-    parts: ["card"],
     controls: [
       { type: "color", key: "cardBackground", label: "Background" },
       { type: "color", key: "cardBorderColor", label: "Border colour" },
       { type: "sides", key: "cardBorder", label: "Border width" },
-      { type: "corners", key: "cardRadius", label: "Corner radius" },
+      { type: "corners", key: "cardRadius", label: "Corners" },
     ],
   },
-  {
-    id: "header",
+  header: {
     title: "Header",
-    parts: ["header", "details"],
     controls: [
       { type: "color", key: "heroBackground", label: "Background" },
-      { type: "color", key: "heroTextColor", label: "Title & place" },
-      { type: "color", key: "accentColor", label: "Script line & date" },
       { type: "color", key: "heroBorderColor", label: "Frame colour" },
       { type: "sides", key: "heroBorder", label: "Frame width" },
       { type: "padding", key: "heroPadding", label: "Padding" },
       { type: "align", key: "heroAlign", label: "Alignment" },
     ],
   },
-  {
-    id: "script",
+  script: {
     title: "Script line",
-    parts: ["script"],
     controls: [
       { type: "font", key: "scriptFont", label: "Font" },
-      { type: "color", key: "accentColor", label: "Colour (also the date)" },
+      { type: "color", key: "accentColor", label: "Colour" },
     ],
   },
-  {
-    id: "headings",
-    title: "Titles & headings",
-    parts: ["title", "heading"],
+  title: {
+    title: "Title",
     controls: [
       { type: "font", key: "headingFont", label: "Font" },
-      { type: "size", key: "titleSize", label: "Title size" },
-      { type: "weight", key: "titleWeight", label: "Title weight" },
-      { type: "color", key: "heroTextColor", label: "Title colour" },
-      { type: "size", key: "headingSize", label: "Heading size" },
-      { type: "weight", key: "headingWeight", label: "Heading weight" },
-      { type: "color", key: "headingColor", label: "Heading colour" },
+      { type: "size", key: "titleSize", label: "Size" },
+      { type: "weight", key: "titleWeight", label: "Weight" },
+      { type: "color", key: "heroTextColor", label: "Colour" },
     ],
   },
-  {
-    id: "body",
-    title: "Body",
-    parts: ["body", "message"],
+  details: {
+    title: "Details",
     controls: [
-      { type: "font", key: "bodyFont", label: "Font" },
-      { type: "size", key: "bodySize", label: "Text size" },
-      { type: "weight", key: "bodyWeight", label: "Text weight" },
-      { type: "padding", key: "bodyPadding", label: "Padding" },
-      { type: "align", key: "bodyAlign", label: "Alignment" },
+      { type: "color", key: "accentColor", label: "Date colour" },
+      { type: "color", key: "heroTextColor", label: "Place colour" },
     ],
   },
-  {
-    id: "primaryButton",
+  heading: {
+    title: "Heading",
+    controls: [
+      { type: "font", key: "headingFont", label: "Font" },
+      { type: "size", key: "headingSize", label: "Size" },
+      { type: "weight", key: "headingWeight", label: "Weight" },
+      { type: "color", key: "headingColor", label: "Colour" },
+    ],
+  },
+  body: { title: "Body", controls: BODY_CONTROLS },
+  message: { title: "Message", controls: BODY_CONTROLS },
+  primaryButton: {
     title: { invitation: "Accept button", appreciation: "Photos button" },
-    note: SHARED_BUTTON_NOTE,
-    parts: ["primaryButton"],
     controls: [
       { type: "buttonStyle", key: "buttonStyle", label: "Style" },
       { type: "color", key: "buttonColor", label: "Colour" },
       { type: "color", key: "buttonTextColor", label: "Text colour" },
-      ...SHARED_BUTTON_CONTROLS,
     ],
+    shared: SHARED_BUTTON_CONTROLS,
   },
-  {
-    id: "secondaryButton",
+  secondaryButton: {
     title: { invitation: "Decline button" },
-    note: SHARED_BUTTON_NOTE,
-    parts: ["secondaryButton"],
     controls: [
       { type: "buttonStyle", key: "secondaryButtonStyle", label: "Style" },
       { type: "color", key: "secondaryButtonColor", label: "Colour" },
       { type: "color", key: "secondaryButtonTextColor", label: "Text colour" },
-      ...SHARED_BUTTON_CONTROLS,
     ],
+    shared: SHARED_BUTTON_CONTROLS,
   },
-  {
-    id: "footer",
+  footer: {
     title: "Footer",
-    parts: ["footer"],
     controls: [
       { type: "padding", key: "footerPadding", label: "Padding" },
       { type: "align", key: "footerAlign", label: "Alignment" },
     ],
   },
+};
+
+/** The chips shown before anything is picked; "body" is left out since Message opens the same settings. */
+const CHIP_PARTS: PreviewPart[] = [
+  "page",
+  "card",
+  "header",
+  "script",
+  "title",
+  "details",
+  "heading",
+  "message",
+  "primaryButton",
+  "secondaryButton",
+  "footer",
 ];
 
 const FONT_OPTIONS = DESIGN_FONTS.map((font) => ({ value: font, label: FONT_LABELS[font] }));
@@ -185,11 +166,10 @@ const ALIGN_OPTIONS = DESIGN_ALIGNS.map((align) => ({ value: align, label: ALIGN
 const BUTTON_STYLE_LABELS: Record<ButtonStyle, string> = { filled: "Filled", outline: "Outline" };
 const BUTTON_STYLE_OPTIONS = BUTTON_STYLES.map((style) => ({ value: style, label: BUTTON_STYLE_LABELS[style] }));
 
-const forEmail = (text: SectionTitle | undefined, email: InvitationEmail) =>
-  typeof text === "string" ? text : text?.[email];
-
-const sectionOf = (part: PreviewPart | null) =>
-  part ? DESIGN_SECTIONS.find((section) => section.parts.includes(part)) : undefined;
+const titleFor = (part: PreviewPart, email: InvitationEmail) => {
+  const { title } = PART_CONTROLS[part];
+  return typeof title === "string" ? title : title[email];
+};
 
 type DesignChange = <K extends keyof InvitationDesign>(
   key: K,
@@ -249,14 +229,19 @@ function DesignControlField({
       );
     case "font":
       return (
-        <SelectField
-          id={id}
-          label={control.label}
-          value={design[control.key]}
-          options={FONT_OPTIONS}
-          disabled={disabled}
-          onChange={(value) => onChange(control.key, value)}
-        />
+        <div className="flex flex-col gap-1">
+          <SelectField
+            id={id}
+            label={control.label}
+            value={design[control.key]}
+            options={FONT_OPTIONS}
+            disabled={disabled}
+            onChange={(value) => onChange(control.key, value)}
+          />
+          <p className="text-right text-[11px] text-zinc-500">
+            Falls back to a similar font if a reader&apos;s device lacks it.
+          </p>
+        </div>
       );
     case "size":
       return (
@@ -314,7 +299,29 @@ function DesignControlField({
   }
 }
 
-/** One email's design, a section per part; the open section follows the part picked in the preview. */
+function ControlList({
+  controls,
+  design,
+  onChange,
+  disabled,
+}: {
+  controls: DesignControl[];
+  design: InvitationDesign;
+  onChange: DesignChange;
+  disabled: boolean;
+}) {
+  return controls.map((control) => (
+    <DesignControlField
+      key={control.key}
+      control={control}
+      design={design}
+      onChange={onChange}
+      disabled={disabled}
+    />
+  ));
+}
+
+/** One email's design, one part at a time: the part clicked in the preview, or picked from the chips. */
 export function DesignControls({
   email,
   design,
@@ -330,73 +337,48 @@ export function DesignControls({
   selectedPart: PreviewPart | null;
   onSelectPart: (part: PreviewPart | null) => void;
 }) {
-  const openSection = sectionOf(selectedPart)?.id;
-  const sectionRefs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({});
-
-  useEffect(() => {
-    if (openSection) sectionRefs.current[openSection]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [openSection]);
-
-  return (
-    <div className="flex flex-col">
-      <p className="px-4 pb-2 pt-3 text-[12px] text-zinc-500">
-        Click any part of the preview to style it. Fonts fall back to a similar one where a
-        reader&apos;s device doesn&apos;t have them: Avenir, for one, often shows as Helvetica or
-        Arial.
-      </p>
-      <div className="flex flex-col divide-y divide-border border-t border-border">
-        {DESIGN_SECTIONS.map((section) => {
-          const title = forEmail(section.title, email);
-          if (!title) return null;
-          const note = forEmail(section.note, email);
-          const isOpen = section.id === openSection;
-          return (
-            <section
-              key={section.id}
-              ref={(element) => {
-                sectionRefs.current[section.id] = element;
-              }}
-              className="flex scroll-mt-12 flex-col"
+  if (!selectedPart) {
+    return (
+      <div className="flex flex-col gap-3 px-4 py-4">
+        <p className="text-[12px] text-zinc-500">Click a part of the email to style it.</p>
+        <div className="flex flex-wrap gap-1.5">
+          {CHIP_PARTS.filter((part) => titleFor(part, email)).map((part) => (
+            <button
+              key={part}
+              type="button"
+              onClick={() => onSelectPart(part)}
+              className="rounded-full border border-border px-2.5 py-1 text-[12px] text-zinc-600 hover:bg-muted hover:text-foreground dark:text-zinc-300"
             >
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => onSelectPart(isOpen ? null : section.parts[0])}
-                className="flex items-center justify-between px-4 py-3 text-left"
-              >
-                <span
-                  className={cn(
-                    "text-[11px] font-medium uppercase tracking-wide",
-                    isOpen ? "text-foreground" : "text-muted-foreground",
-                  )}
-                >
-                  {title}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    "size-4 text-muted-foreground transition-transform",
-                    isOpen && "rotate-180",
-                  )}
-                />
-              </button>
-              {isOpen && (
-                <div className="flex flex-col gap-3 px-4 pb-4">
-                  {note && <p className="text-[12px] text-zinc-500">{note}</p>}
-                  {section.controls.map((control) => (
-                    <DesignControlField
-                      key={control.key}
-                      control={control}
-                      design={design}
-                      onChange={onChange}
-                      disabled={disabled}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-          );
-        })}
+              {titleFor(part, email)}
+            </button>
+          ))}
+        </div>
       </div>
+    );
+  }
+
+  const { controls, shared } = PART_CONTROLS[selectedPart];
+  return (
+    <div className="flex flex-col gap-3 px-4 py-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-medium text-foreground">{titleFor(selectedPart, email)}</h3>
+        <button
+          type="button"
+          onClick={() => onSelectPart(null)}
+          className="text-[12px] font-medium text-primary hover:underline"
+        >
+          Done
+        </button>
+      </div>
+      <ControlList controls={controls} design={design} onChange={onChange} disabled={disabled} />
+      {shared && (
+        <>
+          <h4 className="pt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            {email === "invitation" ? "Both buttons" : "Text & corners"}
+          </h4>
+          <ControlList controls={shared} design={design} onChange={onChange} disabled={disabled} />
+        </>
+      )}
     </div>
   );
 }
