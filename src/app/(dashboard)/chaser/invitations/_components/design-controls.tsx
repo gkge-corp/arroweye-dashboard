@@ -1,16 +1,11 @@
 "use client";
 
-import { ArrowLeft, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
-import type { InvitationComposer } from "@/hooks/chaser/use-invitation-composer";
 import type { DesignColorKey } from "@/lib/mailer/invitation-design";
 import type { InvitationDesign } from "@/types/mailer";
 
 import { CornersInput, SidesInput } from "./design-box-input";
-import { InvitationPreview } from "./invitation-preview";
-
-type Mailer = InvitationComposer;
 
 const HEX_PATTERN = /^#[0-9a-f]{6}$/i;
 
@@ -178,64 +173,6 @@ export function DesignControls({
           ))}
         </section>
       ))}
-    </div>
-  );
-}
-
-/** Inner page of the composer: colours, border and corners, with a live preview. */
-export function InvitationDesignPanel({
-  mailer,
-  disabled,
-  onBack,
-}: {
-  mailer: Mailer;
-  disabled: boolean;
-  onBack: () => void;
-}) {
-  const { resetDesign } = mailer;
-
-  return (
-    // Stacks in a narrow composer; side by side once the composer is wide.
-    <div className="flex h-full flex-col">
-      <div className="flex shrink-0 items-center justify-between border-b border-border bg-background px-4 py-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline"
-        >
-          <ArrowLeft className="size-4" />
-          Design
-        </button>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={resetDesign}
-          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline disabled:opacity-40"
-        >
-          <RotateCcw className="size-3.5" />
-          Reset to default
-        </button>
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto @3xl:grid @3xl:grid-cols-[22rem_minmax(0,1fr)] @3xl:overflow-hidden">
-        <div className="@3xl:overflow-y-auto @3xl:border-r @3xl:border-border">
-          <DesignControls
-            design={mailer.design}
-            onChange={mailer.updateDesign}
-            disabled={disabled}
-          />
-        </div>
-
-        <div className="flex flex-col border-t border-border @3xl:min-h-0 @3xl:border-t-0">
-          <p className="px-4 pt-3 text-[11px] font-medium uppercase tracking-wide text-muted-foreground @3xl:hidden">
-            Preview
-          </p>
-          <InvitationPreview
-            mailer={mailer}
-            className="h-[520px] @3xl:h-full @3xl:min-h-0"
-          />
-        </div>
-      </div>
     </div>
   );
 }
