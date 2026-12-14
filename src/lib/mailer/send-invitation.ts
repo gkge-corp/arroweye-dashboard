@@ -103,8 +103,11 @@ export const createSendContext = async ({
   ],
 });
 
-const getRsvpLinks = (
-  context: InvitationSendContext,
+export const getRsvpLinks = (
+  context: Pick<
+    InvitationSendContext,
+    "sheetId" | "gid" | "fields" | "baseUrl" | "test"
+  >,
   email: string,
 ): InvitationLinks =>
   buildRsvpLinks(

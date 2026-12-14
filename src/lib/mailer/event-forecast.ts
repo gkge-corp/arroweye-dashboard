@@ -116,3 +116,14 @@ export const getEventForecast = async (
     windKmh: Math.round(daily?.wind_speed_10m_max[0] ?? 0),
   };
 };
+
+/** For emails: a failed lookup is logged and the email goes out without a forecast. */
+export const loadEventForecast = async (location?: string, date?: string) => {
+  if (!location || !date) return null;
+  try {
+    return await getEventForecast(location, date);
+  } catch (error) {
+    console.error(`Forecast for ${location} on ${date} failed:`, error);
+    return null;
+  }
+};

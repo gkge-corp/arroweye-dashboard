@@ -2,7 +2,7 @@
 
 import { sendZeptoMail } from "@/lib/email/zeptomail";
 import { GuestNotFoundError, recordRsvp } from "@/lib/mailer/google-sheets-api";
-import { getEventForecast } from "@/lib/mailer/event-forecast";
+import { loadEventForecast } from "@/lib/mailer/event-forecast";
 import {
   renderRsvpThankYouEmail,
   type RsvpEventDetails,
@@ -30,20 +30,12 @@ const toEventDetails = (payload: RsvpPayload): RsvpEventDetails => ({
   description: payload.description,
 });
 
-// The email still goes out without the forecast section when the weather lookup fails.
-const loadForecast = async ({ location, eventDate }: RsvpPayload) => {
-  if (!location || !eventDate) return null;
-  try {
-    return await getEventForecast(location, eventDate);
-  } catch (error) {
-    console.error(`Forecast for ${location} on ${eventDate} failed:`, error);
-    return null;
-  }
-};
-
 const sendThankYou = async (payload: RsvpPayload) => {
   try {
-    const forecast = await loadForecast(payload);
+    const forecast = await loadEventForecast(
+      payload.location,
+      payload.eventDate,
+    );
     await sendZeptoMail({
       recipient: payload.email,
       ...renderRsvpThankYouEmail(toEventDetails(payload), forecast),

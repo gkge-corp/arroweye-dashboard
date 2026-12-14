@@ -84,6 +84,8 @@ export type SendMailerBatchResult =
     }
   | { success: false; message: string };
 
+export type ReminderStage = "3-day" | "1-day";
+
 export type ScheduledInvitationStatus =
   | "scheduled"
   | "active"
@@ -114,6 +116,8 @@ export interface ScheduledInvitation {
   sentCount: number;
   lastRunAt?: string;
   lastError?: string;
+  /** Confirmed guests already sent each event reminder, so reruns skip them. */
+  remindersSent?: Partial<Record<ReminderStage, string[]>>;
 }
 
 export type ScheduleActionResult =
