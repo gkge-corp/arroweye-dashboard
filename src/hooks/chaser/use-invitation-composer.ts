@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useInvitationImage } from "@/hooks/chaser/use-invitation-image";
 import { INVITATIONS_KEY, invitationKey, useInvitationsQuery } from "@/hooks/chaser/use-invitations";
 import { toInvitationEventFields, useInvitationEvents } from "@/hooks/use-invitation-events";
+import { DEFAULT_APPRECIATION } from "@/lib/chaser/appreciation-defaults";
 import { clearInvitationDraft, readInvitationDraft, writeInvitationDraft } from "@/lib/chaser/invitation-draft-storage";
 import { DEFAULT_DESIGN, resolveInvitationDesign } from "@/lib/mailer/invitation-design";
 import { DEFAULT_INVITATION, validateInvitation } from "@/lib/mailer/invitation-template";
@@ -21,9 +22,10 @@ import {
   scheduleInvitation,
   sendTestInvitation,
   updateInvitation,
+  type InvitationEmail,
 } from "@/services/api/chaser-invitations";
 import type { Event } from "@/types/api";
-import type { GuestSheetCheck, InvitationContent, InvitationDetail } from "@/types/chaser-invitations";
+import type { AppreciationContent, GuestSheetCheck, InvitationContent, InvitationDetail } from "@/types/chaser-invitations";
 import type { InvitationDesign, InvitationFields, InvitationTextField } from "@/types/mailer";
 
 /** API errors are toasted by apiRequest; anything else (an image upload) is toasted here. */
@@ -46,6 +48,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
   const { events } = useInvitationEvents();
 
   const [invitation, setInvitation] = useState<InvitationFields>(DEFAULT_INVITATION);
+  const [appreciation, setAppreciation] = useState<AppreciationContent>(DEFAULT_APPRECIATION);
   const [projectId, setProjectId] = useState<number | null>(null);
   const [eventId, setEventId] = useState<number | null>(null);
   const [sheetUrl, setSheetUrlState] = useState("");
@@ -58,6 +61,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
 
   const fillFromSaved = (saved: InvitationDetail) => {
     setInvitation({ ...DEFAULT_INVITATION, ...saved.fields, design: saved.design });
+    setAppreciation(saved.appreciation);
     setProjectId(saved.project.id);
     setEventId(saved.event_id);
     setSheetUrlState(saved.sheet_url);
@@ -76,6 +80,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
       const draft = readInvitationDraft();
       if (draft) {
         setInvitation(draft.invitation);
+        setAppreciation(draft.appreciation);
         setProjectId(draft.projectId);
         setEventId(draft.eventId);
         setSheetUrlState(draft.sheetUrl);
@@ -88,8 +93,8 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
 
   useEffect(() => {
     if (invitationId || !isRestored) return;
-    writeInvitationDraft({ projectId, eventId, sheetUrl, sendOn, invitation });
-  }, [invitationId, isRestored, projectId, eventId, sheetUrl, sendOn, invitation]);
+    writeInvitationDraft({ projectId, eventId, sheetUrl, sendOn, invitation, appreciation });
+  }, [invitationId, isRestored, projectId, eventId, sheetUrl, sendOn, invitation, appreciation]);
 
   const fillFromEvent = (event: Event) => {
     setEventId(event.id);
@@ -113,6 +118,11 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
   const updateInvitationField = (field: InvitationTextField, value: string) =>
     setInvitation((current) => ({ ...current, [field]: value }));
 
+  const updateAppreciation = (key: keyof AppreciationContent, value: string) =>
+    setAppreciation((current) => ({ ...current, [key]: value }));
+
+  const resetAppreciation = () => setAppreciation(DEFAULT_APPRECIATION);
+
   const design = resolveInvitationDesign(invitation.design);
 
   const updateDesign = <K extends keyof InvitationDesign>(key: K, value: InvitationDesign[K]) =>
@@ -126,6 +136,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     return {
       fields,
       design: savedDesign ?? null,
+      appreciation: { ...appreciation, galleryUrl: appreciation.galleryUrl.trim() },
       image_key: (await heroImage.ensureImageUploaded()) ?? null,
       footer_image_key: (await footerImage.ensureImageUploaded()) ?? null,
     };
@@ -174,7 +185,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
   });
 
   const sendTest = useMutation({
-    mutationFn: async () => sendTestInvitation(await toContent()),
+    mutationFn: async (email: InvitationEmail) => sendTestInvitation(await toContent(), email),
     onSuccess: ({ sent_to }) => toast.success(`Test invitation sent to ${sent_to}`),
     onError: toastLocalError,
   });
@@ -208,6 +219,9 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     setSendOn,
     invitation,
     updateInvitation: updateInvitationField,
+    appreciation,
+    updateAppreciation,
+    resetAppreciation,
     design,
     updateDesign,
     resetDesign,
@@ -227,7 +241,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     isScheduling: schedule.isPending,
     cancel: () => cancel.mutate(),
     isCancelling: cancel.isPending,
-    sendTest: () => sendTest.mutate(),
+    sendTest: (email: InvitationEmail = "invitation") => sendTest.mutate(email),
     isSendingTest: sendTest.isPending,
   };
 };

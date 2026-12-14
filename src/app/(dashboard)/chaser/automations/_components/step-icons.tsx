@@ -18,6 +18,8 @@ import {
   OctagonAlert,
   PauseCircle,
   PartyPopper,
+  Sparkles,
+  CalendarCheck2,
   Send,
   ShieldCheck,
   Split,
@@ -49,6 +51,8 @@ const ICONS: Record<string, LucideIcon> = {
   send_invitation: Send,
   send_rsvp_thanks: HeartHandshake,
   send_event_reminder: BellRing,
+  event_finished: CalendarCheck2,
+  send_appreciation: Sparkles,
   end: Flag,
 };
 

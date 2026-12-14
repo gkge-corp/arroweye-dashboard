@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CalendarClock, FlaskConical, Loader2, Palette, PencilLine } from "lucide-react";
+import { ArrowLeft, CalendarClock, FlaskConical, HeartHandshake, Loader2, Palette, PencilLine } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import {
 import { useInvitationComposer } from "@/hooks/chaser/use-invitation-composer";
 import { cn } from "@/lib/utils";
 import { FlowEditorSkeleton } from "../../_components/chaser-skeletons";
+import { AppreciationPanel } from "./appreciation-panel";
 import { InvitationDesignPanel } from "./invitation-design-panel";
 import { InvitationForm } from "./invitation-form";
 import { InvitationGuests } from "./invitation-guests";
@@ -22,7 +23,7 @@ import { InvitationPreview } from "./invitation-preview";
 import { InvitationSetup } from "./invitation-setup";
 import { InvitationStatusBadge } from "./invitation-status-badge";
 
-type ComposerView = "content" | "design";
+type ComposerView = "content" | "design" | "appreciation";
 
 function CancelDialog({ open, onOpenChange, onConfirm, isCancelling }: {
   open: boolean;
@@ -78,7 +79,7 @@ export function InvitationComposer({ invitationId, initialEventId = null }: { in
         </div>
         {!isCancelled && (
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="ghost" disabled={disabled || !!composer.invitationError} title={composer.invitationError ?? undefined} onClick={composer.sendTest}>
+            <Button type="button" variant="ghost" disabled={disabled || !!composer.invitationError} title={composer.invitationError ?? undefined} onClick={() => composer.sendTest(view === "appreciation" ? "appreciation" : "invitation")}>
               {composer.isSendingTest ? <Loader2 className="size-4 animate-spin" /> : <FlaskConical className="size-4" />}
               Send test to me
             </Button>
@@ -111,6 +112,7 @@ export function InvitationComposer({ invitationId, initialEventId = null }: { in
             [
               { id: "content", label: "Content", icon: PencilLine },
               { id: "design", label: "Design", icon: Palette },
+              { id: "appreciation", label: "After the event", icon: HeartHandshake },
             ] as const
           ).map((tab) => (
             <button
@@ -130,6 +132,8 @@ export function InvitationComposer({ invitationId, initialEventId = null }: { in
         <div className="@container h-[min(760px,80vh)]">
           {view === "design" ? (
             <InvitationDesignPanel mailer={composer} disabled={disabled} onBack={() => setView("content")} />
+          ) : view === "appreciation" ? (
+            <AppreciationPanel composer={composer} disabled={disabled} />
           ) : (
             <div className="h-full overflow-y-auto @3xl:grid @3xl:grid-cols-2 @3xl:overflow-hidden">
               <div className="@3xl:overflow-y-auto @3xl:border-r @3xl:border-border">

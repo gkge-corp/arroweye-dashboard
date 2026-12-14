@@ -37,8 +37,13 @@ export const checkGuestSheet = (sheetUrl: string) =>
 export const createInvitationImageUpload = (fileName: string) =>
   apiRequest<InvitationImageUpload>({ method: "POST", url: `${BASE}/image-upload`, data: { file_name: fileName } });
 
-export const sendTestInvitation = (content: InvitationContent) =>
-  apiRequest<{ sent_to: string }>({ method: "POST", url: `${BASE}/test-send`, data: content });
+export type InvitationEmail = "invitation" | "appreciation";
+
+export const sendTestInvitation = (content: InvitationContent, email: InvitationEmail) =>
+  apiRequest<{ sent_to: string }>({ method: "POST", url: `${BASE}/test-send`, data: { ...content, email } });
+
+export const previewInvitationEmail = (content: InvitationContent, email: InvitationEmail) =>
+  apiRequest<{ subject: string; html: string }>({ method: "POST", url: `${BASE}/preview`, data: { ...content, email }, silent: true });
 
 export const getRsvp = (token: string) =>
   apiRequest<RsvpSummary>({

@@ -1,6 +1,19 @@
 import type { InvitationDesign, InvitationFields } from "@/types/mailer";
 
 export type InvitationStatus = "draft" | "scheduled" | "cancelled";
+
+/** The thank-you sent after the event; the gallery button only shows with a link. */
+export interface AppreciationContent {
+  kicker: string;
+  title: string;
+  eyebrow: string;
+  heading: string;
+  message: string;
+  galleryLabel: string;
+  galleryUrl: string;
+  buttonLabel: string;
+  galleryNote: string;
+}
 export type GuestRsvp = "pending" | "accepted" | "declined";
 
 export interface InvitationCounts {
@@ -29,6 +42,7 @@ export interface InvitationDetail extends InvitationSummary {
   event_id: number | null;
   fields: Omit<InvitationFields, "design">;
   design: InvitationDesign;
+  appreciation: AppreciationContent;
   image_key: string | null;
   image_url: string | null;
   footer_image_key: string | null;
@@ -54,6 +68,7 @@ export interface InvitationGuest {
 export interface InvitationContent {
   fields: Omit<InvitationFields, "design">;
   design: InvitationDesign | null;
+  appreciation: AppreciationContent;
   image_key: string | null;
   footer_image_key: string | null;
 }
