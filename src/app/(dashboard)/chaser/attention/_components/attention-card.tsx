@@ -9,14 +9,20 @@ import { cn } from "@/lib/utils";
 import type { AttentionItem, AttentionKind, FollowUpAction } from "@/types/chaser";
 import { DatePicker } from "../../_components/date-picker";
 
-const KIND_STYLES: Record<AttentionKind, { icon: typeof Clock; tone: string }> = {
-  blocked: { icon: OctagonX, tone: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300" },
-  overdue: { icon: CalendarX, tone: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300" },
-  no_reply: { icon: MailQuestion, tone: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" },
-  outside_team: { icon: ShieldAlert, tone: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" },
-  failed_run: { icon: TriangleAlert, tone: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" },
-  sync_issue: { icon: Sheet, tone: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" },
-  missing_owner: { icon: UserX, tone: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" },
+const TONES = {
+  red: { icon: "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300", label: "text-red-600 dark:text-red-300" },
+  amber: { icon: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300", label: "text-amber-700 dark:text-amber-300" },
+  zinc: { icon: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300", label: "text-zinc-600 dark:text-zinc-300" },
+};
+
+const KIND_STYLES: Record<AttentionKind, { icon: typeof Clock; tone: keyof typeof TONES }> = {
+  blocked: { icon: OctagonX, tone: "red" },
+  overdue: { icon: CalendarX, tone: "red" },
+  no_reply: { icon: MailQuestion, tone: "amber" },
+  outside_team: { icon: ShieldAlert, tone: "amber" },
+  failed_run: { icon: TriangleAlert, tone: "amber" },
+  sync_issue: { icon: Sheet, tone: "zinc" },
+  missing_owner: { icon: UserX, tone: "zinc" },
 };
 
 // Kinds a new follow-up date settles: Chaser checks back on that date instead.
@@ -62,8 +68,15 @@ function ItemLink({ link }: { link: NonNullable<AttentionItem["link"]> }) {
   );
 }
 
-const taskLine = (task: NonNullable<AttentionItem["task"]>) =>
-  [task.owner ?? "No owner", task.due_date && `due ${format(parseISO(task.due_date), "d MMM")}`].filter(Boolean).join(" · ");
+const metaLine = ({ project, task }: AttentionItem) =>
+  [
+    project.title,
+    task?.owner && `Owner: ${task.owner}`,
+    task?.due_date && `Due ${format(parseISO(task.due_date), "d MMM")}`,
+    task?.task_id,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
 interface AttentionCardProps {
   item: AttentionItem;
@@ -73,27 +86,19 @@ interface AttentionCardProps {
 }
 
 export function AttentionCard({ item, isBusy, onAct, onSnooze }: AttentionCardProps) {
-  const style = KIND_STYLES[item.kind];
-  const Icon = style.icon;
+  const { icon: Icon, tone } = KIND_STYLES[item.kind];
 
   return (
     <li className="flex flex-wrap items-start gap-3 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-900">
-      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", style.tone)}>
+      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", TONES[tone].icon)}>
         <Icon className="size-4" />
       </span>
 
-      <div className="min-w-0 flex-1 space-y-0.5">
-        <p className="text-[14px] font-medium">{item.title}</p>
-        {item.task && (
-          <p className="truncate text-[13px] text-zinc-700 dark:text-zinc-300">
-            <span className="text-zinc-500">{item.task.task_id}</span> · {item.task.title}
-          </p>
-        )}
-        <p className="text-[12px] text-zinc-500">
-          {item.project.title}
-          {item.task && ` · ${taskLine(item.task)}`}
-        </p>
-        {item.detail && <p className="pt-1 text-[13px] text-zinc-600 dark:text-zinc-400">{item.detail}</p>}
+      <div className="min-w-0 flex-1 space-y-1">
+        {item.task && <p className={cn("text-[13px] font-medium", TONES[tone].label)}>{item.title}</p>}
+        <p className="text-[15px] font-medium">{item.task?.title ?? item.title}</p>
+        {item.detail && <p className="text-[14px] text-zinc-700 dark:text-zinc-300">{item.detail}</p>}
+        <p className="pt-0.5 text-[13px] text-zinc-500 dark:text-zinc-400">{metaLine(item)}</p>
       </div>
 
       <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
@@ -103,7 +108,7 @@ export function AttentionCard({ item, isBusy, onAct, onSnooze }: AttentionCardPr
           </Button>
         )}
         {item.task && RESCHEDULABLE.includes(item.kind) && (
-          <DatePicker value="" placeholder="Follow up on…" disabled={isBusy} onChange={(date) => onAct("reschedule", date)} className="h-8 w-40 text-[13px]" />
+          <DatePicker value="" placeholder="Set follow-up date" disabled={isBusy} onChange={(date) => onAct("reschedule", date)} className="h-8 w-44 text-[13px]" />
         )}
         {item.kind === "no_reply" && (
           <Button variant="ghost" size="sm" disabled={isBusy} onClick={() => onAct("pause")}>

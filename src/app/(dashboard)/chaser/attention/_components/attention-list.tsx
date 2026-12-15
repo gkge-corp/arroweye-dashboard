@@ -18,7 +18,7 @@ export function AttentionList() {
         <div>
           <h2 className="text-[16px] font-semibold">Needs attention</h2>
           <p className="text-[13px] text-zinc-500">
-            What Chaser can&apos;t settle on its own, most urgent first. Items leave once dealt with, or snooze them for later.
+            Problems Chaser can&apos;t fix on its own, most urgent first. Set a follow-up date to come back to one, or snooze it for a few days.
           </p>
         </div>
         {state.projects.length > 1 && (
