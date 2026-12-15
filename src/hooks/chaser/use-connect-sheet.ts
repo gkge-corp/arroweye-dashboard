@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { connectProjectSheet } from "@/services/api/chaser";
@@ -13,9 +13,9 @@ const SHEETS_PATH = "/chaser/sheets";
 export const CONNECT_SHEET_PATH = `${SHEETS_PATH}?connect=1`;
 
 export function useConnectSheet() {
-  const router = useRouter();
   const queryClient = useQueryClient();
-  const isOpen = Boolean(useSearchParams()?.has("connect"));
+  const startsOpen = Boolean(useSearchParams()?.has("connect"));
+  const [isOpen, setIsOpen] = useState(startsOpen);
   const sheets = useSheetsQuery();
   // The invitations list carries every project the viewer manages and the address sheets are shared with.
   const managed = useInvitationsQuery();
@@ -28,7 +28,10 @@ export function useConnectSheet() {
   const setOpen = (open: boolean) => {
     setProjectId("");
     setUrl("");
-    router.replace(open ? CONNECT_SHEET_PATH : SHEETS_PATH, { scroll: false });
+    setIsOpen(open);
+    // Drops ?connect=1 so a refresh doesn't reopen the dialog. router.replace can't: on a static
+    // page loaded with the param, it leaves the address as it was.
+    if (!open) window.history.replaceState(null, "", SHEETS_PATH);
   };
 
   const connect = useMutation({
