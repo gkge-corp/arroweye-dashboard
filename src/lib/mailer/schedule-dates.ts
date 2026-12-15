@@ -33,13 +33,3 @@ export const toMailerZoneParts = (value: string) => {
     time: `${parts.hour}:${parts.minute}`,
   };
 };
-
-/** Auto-invites stop at the RSVP deadline, or the event day when there isn't one. */
-export const getAutoInviteUntil = (
-  sendOn: string,
-  respondBy: string,
-  eventDate: string,
-) => {
-  const until = respondBy || eventDate;
-  return until > sendOn ? until : sendOn;
-};

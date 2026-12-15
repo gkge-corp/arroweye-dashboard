@@ -1,21 +1,3 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "src/app/api/cron/invitations/route.ts": {
-      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
-    },
-    "src/app/api/cron/reminders/route.ts": {
-      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
-    }
-  },
-  "schedules": {
-    "invitations": {
-      "schedule": "0 8 * * *",
-      "function": "api/cron/invitations"
-    },
-    "reminders": {
-      "schedule": "0 7 * * *",
-      "function": "api/cron/reminders"
-    }
-  }
+  "$schema": "https://openapi.vercel.sh/vercel.json"
 }

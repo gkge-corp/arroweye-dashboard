@@ -19,10 +19,10 @@ import {
 import type { TimeOption } from "../utils/event-date-time";
 
 export const eventFieldClassName =
-  "!h-10 !rounded-lg !border-zinc-200 !bg-white !text-[14px] !text-zinc-950 !shadow-none placeholder:!text-zinc-400 focus-visible:!ring-2 focus-visible:!ring-violet-500/25 dark:!border-zinc-700 dark:!bg-zinc-800 dark:!text-zinc-100";
+  "!h-10 !rounded-lg !border-zinc-200 !bg-white !text-[14px] !text-zinc-950 !shadow-none placeholder:!text-zinc-400 focus-visible:!ring-2 focus-visible:!ring-brand-500/25 dark:!border-zinc-700 dark:!bg-zinc-800 dark:!text-zinc-100";
 
 export const triggerClassName =
-  "flex h-10 w-full items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-3 text-left text-[14px] text-zinc-950 shadow-none focus:outline-none focus:ring-2 focus:ring-violet-500/25 disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100";
+  "flex h-10 w-full items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-3 text-left text-[14px] text-zinc-950 shadow-none focus:outline-none focus:ring-2 focus:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-60 data-[placeholder]:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100";
 
 export const iconClassName = "size-4 shrink-0 text-zinc-500 dark:text-zinc-400";
 
@@ -216,7 +216,7 @@ export const CountedTextarea = ({
       value={value ?? ""}
       onChange={onChange}
       placeholder={placeholder}
-      className="block w-full resize-none rounded-lg border border-zinc-200 bg-white px-3 py-2 text-[14px] text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-violet-500/25 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+      className="block w-full resize-none rounded-lg border border-zinc-200 bg-white px-3 py-2 text-[14px] text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
     />
     <div className="mt-1.5 flex justify-between gap-2">
       <FieldError message={error} />

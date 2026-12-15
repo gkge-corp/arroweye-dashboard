@@ -41,10 +41,11 @@ export function proxy(request: NextRequest) {
   const isPublicSetupRoute = pathname === "/campaigns/setup";
   const isPublicRsvpRoute = pathname === "/rsvp";
   const isPublicCanvasRoute = pathname === "/canvas" || pathname.startsWith("/canvas/");
+  const isPublicReplyRoute = pathname.startsWith("/reply/");
 
-  // The Spins shares, Spots rankings, campaign setup landing page, invite RSVPs and the artist canvas are public.
+  // The Spins shares, Spots rankings, campaign setup landing page, invite RSVPs, Chaser reply links and the artist canvas are public.
   // Setup sub-routes remain protected because they create or fund campaigns.
-  if (isPublicChartRoute || isPublicSetupRoute || isPublicRsvpRoute || isPublicCanvasRoute) {
+  if (isPublicChartRoute || isPublicSetupRoute || isPublicRsvpRoute || isPublicReplyRoute || isPublicCanvasRoute) {
     return NextResponse.next();
   }
 
