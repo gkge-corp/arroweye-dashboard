@@ -14,7 +14,7 @@ const STATE_BADGES: Record<FollowUpState, { label: string; tone: string }> = {
   resolved: { label: "Resolved", tone: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" },
 };
 
-const REPLY_LABELS: Record<ReplyAnswer, string> = { done: "Done", new_date: "New date", blocked: "Blocked" };
+const REPLY_LABELS: Record<ReplyAnswer, string> = { done: "Done", new_date: "New date", blocked: "Blocked", other: "Wrote back" };
 
 const ACTOR_LABELS: Record<FollowUpEvent["actor"], string> = { chaser: "Chaser", owner: "Owner", user: "Team" };
 

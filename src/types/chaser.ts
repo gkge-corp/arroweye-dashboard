@@ -165,7 +165,7 @@ export type FollowUpState = "active" | "paused" | "resolved";
 
 export type FollowUpAction = "pause" | "resume" | "resolve" | "reschedule" | "allow_external" | "block_external";
 
-export type ReplyAnswer = "done" | "new_date" | "blocked";
+export type ReplyAnswer = "done" | "new_date" | "blocked" | "other";
 
 export interface FollowUpEvent {
   id: number;
@@ -205,13 +205,9 @@ export interface ReplySummary {
   task_id: string;
   title: string;
   project: string;
-  owner: string | null;
   due_date: string | null;
-  status: string;
   answered: boolean;
-  expired: boolean;
   closed: boolean;
-  min_date: string;
 }
 
 export interface ReplyInput {
