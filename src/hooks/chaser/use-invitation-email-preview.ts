@@ -28,5 +28,5 @@ export function useInvitationEmailPreview(composer: InvitationComposer, email: I
     queryFn: () => previewInvitationEmail(JSON.parse(content) as InvitationPreviewInput, email),
     placeholderData: keepPreviousData,
   });
-  return { html: query.data?.html ?? "", isLoading: query.isLoading, isError: query.isError };
+  return { html: query.data?.html ?? "", isLoading: query.isLoading, isError: query.isLoadingError };
 }

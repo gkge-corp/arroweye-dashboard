@@ -1,3 +1,5 @@
+import type { GuestRsvp } from "@/types/chaser-invitations";
+
 export type FlowNodeGroup = "trigger" | "logic" | "action" | "end";
 
 export type ConfigField =
@@ -148,7 +150,15 @@ export interface FlowTaskRef {
 export interface FlowTestResult {
   task: FlowTaskRef | null;
   tasks: FlowTaskRef[];
+  /** Event automations are tested with one of the invitation's guests instead of a task. */
+  guest?: FlowTestGuest;
+  guests?: FlowTestGuest[];
   steps: RunStep[];
+}
+
+export interface FlowTestGuest {
+  email: string;
+  rsvp: GuestRsvp;
 }
 
 /** A ready-made automation to start from, with what it does step by step. */

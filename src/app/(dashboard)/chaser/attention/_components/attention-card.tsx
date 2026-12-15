@@ -5,6 +5,7 @@ import { CalendarX, ChevronDown, Clock, ExternalLink, MailQuestion, OctagonX, Pa
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { todayInMailerZone } from "@/lib/mailer/schedule-dates";
 import { cn } from "@/lib/utils";
 import type { AttentionItem, AttentionKind, FollowUpAction } from "@/types/chaser";
 import { DatePicker } from "../../_components/date-picker";
@@ -108,7 +109,7 @@ export function AttentionCard({ item, isBusy, onAct, onSnooze }: AttentionCardPr
           </Button>
         )}
         {item.task && RESCHEDULABLE.includes(item.kind) && (
-          <DatePicker value="" placeholder="Set follow-up date" disabled={isBusy} onChange={(date) => onAct("reschedule", date)} className="h-8 w-44 text-[13px]" />
+          <DatePicker value="" min={todayInMailerZone()} placeholder="Set follow-up date" disabled={isBusy} onChange={(date) => onAct("reschedule", date)} className="h-8 w-44 text-[13px]" />
         )}
         {item.kind === "no_reply" && (
           <Button variant="ghost" size="sm" disabled={isBusy} onClick={() => onAct("pause")}>

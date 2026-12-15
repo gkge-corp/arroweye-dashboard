@@ -293,6 +293,7 @@ export function InvitationForm({ mailer, disabled }: { mailer: Mailer; disabled:
         label="Event description"
         value={invitation.description}
         maxLength={500}
+        disabled={disabled}
         placeholder="Shown in the confirmation email guests get after accepting"
         onChange={(event) => updateInvitation("description", event.target.value)}
       />
@@ -317,6 +318,7 @@ export function InvitationForm({ mailer, disabled }: { mailer: Mailer; disabled:
         label="Message"
         value={invitation.message}
         maxLength={1000}
+        disabled={disabled}
         onChange={(event) => updateInvitation("message", event.target.value)}
       />
       <ImagePicker

@@ -74,6 +74,7 @@ export function InvitationSetup({ composer, disabled }: { composer: InvitationCo
         <label className={labelClassName}>Start sending on</label>
         <DatePicker
           value={composer.sendOn}
+          min={todayInMailerZone()}
           onChange={(value) => composer.setSendOn(value || todayInMailerZone())}
           disabled={disabled || !isDraft}
         />

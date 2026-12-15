@@ -12,13 +12,15 @@ interface DatePickerProps {
   /** ISO date (yyyy-MM-dd), or "" for none. */
   value: string;
   onChange: (value: string) => void;
+  /** Earliest day that can be picked, as an ISO date. */
+  min?: string;
   placeholder?: string;
   clearable?: boolean;
   disabled?: boolean;
   className?: string;
 }
 
-export function DatePicker({ value, onChange, placeholder = "Pick a date", clearable, disabled, className }: DatePickerProps) {
+export function DatePicker({ value, onChange, min, placeholder = "Pick a date", clearable, disabled, className }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const selected = value ? parseISO(value) : undefined;
 
@@ -49,6 +51,7 @@ export function DatePicker({ value, onChange, placeholder = "Pick a date", clear
           mode="single"
           selected={selected}
           defaultMonth={selected}
+          disabled={min ? { before: parseISO(min) } : undefined}
           onSelect={(date) => {
             if (!date) return;
             onChange(format(date, "yyyy-MM-dd"));

@@ -48,7 +48,7 @@ function ProblemsList({ editor }: { editor: FlowEditorState }) {
 }
 
 function FlowCanvas({ editor }: { editor: FlowEditorState }) {
-  const activity = useFlowActivity(editor.flow!.id, editor.saveNow);
+  const activity = useFlowActivity(editor.flow!.id, Boolean(editor.flow!.invitation), editor.saveNow);
   const { screenToFlowPosition } = useReactFlow();
   const context = useMemo(
     () => ({

@@ -194,6 +194,7 @@ export const CountedTextarea = ({
   value,
   maxLength,
   placeholder,
+  disabled,
   error,
   onChange,
 }: {
@@ -202,6 +203,7 @@ export const CountedTextarea = ({
   label: string;
   value?: string | null;
   maxLength: number;
+  disabled?: boolean;
   placeholder?: string;
   error?: string;
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
@@ -213,10 +215,11 @@ export const CountedTextarea = ({
       name={name}
       rows={3}
       maxLength={maxLength}
+      disabled={disabled}
       value={value ?? ""}
       onChange={onChange}
       placeholder={placeholder}
-      className="block w-full resize-none rounded-lg border border-zinc-200 bg-white px-3 py-2 text-[14px] text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+      className="block w-full resize-none disabled:opacity-60 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-[14px] text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
     />
     <div className="mt-1.5 flex justify-between gap-2">
       <FieldError message={error} />

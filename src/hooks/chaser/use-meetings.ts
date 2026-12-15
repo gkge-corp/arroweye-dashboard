@@ -31,7 +31,7 @@ export function useMeetings() {
 
   return {
     isLoading: query.isLoading,
-    isError: query.isError,
+    isError: query.isLoadingError,
     hasAny: all.length > 0,
     meetings: filter === "all" ? searched : searched.filter((meeting) => meetingStage(meeting) === filter),
     search,

@@ -12,7 +12,7 @@ import {
   updateMeetingItem,
   updateMeetingRecap,
 } from "@/services/api/chaser";
-import type { ApproveResult, ExtractedItem, MeetingDetail, UpdateItemInput, UpdateRecapInput } from "@/types/chaser";
+import type { ApproveResult, ExtractedItem, MeetingDetail, TaskFields, UpdateItemInput, UpdateRecapInput } from "@/types/chaser";
 
 /** Toast for what the approval did to the project sheets, so a failed write is never silent. */
 function reportSheetResult(result: ApproveResult) {
@@ -28,24 +28,29 @@ function reportSheetResult(result: ApproveResult) {
 }
 
 /** An action can be approved once it has a project and nothing left to confirm. */
-export const isReadyToApprove = (item: ExtractedItem) =>
+const isReadyToApprove = (item: ExtractedItem) =>
   item.kind === "action" && item.review_state === "pending" && item.campaign_id !== null && item.needs_confirmation.length === 0;
 
 export function useChaserMeeting(meetingId: string) {
   const queryClient = useQueryClient();
   const queryKey = ["chaser", "meeting", meetingId];
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [checkedIds, setCheckedIds] = useState<number[]>([]);
+  // Edits not saved yet, by item. Approving sends what's saved, so an item with a draft can't be approved.
+  const [drafts, setDrafts] = useState<Record<number, TaskFields>>({});
 
   const query = useQuery({ queryKey, queryFn: () => getMeeting(meetingId) });
   const setMeeting = (meeting: MeetingDetail) => queryClient.setQueryData(queryKey, meeting);
+
+  const dropDraft = (itemId: number) => setDrafts(({ [itemId]: _dropped, ...rest }) => rest);
 
   const extract = useMutation({ mutationFn: () => extractMeeting(meetingId), onSuccess: setMeeting });
 
   const updateItem = useMutation({
     mutationFn: ({ itemId, input }: { itemId: number; input: UpdateItemInput }) =>
       updateMeetingItem(meetingId, itemId, input),
-    onSuccess: (meeting, { input }) => {
+    onSuccess: (meeting, { itemId, input }) => {
       setMeeting(meeting);
+      if (input.fields || input.review_state) dropDraft(itemId);
       if (input.fields) toast.success("Changes saved");
     },
   });
@@ -54,7 +59,7 @@ export function useChaserMeeting(meetingId: string) {
     mutationFn: () => approveMeetingItems(meetingId, selectedIds),
     onSuccess: (result) => {
       setMeeting(result.meeting);
-      setSelectedIds([]);
+      setCheckedIds([]);
       reportSheetResult(result);
     },
   });
@@ -81,21 +86,29 @@ export function useChaserMeeting(meetingId: string) {
     },
   });
 
+  const editItem = (item: ExtractedItem, fields: TaskFields) =>
+    JSON.stringify(fields) === JSON.stringify(item.fields) ? dropDraft(item.id) : setDrafts((current) => ({ ...current, [item.id]: fields }));
+
   const toggleSelected = (itemId: number) =>
-    setSelectedIds((ids) => (ids.includes(itemId) ? ids.filter((id) => id !== itemId) : [...ids, itemId]));
-  const readyIds = (query.data?.items ?? []).filter(isReadyToApprove).map((item) => item.id);
+    setCheckedIds((ids) => (ids.includes(itemId) ? ids.filter((id) => id !== itemId) : [...ids, itemId]));
+  const readyIds = (query.data?.items ?? []).filter((item) => isReadyToApprove(item) && !drafts[item.id]).map((item) => item.id);
+  // Items that were edited, rejected or read again since being checked no longer count.
+  const selectedIds = checkedIds.filter((id) => readyIds.includes(id));
   const allReadySelected = readyIds.length > 0 && readyIds.every((id) => selectedIds.includes(id));
-  const toggleAllReady = () => setSelectedIds(allReadySelected ? [] : readyIds);
+  const toggleAllReady = () => setCheckedIds(allReadySelected ? [] : readyIds);
 
   return {
     meeting: query.data,
     isLoading: query.isLoading,
-    isError: query.isError,
+    isError: query.isLoadingError,
     extract: () => extract.mutate(),
     isExtracting: extract.isPending,
     updateItem: (itemId: number, input: UpdateItemInput) => updateItem.mutate({ itemId, input }),
     isUpdatingItem: updateItem.isPending,
     savingItemId: updateItem.isPending && updateItem.variables.input.fields ? updateItem.variables.itemId : null,
+    drafts,
+    editItem,
+    readyIds,
     selectedIds,
     toggleSelected,
     readyCount: readyIds.length,

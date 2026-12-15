@@ -19,6 +19,7 @@ import {
 } from "@/lib/automations/flow-graph";
 import { getFlow, getFlowCatalog, getFlows, pauseFlow, publishFlow, resumeFlow, updateFlow } from "@/services/api/chaser-flows";
 import type { FlowDetail, FlowFix, FlowWarning, GraphProblem, NodeSpec } from "@/types/automations";
+import { useUnloadWarning } from "@/hooks/use-unsaved-warning";
 import { useFlowHistory, type Canvas } from "./use-flow-history";
 
 const AUTOSAVE_MS = 1200;
@@ -45,10 +46,13 @@ export function useFlowEditor(flowId: string) {
   const specs = useMemo(() => new Map((catalogQuery.data?.nodes ?? []).map((spec) => [spec.type, spec])), [catalogQuery.data]);
   const specOf = useCallback((type: string) => specs.get(type), [specs]);
 
+  // A cached copy may be behind, and autosave would put it back over newer edits, so wait for the fetch.
+  const isLoadingDraft = flowQuery.isFetching && !loaded.current;
+
   // Load the draft into the canvas once; after that the canvas is the source of truth.
   useEffect(() => {
     const flow = flowQuery.data;
-    if (!flow || loaded.current) return;
+    if (!flow || isLoadingDraft || loaded.current) return;
     loaded.current = true;
     const canvas = toCanvas(flow.graph);
     setNodes(canvas.nodes);
@@ -58,7 +62,7 @@ export function useFlowEditor(flowId: string) {
     setWarnings(flow.warnings);
     // Built the same way as the live snapshot: stored JSON comes back with its keys reordered.
     savedSnapshot.current = JSON.stringify({ name: flow.name, graph: toGraph(canvas.nodes, canvas.edges) });
-  }, [flowQuery.data, setNodes, setEdges]);
+  }, [flowQuery.data, isLoadingDraft, setNodes, setEdges]);
 
   const graph = useMemo(() => toGraph(nodes, edges), [nodes, edges]);
   const snapshot = useMemo(() => JSON.stringify({ name, graph }), [name, graph]);
@@ -75,6 +79,8 @@ export function useFlowEditor(flowId: string) {
 
   const save = useMutation({
     mutationFn: (body: string) => updateFlow(flowId, JSON.parse(body)),
+    // One at a time, so a slow older save can't land on top of a newer one.
+    scope: { id: `flow-${flowId}` },
     onMutate: () => setSaveState("saving"),
     onSuccess: (flow, body) => {
       savedSnapshot.current = body;
@@ -93,6 +99,25 @@ export function useFlowEditor(flowId: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snapshot, isDirty]);
 
+  useUnloadWarning(isDirty);
+
+  // Leaving the editor before autosave runs saves straight away.
+  const unsaved = useRef<string | null>(null);
+  useEffect(() => {
+    unsaved.current = isDirty ? snapshot : null;
+  }, [isDirty, snapshot]);
+  useEffect(
+    () => () => {
+      if (!unsaved.current) return;
+      save
+        .mutateAsync(unsaved.current)
+        .then(() => queryClient.invalidateQueries({ queryKey: ["chaser", "flows"] }))
+        .catch((error: unknown) => console.error("Saving the automation on leaving failed:", error));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
   const publish = useMutation({
     mutationFn: async () => {
       if (isDirty) await save.mutateAsync(snapshot);
@@ -100,7 +125,7 @@ export function useFlowEditor(flowId: string) {
     },
     onSuccess: (flow) => {
       applyServerFlow(flow);
-      toast.success(`Published version ${flow.published_version}`);
+      toast.success(`Published version ${flow.published_version}${flow.status === "paused" ? ". It's still paused." : ""}`);
     },
   });
 
@@ -204,13 +229,13 @@ export function useFlowEditor(flowId: string) {
     setSelectedId(null);
   };
 
-  /** A warning's suggested fix: a new step just before the node, or on one of its loose outputs. */
   /** The email template an Email task owner step uses, for previews. */
   const templateOf = (nodeId: string) => {
     const template = nodes.find((node) => node.id === nodeId)?.data.config.template;
     return typeof template === "string" ? template : null;
   };
 
+  /** A warning's suggested fix: a new step just before the node, or on one of its loose outputs. */
   const applyFix = (nodeId: string, fix: FlowFix) => {
     const node = nodes.find((item) => item.id === nodeId);
     const spec = specOf(fix.step);
@@ -241,8 +266,8 @@ export function useFlowEditor(flowId: string) {
   return {
     flow,
     catalog: catalogQuery.data,
-    isLoading: flowQuery.isLoading || catalogQuery.isLoading,
-    isError: flowQuery.isError || catalogQuery.isError,
+    isLoading: isLoadingDraft || flowQuery.isLoading || catalogQuery.isLoading,
+    isError: flowQuery.isLoadingError || catalogQuery.isLoadingError,
     specOf,
     nodes,
     edges,

@@ -32,6 +32,9 @@ export const connectProjectSheet = (campaignId: number, sheetUrl: string) =>
     data: { sheet_url: sheetUrl },
   });
 
+export const disconnectProjectSheet = (campaignId: number) =>
+  apiRequest<ProjectSheet>({ method: "DELETE", url: `/api/chaser/projects/${campaignId}/sheet` });
+
 export const getSheets = () => apiRequest<SheetProject[]>({ method: "GET", url: "/api/chaser/sheets" });
 
 export const syncProjectSheet = (campaignId: number) =>

@@ -57,7 +57,8 @@ export function MeetingNotes({ meeting, canManage, isRecapBusy, onSaveRecap, onA
 
       {showRecap && (
         <RecapEditor
-          key={`${recap.status}-${recap.subject}-${recap.recipients.join()}`}
+          // Remount when the saved recap changes so the form starts from it.
+          key={JSON.stringify(recap)}
           recap={recap}
           isBusy={isRecapBusy}
           onSave={onSaveRecap}

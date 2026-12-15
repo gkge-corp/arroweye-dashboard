@@ -128,7 +128,7 @@ export function AutomationCard({ flow, onTogglePause, onDuplicate, onDelete }: A
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onSelect={onDuplicate}>
-                <Copy /> Duplicate to project…
+                <Copy /> {flow.invitation ? "Duplicate…" : "Duplicate to project…"}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={onDelete}>

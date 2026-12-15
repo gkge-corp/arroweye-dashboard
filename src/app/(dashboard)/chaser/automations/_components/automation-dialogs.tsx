@@ -86,7 +86,8 @@ interface DuplicateAutomationDialogProps {
 
 function DuplicateForm({ flow, projects, isDuplicating, onConfirm, onCancel }: DuplicateAutomationDialogProps & { flow: FlowSummary }) {
   const firstOther = projects.find((project) => project.id !== flow.project.id) ?? projects[0];
-  const [projectId, setProjectId] = useState(firstOther ? String(firstOther.id) : "");
+  // An event automation's copy stays with its invitation, so only the others can change project.
+  const [projectId, setProjectId] = useState(flow.invitation ? String(flow.project.id) : firstOther ? String(firstOther.id) : "");
 
   return (
     <form
@@ -99,10 +100,11 @@ function DuplicateForm({ flow, projects, isDuplicating, onConfirm, onCancel }: D
       <DialogHeader>
         <DialogTitle className="text-[16px]">Duplicate “{flow.name}”</DialogTitle>
         <DialogDescription className="text-[13px]">
-          The copy runs against the project&apos;s own sheet. It starts as a draft, so publish it when it&apos;s ready.
+          {flow.invitation ? `The copy emails the guests of ${flow.invitation.title} too.` : "The copy runs against the project's own sheet."}{" "}
+          It starts as a draft, so publish it when it&apos;s ready.
         </DialogDescription>
       </DialogHeader>
-      <ProjectField projects={projects} value={projectId} onChange={setProjectId} />
+      {!flow.invitation && <ProjectField projects={projects} value={projectId} onChange={setProjectId} />}
       <DialogFooter>
         <Button type="button" variant="outline" size="lg" onClick={onCancel}>
           Cancel
