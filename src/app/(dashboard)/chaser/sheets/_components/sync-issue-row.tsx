@@ -59,7 +59,7 @@ export function SyncIssueRow(props: SyncIssueRowProps) {
   const Icon = kind.icon;
 
   return (
-    <li className="flex flex-wrap items-start gap-3 rounded-lg bg-white px-3 py-2.5 dark:bg-zinc-950">
+    <li className="flex flex-wrap items-start gap-3 rounded-lg bg-zinc-50 px-3 py-2.5 dark:bg-zinc-800/60">
       <span className={`flex size-7 shrink-0 items-center justify-center rounded-md ${kind.tone}`}>
         <Icon className="size-3.5" />
       </span>
@@ -88,7 +88,7 @@ export function SyncIssueRow(props: SyncIssueRowProps) {
           </p>
         )}
       </div>
-      <div className="flex items-center gap-2 self-center">
+      <div className="flex w-full items-center gap-2 self-center pl-10 sm:w-auto sm:pl-0">
         <IssueActions {...props} />
       </div>
     </li>
