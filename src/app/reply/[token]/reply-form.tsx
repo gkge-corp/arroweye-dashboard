@@ -6,6 +6,7 @@ import { DatePicker } from "@/app/(dashboard)/chaser/_components/date-picker";
 import { labelClassName, textareaClassName } from "@/app/(dashboard)/chaser/_components/field-classes";
 import { Button } from "@/components/ui/button";
 import { useFollowUpReply, type FollowUpReplyState, type ReplyLoadProblem } from "@/hooks/chaser/use-follow-up-reply";
+import { todayInMailerZone } from "@/lib/mailer/schedule-dates";
 import { cn } from "@/lib/utils";
 import type { ReplyAnswer, ReplySummary } from "@/types/chaser";
 import { AnswerOption } from "./answer-option";
@@ -60,7 +61,7 @@ function AnswerFields({ reply }: { reply: FollowUpReplyState }) {
       {reply.answer === "new_date" && (
         <div className="space-y-1">
           <span className={labelClassName}>When will it be done?</span>
-          <DatePicker value={reply.date} onChange={reply.setDate} placeholder="Pick the date" />
+          <DatePicker value={reply.date} onChange={reply.setDate} min={todayInMailerZone()} placeholder="Pick the date" />
         </div>
       )}
       <label className="block space-y-1">

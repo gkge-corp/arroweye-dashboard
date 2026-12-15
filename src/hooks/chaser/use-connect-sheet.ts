@@ -49,7 +49,7 @@ export function useConnectSheet() {
     projects,
     shareWith: managed.data?.share_with,
     isLoading: sheets.isLoading || managed.isLoading,
-    isError: sheets.isError || managed.isError,
+    isError: sheets.isLoadingError || managed.isLoadingError,
     projectId,
     setProjectId,
     url,

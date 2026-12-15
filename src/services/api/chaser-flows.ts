@@ -29,8 +29,8 @@ export const resumeFlow = (id: string) => apiRequest<FlowDetail>({ method: "POST
 
 export const deleteFlow = (id: string) => apiRequest<void>({ method: "DELETE", url: `${BASE}/${id}` });
 
-export const testFlow = (id: string, taskId?: string) =>
-  apiRequest<FlowTestResult>({ method: "POST", url: `${BASE}/${id}/test`, data: { task_id: taskId } });
+export const testFlow = (id: string, input: { task_id?: string; guest_email?: string }) =>
+  apiRequest<FlowTestResult>({ method: "POST", url: `${BASE}/${id}/test`, data: input });
 
 export const previewEmail = (id: string, input: { template: string; task_id?: string }) =>
   apiRequest<EmailPreview>({ method: "POST", url: `${BASE}/${id}/preview-email`, data: input });

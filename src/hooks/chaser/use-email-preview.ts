@@ -22,6 +22,6 @@ export function useEmailPreview(flowId: string, template: string, initialTaskId?
     setTaskId,
     preview: preview.data,
     isLoading: preview.isLoading,
-    isError: preview.isError,
+    isError: preview.isLoadingError,
   };
 }

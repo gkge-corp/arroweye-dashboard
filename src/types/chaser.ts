@@ -91,6 +91,8 @@ export interface MeetingDetail extends MeetingSummary {
     recipients: string[];
     status: MeetingSummary["recap_status"];
     sent_at: string | null;
+    /** Recipients a sent recap didn't reach; sending again retries only these. */
+    failed_recipients: string[];
   };
   items: ExtractedItem[];
   open_tasks: TaskRef[];
@@ -152,6 +154,8 @@ export interface SheetProject {
   sheet_url: string;
   last_synced_at: string | null;
   sync_error: string | null;
+  /** Only until the project has tasks or meetings. */
+  can_disconnect: boolean;
   issues: SyncIssue[];
 }
 

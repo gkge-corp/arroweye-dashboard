@@ -47,7 +47,7 @@ export function useAttention() {
     total: all.length,
     projects,
     isLoading: query.isLoading,
-    isError: query.isError,
+    isError: query.isLoadingError,
     projectId,
     setProjectId,
     act: (item: AttentionItem, action: FollowUpAction, date?: string) => act.mutate({ item, action, date }),

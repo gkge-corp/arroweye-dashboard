@@ -1,7 +1,6 @@
 "use client";
 
 import { Check, CircleAlert, Clock, LoaderCircle, X } from "lucide-react";
-import { useState } from "react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -75,23 +74,25 @@ function StepMarker({ state, isLast }: { state: StepState; isLast: boolean }) {
 
 interface ActionItemCardProps {
   item: ExtractedItem;
+  /** Edits to the item not saved yet. */
+  draft: TaskFields | undefined;
   meeting: MeetingDetail;
   isLast: boolean;
+  canApprove: boolean;
   selected: boolean;
   disabled: boolean;
   isSaving: boolean;
   onToggle: () => void;
+  onEdit: (fields: TaskFields) => void;
   onUpdate: (input: UpdateItemInput) => void;
 }
 
-export function ActionItemCard({ item, meeting, isLast, selected, disabled, isSaving, onToggle, onUpdate }: ActionItemCardProps) {
-  const [draft, setDraft] = useState<TaskFields>(item.fields);
+export function ActionItemCard({ item, draft, meeting, isLast, canApprove, selected, disabled, isSaving, onToggle, onEdit, onUpdate }: ActionItemCardProps) {
+  const fields = draft ?? item.fields;
   const state = stepState(item);
   const isPending = item.review_state === "pending";
-  const isDirty = JSON.stringify(draft) !== JSON.stringify(item.fields);
-  const canApprove = isPending && item.campaign_id !== null && item.needs_confirmation.length === 0 && !isDirty;
   const tasksInProject = meeting.open_tasks.filter((task) => task.campaign_id === item.campaign_id);
-  const setField = (key: keyof TaskFields, value: string) => setDraft((current) => ({ ...current, [key]: value || null }));
+  const setField = (key: keyof TaskFields, value: string) => onEdit({ ...fields, [key]: value || null });
   const showQuote = item.source_sentence !== null && plainText(item.source_sentence) !== plainText(item.fields.title);
 
   return (
@@ -158,7 +159,7 @@ export function ActionItemCard({ item, meeting, isLast, selected, disabled, isSa
                 <span className={labelClassName}>{label}</span>
                 {type === "date" ? (
                   <DatePicker
-                    value={(draft[key] as string | null) ?? ""}
+                    value={(fields[key] as string | null) ?? ""}
                     disabled={!isPending || disabled}
                     onChange={(value) => setField(key, value)}
                     placeholder="No due date"
@@ -167,7 +168,7 @@ export function ActionItemCard({ item, meeting, isLast, selected, disabled, isSa
                 ) : (
                   <input
                     type={type ?? "text"}
-                    value={(draft[key] as string | null) ?? ""}
+                    value={(fields[key] as string | null) ?? ""}
                     disabled={!isPending || disabled}
                     onChange={(e) => setField(key, e.target.value)}
                     className={inputClassName}
@@ -178,16 +179,16 @@ export function ActionItemCard({ item, meeting, isLast, selected, disabled, isSa
             <label className="space-y-1">
               <span className={labelClassName}>Priority</span>
               <OptionSelect
-                value={String(draft.priority ?? 3)}
+                value={String(fields.priority ?? 3)}
                 disabled={!isPending || disabled}
-                onChange={(value) => setDraft((current) => ({ ...current, priority: Number(value) }))}
+                onChange={(value) => onEdit({ ...fields, priority: Number(value) })}
                 options={["5", "4", "3", "2", "1"].map((value) => ({ value, label: value }))}
               />
             </label>
             <label className="space-y-1">
               <span className={labelClassName}>Status</span>
               <OptionSelect
-                value={draft.status ?? ""}
+                value={fields.status ?? ""}
                 disabled={!isPending || disabled}
                 onChange={(value) => setField("status", value)}
                 options={[
@@ -227,7 +228,7 @@ export function ActionItemCard({ item, meeting, isLast, selected, disabled, isSa
               <Button variant="ghost" size="lg" disabled={disabled} onClick={() => onUpdate({ review_state: "rejected" })}>
                 Not a task
               </Button>
-              <Button variant="outline" size="lg" disabled={!isDirty || disabled} onClick={() => onUpdate({ fields: draft })}>
+              <Button variant="outline" size="lg" disabled={!draft || disabled} onClick={() => onUpdate({ fields: draft })}>
                 {isSaving ? (
                   <>
                     <LoaderCircle className="animate-spin" /> Saving…

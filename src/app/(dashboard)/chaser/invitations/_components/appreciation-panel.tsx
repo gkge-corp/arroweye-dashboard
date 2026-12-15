@@ -100,6 +100,7 @@ export function AppreciationPanel({
               label="Message (a blank line starts a new paragraph)"
               value={appreciation.message}
               maxLength={2000}
+              disabled={disabled}
               onChange={(event) =>
                 updateAppreciation("message", event.target.value)
               }

@@ -1,12 +1,13 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { CircleCheck, ExternalLink, RefreshCw, Sheet, Users, type LucideIcon } from "lucide-react";
+import { CircleCheck, Clock, ExternalLink, RefreshCw, Sheet, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { SheetsState } from "@/hooks/chaser/use-sheets";
 import { cn } from "@/lib/utils";
 import type { SheetProject } from "@/types/chaser";
+import { ConfirmDialog } from "../../_components/confirm-dialog";
 import { panelCardClassName, panelClassName, panelIconClassName } from "../../_components/field-classes";
 import { SyncIssueRow } from "./sync-issue-row";
 
@@ -51,11 +52,16 @@ function SheetCard({ icon: Icon, title, subtitle, sheetUrl, syncedAt, action, cl
   );
 }
 
-const InStep = () => (
-  <p className="flex items-center gap-1.5 text-[13px] text-zinc-600 dark:text-zinc-400">
-    <CircleCheck className="size-4 text-brand-500" /> In step with the sheet
-  </p>
-);
+function SyncState({ project }: { project: SheetProject }) {
+  const isSynced = Boolean(project.last_synced_at);
+  const waiting = project.invitation?.status === "draft" ? "Syncs once the invitation is scheduled" : "Waiting for the first sync";
+  return (
+    <p className="flex items-center gap-1.5 text-[13px] text-zinc-600 dark:text-zinc-400">
+      {isSynced ? <CircleCheck className="size-4 text-brand-500" /> : <Clock className="size-4 text-zinc-400" />}
+      {isSynced ? "In step with the sheet" : waiting}
+    </p>
+  );
+}
 
 /** A guest sheet: Chaser reads new guests and ticks RSVPs on its own, so there's nothing to resolve here. */
 export function GuestSheetCard({ project }: { project: SheetProject }) {
@@ -73,7 +79,7 @@ export function GuestSheetCard({ project }: { project: SheetProject }) {
         </Button>
       }
     >
-      {project.sync_error ? <p className="text-[13px] text-amber-700 dark:text-amber-400">{project.sync_error}</p> : <InStep />}
+      {project.sync_error ? <p className="text-[13px] text-amber-700 dark:text-amber-400">{project.sync_error}</p> : <SyncState project={project} />}
     </SheetCard>
   );
 }
@@ -81,6 +87,7 @@ export function GuestSheetCard({ project }: { project: SheetProject }) {
 /** A project's task sheet. It takes the full row when there are differences to sort out. */
 export function ProjectSheetCard({ project, sheets }: { project: SheetProject; sheets: SheetsState }) {
   const isSyncing = sheets.syncingId === project.id;
+  const isDisconnecting = sheets.disconnectingId === project.id;
   const hasIssues = project.issues.length > 0;
 
   return (
@@ -92,10 +99,25 @@ export function ProjectSheetCard({ project, sheets }: { project: SheetProject; s
       syncedAt={project.last_synced_at}
       className={hasIssues ? "col-span-full" : undefined}
       action={
-        <Button variant="outline" size="default" disabled={isSyncing} onClick={() => sheets.sync(project.id)}>
-          <RefreshCw className={cn(isSyncing && "animate-spin")} />
-          {isSyncing ? "Syncing…" : "Sync now"}
-        </Button>
+        <div className="flex gap-1">
+          {project.can_disconnect && (
+            <ConfirmDialog
+              title={`Disconnect the sheet for ${project.title}?`}
+              description="Chaser stops reading and writing it, and nothing in the sheet is deleted. You can connect another one after."
+              confirmLabel="Disconnect"
+              isDestructive
+              onConfirm={() => sheets.disconnect(project.id)}
+            >
+              <Button variant="ghost" size="default" disabled={isDisconnecting || isSyncing}>
+                {isDisconnecting ? "Disconnecting…" : "Disconnect"}
+              </Button>
+            </ConfirmDialog>
+          )}
+          <Button variant="outline" size="default" disabled={isSyncing || isDisconnecting} onClick={() => sheets.sync(project.id)}>
+            <RefreshCw className={cn(isSyncing && "animate-spin")} />
+            {isSyncing ? "Syncing…" : "Sync now"}
+          </Button>
+        </div>
       }
     >
       {hasIssues ? (
@@ -110,7 +132,7 @@ export function ProjectSheetCard({ project, sheets }: { project: SheetProject; s
           ))}
         </ul>
       ) : (
-        <InStep />
+        <SyncState project={project} />
       )}
     </SheetCard>
   );

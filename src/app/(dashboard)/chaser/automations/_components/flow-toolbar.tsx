@@ -35,6 +35,17 @@ function StatusBadge({ editor }: { editor: FlowEditorState }) {
 function ProjectSheet({ editor }: { editor: FlowEditorState }) {
   const flow = editor.flow;
   if (!flow) return null;
+  // An event automation stays with its invitation, so there's no project to switch to.
+  if (flow.invitation) {
+    return (
+      <p className="flex min-w-0 items-center gap-1 text-[12px] text-zinc-500">
+        Runs for
+        <Link href={`/chaser/invitations/${flow.invitation.id}`} className="max-w-48 truncate text-[13px] text-zinc-900 hover:underline dark:text-zinc-100">
+          {flow.invitation.title}
+        </Link>
+      </p>
+    );
+  }
   return (
     <div className="flex items-center gap-1 text-[12px] text-zinc-500">
       <span>Runs on</span>

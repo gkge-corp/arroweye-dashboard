@@ -21,7 +21,7 @@ const SECTIONS = [
 export function ChaserHeader() {
   const pathname = usePathname() ?? "";
   const sheets = useSheetsQuery();
-  const openIssues = (sheets.data ?? []).reduce((total, project) => total + project.issues.length, 0);
+  const openIssues = (sheets.data ?? []).reduce((total, project) => total + project.issues.length + (project.sync_error ? 1 : 0), 0);
   const attention = useAttentionQuery();
   const badges: Record<string, number> = {
     "/chaser/attention": attention.data?.items.length ?? 0,

@@ -56,23 +56,23 @@ function TestPanel({ activity, templateOf }: { activity: FlowActivityState; temp
   return (
     <div className="space-y-4">
       <p className="rounded-lg bg-brand-50 px-3 py-2 text-[12px] text-brand-800 dark:bg-brand-500/10 dark:text-brand-200">
-        Runs the steps on the canvas against one task. Nothing is sent or saved, and waits are skipped.
+        Runs the steps on the canvas against one {activity.isForGuests ? "guest" : "task"}. Nothing is sent or saved, and waits are skipped.
       </p>
-      {result && result.tasks.length > 0 && (
+      {activity.subjects.length > 0 && (
         <label className="block space-y-1">
           <span className="text-[12px] font-medium text-zinc-600 dark:text-zinc-300">Test with</span>
           <OptionSelect
-            value={activity.taskId ?? ""}
-            onChange={activity.testWithTask}
-            options={result.tasks.map((task) => ({ value: task.task_id, label: `${task.task_id} · ${task.title}` }))}
+            value={activity.subject ?? ""}
+            onChange={activity.testWith}
+            options={activity.subjects}
             disabled={activity.isTesting}
-            aria-label="Task to test with"
+            aria-label={activity.isForGuests ? "Guest to test with" : "Task to test with"}
           />
         </label>
       )}
       {activity.isTesting && <p className="text-[13px] text-zinc-500">Testing…</p>}
       {!activity.isTesting && activity.testError && <p className="text-[13px] text-zinc-500">The test couldn&apos;t run. Fix what the message says, then try again.</p>}
-      {!activity.isTesting && result && <StepTrail steps={result.steps} preview={{ flowId: activity.flowId, taskId: activity.taskId, templateOf }} />}
+      {!activity.isTesting && result && <StepTrail steps={result.steps} preview={{ flowId: activity.flowId, taskId: activity.isForGuests ? undefined : activity.subject, templateOf }} />}
       <Button variant="outline" size="sm" disabled={activity.isTesting} onClick={activity.retest}>
         <RotateCw /> Test again
       </Button>
@@ -128,7 +128,7 @@ export function FlowActivitySheet({ activity, templateOf }: { activity: FlowActi
         <SheetHeader>
           <SheetTitle className="text-[16px]">{isTest ? "Test this automation" : "Runs"}</SheetTitle>
           <SheetDescription className="text-[13px]">
-            {isTest ? "See which steps a task would go through." : "The latest 30 runs of the published versions."}
+            {isTest ? `See which steps a ${activity.isForGuests ? "guest" : "task"} would go through.` : "The latest 30 runs of the published versions."}
           </SheetDescription>
         </SheetHeader>
         <div className="px-4 pb-6">{isTest ? <TestPanel activity={activity} templateOf={templateOf} /> : <RunsPanel activity={activity} />}</div>

@@ -141,9 +141,10 @@ export const handleApiError = (
   }
 
   // Passing an existing id replaces that toast in place, which is how a
-  // pending/loading toast gets turned into the error result.
+  // pending/loading toast gets turned into the error result. The message is the id
+  // otherwise, so retries of one failed request don't stack the same toast.
   toast.error(errorMessage, {
-    id: toastUpdateOptions?.toastId,
+    id: toastUpdateOptions?.toastId ?? errorMessage,
     duration: toastUpdateOptions?.autoClose ?? 3000,
   });
 

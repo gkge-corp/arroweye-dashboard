@@ -29,7 +29,7 @@ export function useInvitations() {
     invitations: query.data?.invitations ?? [],
     projects: query.data?.projects ?? [],
     isLoading: query.isLoading,
-    isError: query.isError,
+    isError: query.isLoadingError,
     pendingDelete,
     askDelete: setPendingDelete,
     cancelDelete: () => setPendingDelete(null),

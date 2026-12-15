@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useChaserMeeting } from "@/hooks/chaser/use-chaser-meeting";
 import { ActionItemCard } from "./action-item-card";
 import { MeetingReviewSkeleton } from "./chaser-skeletons";
+import { ConfirmDialog } from "./confirm-dialog";
 import { cardClassName, sectionTitleClassName } from "./field-classes";
 import { MeetingNotes } from "./meeting-notes";
 
@@ -45,10 +46,22 @@ export function MeetingReview({ meetingId }: { meetingId: string }) {
               </a>
             </Button>
           )}
-          {canManage && !hasApproved && (
+          {canManage && !hasApproved && meeting.status === "draft" && (
             <Button variant="outline" size="lg" disabled={state.isExtracting} onClick={state.extract}>
-              {state.isExtracting ? "Reading…" : meeting.status === "draft" ? "Read minutes" : "Read again"}
+              {state.isExtracting ? "Reading…" : "Read minutes"}
             </Button>
+          )}
+          {canManage && !hasApproved && meeting.status !== "draft" && (
+            <ConfirmDialog
+              title="Read the minutes again?"
+              description={`Chaser starts the action list over, so edits, confirmations and rejected tasks are lost.${meeting.recap.status === "sent" ? "" : " The recap draft is replaced too."}`}
+              confirmLabel="Read again"
+              onConfirm={state.extract}
+            >
+              <Button variant="outline" size="lg" disabled={state.isExtracting}>
+                {state.isExtracting ? "Reading…" : "Read again"}
+              </Button>
+            </ConfirmDialog>
           )}
           <Button asChild variant="ghost" size="lg">
             <Link href="/chaser/meetings/new">New meeting</Link>
@@ -88,15 +101,17 @@ export function MeetingReview({ meetingId }: { meetingId: string }) {
             >
               {actions.map((item, index) => (
                 <ActionItemCard
-                  // Remount when the server copy changes so the edit form starts from saved values.
-                  key={`${item.id}-${JSON.stringify(item.fields)}`}
+                  key={item.id}
                   item={item}
+                  draft={state.drafts[item.id]}
                   meeting={meeting}
                   isLast={index === actions.length - 1}
+                  canApprove={state.readyIds.includes(item.id)}
                   selected={state.selectedIds.includes(item.id)}
-                  disabled={!canManage || state.isUpdatingItem || state.isApproving}
+                  disabled={!canManage || state.isUpdatingItem || state.isApproving || state.isExtracting}
                   isSaving={state.savingItemId === item.id}
                   onToggle={() => state.toggleSelected(item.id)}
+                  onEdit={(fields) => state.editItem(item, fields)}
                   onUpdate={(input) => state.updateItem(item.id, input)}
                 />
               ))}

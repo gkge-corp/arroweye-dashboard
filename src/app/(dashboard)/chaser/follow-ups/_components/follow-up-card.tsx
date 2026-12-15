@@ -4,6 +4,7 @@ import { format, formatDistanceToNow, parseISO } from "date-fns";
 import { Pause, Play, ShieldAlert, CircleCheck } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { todayInMailerZone } from "@/lib/mailer/schedule-dates";
 import { cn } from "@/lib/utils";
 import type { FollowUp, FollowUpAction, FollowUpEvent, FollowUpState, ReplyAnswer } from "@/types/chaser";
 import { DatePicker } from "../../_components/date-picker";
@@ -133,7 +134,7 @@ export function FollowUpCard({ followUp, isBusy, onAct }: FollowUpCardProps) {
             <Play /> Resume
           </Button>
         )}
-        <DatePicker value="" placeholder="Reschedule" disabled={isBusy} onChange={(date) => onAct("reschedule", date)} className="h-8 w-40 text-[13px]" />
+        <DatePicker value="" min={todayInMailerZone()} placeholder="Reschedule" disabled={isBusy} onChange={(date) => onAct("reschedule", date)} className="h-8 w-40 text-[13px]" />
         {followUp.state !== "resolved" && (
           <Button variant="ghost" size="sm" disabled={isBusy} onClick={() => onAct("resolve")}>
             <CircleCheck /> Resolve

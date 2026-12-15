@@ -2,6 +2,7 @@
 
 import { CircleAlert, FileQuestion, GitCompareArrows, RotateCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "../../_components/confirm-dialog";
 import type { SyncIssue, SyncIssueKind } from "@/types/chaser";
 
 const KINDS: Record<SyncIssueKind, { label: string; icon: typeof CircleAlert; tone: string }> = {
@@ -37,9 +38,17 @@ function IssueActions({ issue, isResolving, onResolve }: SyncIssueRowProps) {
         <Button variant="outline" size="sm" disabled={isResolving} onClick={() => onResolve("chaser")}>
           Put the row back
         </Button>
-        <Button variant="ghost" size="sm" disabled={isResolving} onClick={() => onResolve("sheet")}>
-          Remove the task
-        </Button>
+        <ConfirmDialog
+          title={`Remove ${issue.task?.task_id ?? "this task"}?`}
+          description={`Chaser deletes "${issue.task?.title ?? "the task"}" and stops following up on it. This can't be undone here.`}
+          confirmLabel="Remove the task"
+          isDestructive
+          onConfirm={() => onResolve("sheet")}
+        >
+          <Button variant="ghost" size="sm" disabled={isResolving}>
+            Remove the task
+          </Button>
+        </ConfirmDialog>
       </>
     );
   }

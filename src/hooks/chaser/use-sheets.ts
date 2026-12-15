@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { getSheets, resolveSyncIssue, syncProjectSheet } from "@/services/api/chaser";
+import { disconnectProjectSheet, getSheets, resolveSyncIssue, syncProjectSheet } from "@/services/api/chaser";
 import type { SyncResult } from "@/types/chaser";
 
 const SHEETS_KEY = ["chaser", "sheets"];
@@ -31,6 +31,12 @@ export function useSheets() {
     onSettled: refresh,
   });
 
+  const disconnect = useMutation({
+    mutationFn: disconnectProjectSheet,
+    onSuccess: () => toast.success("Sheet disconnected. You can connect another one to this project."),
+    onSettled: refresh,
+  });
+
   const resolve = useMutation({
     mutationFn: ({ issueId, keep }: { issueId: number; keep?: "sheet" | "chaser" }) => resolveSyncIssue(issueId, keep),
     onSuccess: () => toast.success("Resolved"),
@@ -40,9 +46,11 @@ export function useSheets() {
   return {
     projects: query.data ?? [],
     isLoading: query.isLoading,
-    isError: query.isError,
+    isError: query.isLoadingError,
     sync: (campaignId: number) => sync.mutate(campaignId),
     syncingId: sync.isPending ? sync.variables : null,
+    disconnect: (campaignId: number) => disconnect.mutate(campaignId),
+    disconnectingId: disconnect.isPending ? disconnect.variables : null,
     resolve: (issueId: number, keep?: "sheet" | "chaser") => resolve.mutate({ issueId, keep }),
     resolvingId: resolve.isPending ? resolve.variables?.issueId : null,
   };

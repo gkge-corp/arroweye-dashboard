@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useInvitationImage } from "@/hooks/chaser/use-invitation-image";
 import { INVITATIONS_KEY, invitationKey, useInvitationsQuery } from "@/hooks/chaser/use-invitations";
 import { toInvitationEventFields, useInvitationEvents } from "@/hooks/use-invitation-events";
+import { useUnsavedWarning } from "@/hooks/use-unsaved-warning";
 import { DEFAULT_APPRECIATION } from "@/lib/chaser/appreciation-defaults";
 import { clearInvitationDraft, readInvitationDraft, writeInvitationDraft } from "@/lib/chaser/invitation-draft-storage";
 import { DEFAULT_DESIGN, resolveInvitationDesign } from "@/lib/mailer/invitation-design";
@@ -99,6 +100,29 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     writeInvitationDraft({ projectId, eventId, sheetUrl, sendOn, invitation, appreciation, appreciationDesign: appreciationDesignOverride });
   }, [invitationId, isRestored, projectId, eventId, sheetUrl, sendOn, invitation, appreciation, appreciationDesignOverride]);
 
+  const contents = JSON.stringify([
+    projectId,
+    eventId,
+    sheetUrl,
+    sendOn,
+    invitation,
+    appreciation,
+    appreciationDesignOverride,
+    heroImage.image?.previewUrl,
+    footerImage.image?.previewUrl,
+  ]);
+  const [savedContents, setSavedContents] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isRestored) setSavedContents(contents);
+    // Only once, as the saved invitation fills the form; saving moves it on from there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRestored]);
+
+  // A new invitation is kept in this browser's draft, so only saved ones can lose changes.
+  const isEditable = Boolean(invitationId) && detail.data?.status !== "cancelled";
+  useUnsavedWarning(isEditable && savedContents !== null && contents !== savedContents);
+
   const fillFromEvent = (event: Event) => {
     setEventId(event.id);
     setInvitation((current) => ({ ...current, ...toInvitationEventFields(event) }));
@@ -162,6 +186,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
 
   const afterSave = (saved: InvitationDetail) => {
     queryClient.setQueryData(invitationKey(saved.id), saved);
+    setSavedContents(contents);
     void queryClient.invalidateQueries({ queryKey: INVITATIONS_KEY });
     if (!invitationId) {
       clearInvitationDraft();
@@ -179,7 +204,17 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
   });
 
   const schedule = useMutation({
-    mutationFn: async () => scheduleInvitation((await persist()).id),
+    mutationFn: async () => {
+      const saved = await persist();
+      try {
+        return await scheduleInvitation(saved.id);
+      } catch (error) {
+        // It's saved even so: move on to its page, where trying again doesn't create another one.
+        afterSave(saved);
+        void queryClient.invalidateQueries({ queryKey: invitationKey(saved.id) });
+        throw error;
+      }
+    },
     onSuccess: (scheduled) => {
       afterSave(scheduled);
       void queryClient.invalidateQueries({ queryKey: ["chaser"] });
@@ -218,7 +253,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     saved,
     status,
     isLoading: Boolean(invitationId) && detail.isLoading,
-    isMissing: Boolean(invitationId) && detail.isError,
+    isMissing: Boolean(invitationId) && detail.isLoadingError,
     projects: list.data?.projects ?? [],
     shareWith: list.data?.share_with ?? "",
     projectId,

@@ -50,7 +50,7 @@ export function useFollowUps() {
     total: all.length,
     projects: query.data?.projects ?? [],
     isLoading: query.isLoading,
-    isError: query.isError,
+    isError: query.isLoadingError,
     filter,
     setFilter,
     projectId,
