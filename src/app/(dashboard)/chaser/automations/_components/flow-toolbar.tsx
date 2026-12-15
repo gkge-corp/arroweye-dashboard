@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { ActivityPanel } from "@/hooks/chaser/use-flow-activity";
 import type { FlowEditorState, SaveState } from "@/hooks/chaser/use-flow-editor";
 import { OptionSelect } from "../../_components/option-select";
+import { PauseAutomationDialog } from "./automation-dialogs";
 
 const SAVE_LABELS: Record<SaveState, string> = {
   saved: "Saved",
@@ -127,6 +128,13 @@ export function FlowToolbar({ editor, onOpenActivity }: { editor: FlowEditorStat
           {editor.isPublishing ? "Publishing…" : editor.hasUnpublishedChanges ? "Publish" : "Published"}
         </Button>
       </div>
+      <PauseAutomationDialog
+        name={flow?.name ?? ""}
+        isOpen={editor.isConfirmingPause}
+        isPausing={editor.isTogglingPause}
+        onConfirm={editor.confirmPause}
+        onCancel={editor.cancelPause}
+      />
     </header>
   );
 }

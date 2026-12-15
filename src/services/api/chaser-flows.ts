@@ -1,5 +1,5 @@
 import apiRequest from "@/Server/Api";
-import type { EmailPreview, FlowCatalog, FlowTemplate, FlowDetail, FlowGraph, FlowList, FlowRun, FlowSummary, FlowTestResult } from "@/types/automations";
+import type { EmailPreview, FlowCatalog, FlowTemplate, FlowDetail, FlowGraph, FlowList, FlowRun, FlowSummary, FlowTestResult, NewFlowInput } from "@/types/automations";
 
 const BASE = "/api/chaser/flows";
 
@@ -9,7 +9,7 @@ export const getFlows = () => apiRequest<FlowList>({ method: "GET", url: BASE })
 
 export const getFlowTemplates = () => apiRequest<FlowTemplate[]>({ method: "GET", url: `${BASE}/templates` });
 
-export const createFlow = (input: { campaign_id: number; name: string; template_id: string }) =>
+export const createFlow = (input: NewFlowInput) =>
   apiRequest<FlowSummary>({ method: "POST", url: BASE, data: input });
 
 export const duplicateFlow = (id: string, input: { campaign_id: number }) =>

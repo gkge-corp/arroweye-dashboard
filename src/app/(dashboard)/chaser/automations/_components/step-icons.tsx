@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import type { FlowNodeGroup } from "@/types/automations";
 
-const ICONS: Record<string, LucideIcon> = {
+export const ICONS: Record<string, LucideIcon> = {
   task_assigned: UserPlus,
   task_due_soon: CalendarClock,
   task_overdue: AlarmClock,

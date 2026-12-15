@@ -7,6 +7,9 @@ import { useEmailPreview } from "@/hooks/chaser/use-email-preview";
 import { labelClassName } from "../../_components/field-classes";
 import { OptionSelect } from "../../_components/option-select";
 
+// Links open in a new tab, which the sandbox blocks, so neither a click nor the Enter key follows them.
+const DEAD_LINKS = '<base target="_blank"><style>a{pointer-events:none}</style>';
+
 interface EmailPreviewDialogProps {
   flowId: string;
   template: string;
@@ -59,7 +62,7 @@ export function EmailPreviewDialog({ flowId, template, taskId, size = "sm" }: Em
             </dl>
             <iframe
               title="Email preview"
-              srcDoc={preview.html}
+              srcDoc={preview.html + DEAD_LINKS}
               sandbox=""
               className="h-[28rem] w-full rounded-lg border border-zinc-200 bg-white dark:border-zinc-800"
             />

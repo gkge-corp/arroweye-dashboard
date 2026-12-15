@@ -86,6 +86,8 @@ export interface FlowSummary {
   trigger: string | null;
   trigger_type: string | null;
   step_count: number;
+  /** In running order, without Finish steps. */
+  step_types: string[];
   published_version: number | null;
   published_at: string | null;
   has_unpublished_changes: boolean;
@@ -110,6 +112,23 @@ export interface FlowList {
   flows: FlowSummary[];
   /** Projects with a connected sheet, the ones a flow can run against. */
   projects: FlowProject[];
+  /** Upcoming events with an invitation, for event automations. */
+  invitations: FlowInvitation[];
+}
+
+export interface FlowInvitation {
+  id: string;
+  title: string;
+  event_date: string;
+  project: { id: number; title: string };
+}
+
+export interface NewFlowInput {
+  campaign_id: number;
+  name: string;
+  template_id: string;
+  /** Only for event templates. */
+  invitation_id?: string;
 }
 
 export interface RunStep {
@@ -138,6 +157,7 @@ export interface FlowTemplate {
   name: string;
   summary: string;
   steps: string[];
+  step_types: string[];
   scope: NodeSpec["scope"];
 }
 

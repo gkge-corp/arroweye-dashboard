@@ -13,6 +13,7 @@ export function useAutomations() {
   const query = useQuery({ queryKey: ["chaser", "flows"], queryFn: getFlows });
   const templates = useQuery({ queryKey: ["chaser", "flow-templates"], queryFn: getFlowTemplates, staleTime: Infinity });
   const [pendingDelete, setPendingDelete] = useState<FlowSummary | null>(null);
+  const [pendingPause, setPendingPause] = useState<FlowSummary | null>(null);
   const [pendingDuplicate, setPendingDuplicate] = useState<FlowSummary | null>(null);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["chaser", "flows"] });
 
@@ -42,6 +43,7 @@ export function useAutomations() {
   const togglePause = useMutation({
     mutationFn: (flow: FlowSummary) => (flow.status === "paused" ? resumeFlow(flow.id) : pauseFlow(flow.id)),
     onSuccess: (flow) => {
+      setPendingPause(null);
       refresh();
       toast.success(flow.status === "paused" ? "Automation paused" : "Automation resumed");
     },
@@ -52,9 +54,11 @@ export function useAutomations() {
     projects: query.data?.projects ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
-    // Guest automations are made when an invitation is scheduled, so they aren't offered here.
-    templates: (templates.data ?? []).filter((template) => template.scope !== "guest"),
-    create: (campaignId: number, name: string, templateId: string) => create.mutate({ campaign_id: campaignId, name, template_id: templateId }),
+    invitations: query.data?.invitations ?? [],
+    templates: templates.data ?? [],
+    isLoadingTemplates: templates.isLoading,
+    isTemplatesError: templates.isError,
+    create: create.mutate,
     isCreating: create.isPending,
     pendingDelete,
     askDelete: setPendingDelete,
@@ -66,7 +70,12 @@ export function useAutomations() {
     cancelDuplicate: () => setPendingDuplicate(null),
     confirmDuplicate: (campaignId: number) => pendingDuplicate && duplicate.mutate({ flow: pendingDuplicate, campaignId }),
     isDuplicating: duplicate.isPending,
-    togglePause: (flow: FlowSummary) => togglePause.mutate(flow),
+    // Resuming is immediate; pausing asks first.
+    togglePause: (flow: FlowSummary) => (flow.status === "paused" ? togglePause.mutate(flow) : setPendingPause(flow)),
+    isTogglingPause: togglePause.isPending,
+    pendingPause,
+    cancelPause: () => setPendingPause(null),
+    confirmPause: () => pendingPause && togglePause.mutate(pendingPause),
   };
 }
 

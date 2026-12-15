@@ -113,10 +113,12 @@ export function useFlowEditor(flowId: string) {
     },
   });
 
+  const [isConfirmingPause, setIsConfirmingPause] = useState(false);
   const togglePause = useMutation({
     mutationFn: () => (flowQuery.data?.status === "paused" ? resumeFlow(flowId) : pauseFlow(flowId)),
     onSuccess: (flow) => {
       applyServerFlow(flow);
+      setIsConfirmingPause(false);
       toast.success(flow.status === "paused" ? "Automation paused" : "Automation running again");
     },
   });
@@ -275,7 +277,10 @@ export function useFlowEditor(flowId: string) {
     projects,
     moveProject: (campaignId: number) => moveProject.mutate(campaignId),
     isMovingProject: moveProject.isPending,
-    togglePause: () => togglePause.mutate(),
+    togglePause: () => (flowQuery.data?.status === "paused" ? togglePause.mutate() : setIsConfirmingPause(true)),
+    isConfirmingPause,
+    cancelPause: () => setIsConfirmingPause(false),
+    confirmPause: () => togglePause.mutate(),
     isTogglingPause: togglePause.isPending,
     hasUnpublishedChanges: isDirty || Boolean(flow?.has_unpublished_changes),
   };

@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { panelCardClassName, panelClassName } from "./field-classes";
 
 const tone = "bg-zinc-100 dark:bg-zinc-800";
 
@@ -17,6 +18,30 @@ function Loading({ label, className, children }: { label: string; className?: st
 }
 
 const repeat = (count: number) => Array.from({ length: count }, (_, index) => index);
+
+function PanelCardBones() {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {repeat(3).map((index) => (
+        <li key={index} className={cn(panelCardClassName, "border-zinc-200 dark:border-zinc-700")}>
+          <div className={panelClassName}>
+            <div className="flex items-center gap-3">
+              <Bone className="size-10 shrink-0 rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <Bone className="h-4 w-32" />
+                <Bone className="h-3 w-20" />
+              </div>
+            </div>
+            <Bone className="h-4 w-40" />
+          </div>
+          <div className="flex h-12 items-center px-4">
+            <Bone className="h-3 w-28 bg-zinc-200 dark:bg-zinc-700" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function MeetingsListSkeleton() {
   return (
@@ -81,6 +106,31 @@ export function MeetingReviewSkeleton() {
   );
 }
 
+export function TemplateGridSkeleton() {
+  return (
+    <Loading label="Loading templates" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {repeat(6).map((index) => (
+        <div key={index} className={cn(panelCardClassName, "border-zinc-200 dark:border-zinc-700")}>
+          <div className={panelClassName}>
+            <div className="flex items-center gap-3">
+              <Bone className="size-10 shrink-0 rounded-xl" />
+              <Bone className="h-4 w-32" />
+            </div>
+            <div className="space-y-1.5 py-0.5">
+              <Bone className="h-3.5 w-full" />
+              <Bone className="h-3.5 w-2/3" />
+            </div>
+          </div>
+          <div className="flex h-11 items-center justify-between px-4">
+            <Bone className="h-6 w-28 rounded-md bg-zinc-200 dark:bg-zinc-700" />
+            <Bone className="h-3 w-12 bg-zinc-200 dark:bg-zinc-700" />
+          </div>
+        </div>
+      ))}
+    </Loading>
+  );
+}
+
 export function AutomationsListSkeleton() {
   return (
     <Loading label="Loading automations" className="space-y-4">
@@ -91,24 +141,7 @@ export function AutomationsListSkeleton() {
         </div>
         <Bone className="h-10 w-40 rounded-lg" />
       </div>
-      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {repeat(3).map((index) => (
-          <li key={index} className="flex flex-col gap-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-            <div className="flex items-start gap-3">
-              <Bone className="size-9 shrink-0 rounded-lg" />
-              <div className="flex-1 space-y-2">
-                <Bone className="h-4 w-1/2" />
-                <Bone className="h-3 w-3/4" />
-                <Bone className="h-3 w-1/3" />
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <Bone className="h-5 w-14 rounded-full" />
-              <Bone className="h-3 w-28" />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <PanelCardBones />
     </Loading>
   );
 }
@@ -150,21 +183,7 @@ export function SheetsListSkeleton() {
         <Bone className="h-5 w-36" />
         <Bone className="h-4 w-96 max-w-full" />
       </div>
-      <ul className="space-y-3">
-        {repeat(2).map((index) => (
-          <li key={index} className="space-y-3 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-900">
-            <div className="flex items-center gap-3">
-              <Bone className="size-9 shrink-0 rounded-lg bg-white dark:bg-zinc-800" />
-              <div className="flex-1 space-y-2">
-                <Bone className="h-4 w-40 bg-white dark:bg-zinc-800" />
-                <Bone className="h-3 w-28 bg-white dark:bg-zinc-800" />
-              </div>
-              <Bone className="h-8 w-24 rounded-lg bg-white dark:bg-zinc-800" />
-            </div>
-            <Bone className="h-12 w-full rounded-lg bg-white dark:bg-zinc-800" />
-          </li>
-        ))}
-      </ul>
+      <PanelCardBones />
     </Loading>
   );
 }
@@ -209,7 +228,9 @@ export function AttentionListSkeleton() {
           <li key={index} className="flex items-start gap-3 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-900">
             <Bone className="size-9 shrink-0 rounded-lg bg-white dark:bg-zinc-800" />
             <div className="flex-1 space-y-2">
-              <Bone className="h-4 w-40 bg-white dark:bg-zinc-800" />
+              <Bone className="h-3 w-20 bg-white dark:bg-zinc-800" />
+              <Bone className="h-4 w-80 max-w-full bg-white dark:bg-zinc-800" />
+              <Bone className="h-3 w-52 max-w-full bg-white dark:bg-zinc-800" />
               <Bone className="h-3 w-64 max-w-full bg-white dark:bg-zinc-800" />
             </div>
             <Bone className="h-8 w-24 rounded-lg bg-white dark:bg-zinc-800" />
