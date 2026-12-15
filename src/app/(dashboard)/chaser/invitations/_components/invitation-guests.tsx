@@ -1,24 +1,20 @@
 "use client";
 
-import Link from "next/link";
-import { useInvitationGuests } from "@/hooks/chaser/use-invitations";
-import { cn } from "@/lib/utils";
-import type { GuestRsvp, InvitationDetail } from "@/types/chaser-invitations";
+import { Button } from "@/components/ui/button";
+import { useGuestEmails } from "@/hooks/chaser/use-guest-emails";
+import type { InvitationDetail } from "@/types/chaser-invitations";
 import { cardClassName } from "../../_components/field-classes";
-
-const RSVP_STYLES: Record<GuestRsvp, { label: string; className: string }> = {
-  pending: { label: "No reply", className: "text-zinc-500" },
-  accepted: { label: "Accepted", className: "text-emerald-700 dark:text-emerald-400" },
-  declined: { label: "Declined", className: "text-red-600 dark:text-red-400" },
-};
+import { GuestsTable } from "./guests-table";
+import { InvitationAutomations } from "./invitation-automations";
+import { SendToGuestsDialog } from "./send-to-guests-dialog";
 
 /** The guests Chaser took from the sheet, and the automations sending to them. */
 export function InvitationGuests({ invitation }: { invitation: InvitationDetail }) {
-  const guests = useInvitationGuests(invitation.id);
-  const { counts } = invitation;
+  const emails = useGuestEmails(invitation);
+  const { guests, counts, notInvited, notReminded, canSend } = emails;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section className={cardClassName}>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[15px] font-semibold">Guests</h2>
@@ -31,38 +27,27 @@ export function InvitationGuests({ invitation }: { invitation: InvitationDetail 
             {invitation.last_sync_error}
           </p>
         )}
-        {guests.isLoading && <p className="text-[13px] text-zinc-500">Loading guests…</p>}
-        {guests.data?.length === 0 && (
+        {emails.isLoading && <p className="text-[13px] text-zinc-500">Loading guests…</p>}
+        {emails.isEmpty && (
           <p className="text-[13px] text-zinc-500">No guests yet. Chaser reads the sheet every 10 minutes once the invitation is scheduled.</p>
         )}
-        {!!guests.data?.length && (
-          <ul className="max-h-96 divide-y divide-zinc-100 overflow-y-auto text-[13px] dark:divide-zinc-800">
-            {guests.data.map((guest) => (
-              <li key={guest.email} className="flex items-center justify-between gap-3 py-2">
-                <span className="min-w-0 truncate">{guest.email}</span>
-                <span className="flex shrink-0 gap-3">
-                  <span className="text-zinc-400">{guest.invited_at ? "Invited" : "Not invited yet"}</span>
-                  <span className={cn("w-16 text-right font-medium", RSVP_STYLES[guest.rsvp].className)}>{RSVP_STYLES[guest.rsvp].label}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+        {guests.length > 0 && (
+          <GuestsTable guests={guests} canInvite={canSend.invitation} canRemind={canSend.reminder} onSend={emails.ask}>
+            {canSend.invitation && notInvited.length > 0 && (
+              <Button variant="outline" size="lg" onClick={() => emails.ask("invitation", notInvited)}>
+                Invite {notInvited.length} not invited yet
+              </Button>
+            )}
+            {canSend.reminder && notReminded.length > 0 && (
+              <Button variant="outline" size="lg" onClick={() => emails.ask("reminder", notReminded)}>
+                Remind {notReminded.length} not reminded yet
+              </Button>
+            )}
+          </GuestsTable>
         )}
       </section>
-      <section className={cardClassName}>
-        <h2 className="mb-1 text-[15px] font-semibold">Automations</h2>
-        <p className="mb-3 text-[12px] text-zinc-500">What Chaser sends to these guests. Edit them like any automation.</p>
-        <ul className="space-y-1.5 text-[13px]">
-          {invitation.flows.map((flow) => (
-            <li key={flow.id}>
-              <Link href={`/chaser/automations/${flow.id}`} className="flex justify-between gap-2 hover:underline">
-                <span className="truncate">{flow.name}</span>
-                <span className="shrink-0 text-zinc-400">{flow.status === "published" ? "On" : flow.status === "paused" ? "Paused" : "Draft"}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <InvitationAutomations invitation={invitation} />
+      <SendToGuestsDialog emails={emails} />
     </div>
   );
 }

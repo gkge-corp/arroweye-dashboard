@@ -38,6 +38,16 @@ export interface InvitationSummary {
   updated_at: string;
 }
 
+export interface InvitationFlow {
+  id: string;
+  name: string;
+  status: "draft" | "published" | "paused";
+  /** What starts it, from the published version. Days and answer depend on the type. */
+  trigger: { type: string | null; days: number | null; answer: "accepted" | "declined" | null };
+  /** Guests whose latest email from it failed. */
+  failed_guests: number;
+}
+
 export interface InvitationDetail extends InvitationSummary {
   event_id: number | null;
   fields: Omit<InvitationFields, "design">;
@@ -50,7 +60,7 @@ export interface InvitationDetail extends InvitationSummary {
   footer_image_key: string | null;
   footer_image_url: string | null;
   share_with: string;
-  flows: { id: string; name: string; status: string }[];
+  flows: InvitationFlow[];
 }
 
 export interface InvitationList {
@@ -65,6 +75,26 @@ export interface InvitationGuest {
   invited_at: string | null;
   rsvp: GuestRsvp;
   rsvp_at: string | null;
+  reminded_at: string | null;
+  /** The automatic reminder failed and none has gone out since. */
+  reminder_failed: boolean;
+}
+
+export type GuestEmail = "invitation" | "reminder";
+
+export interface SendToGuestsInput {
+  email: GuestEmail;
+  /** Ten at most per request. */
+  guests: string[];
+  /** Also send to guests who already got this email. */
+  resend: boolean;
+}
+
+/** Guest addresses by what happened to each. Skipped guests had it already or shouldn't get it. */
+export interface SendToGuestsResult {
+  sent: string[];
+  skipped: string[];
+  failed: string[];
 }
 
 export interface InvitationContent {

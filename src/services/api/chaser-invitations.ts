@@ -10,6 +10,8 @@ import type {
   InvitationPreviewInput,
   RsvpAnswer,
   RsvpSummary,
+  SendToGuestsInput,
+  SendToGuestsResult,
 } from "@/types/chaser-invitations";
 
 const BASE = "/api/chaser/invitations";
@@ -31,6 +33,9 @@ export const cancelInvitation = (id: string) => apiRequest<InvitationDetail>({ m
 export const deleteInvitation = (id: string) => apiRequest<void>({ method: "DELETE", url: `${BASE}/${id}` });
 
 export const getInvitationGuests = (id: string) => apiRequest<InvitationGuest[]>({ method: "GET", url: `${BASE}/${id}/guests` });
+
+export const sendToGuests = (id: string, input: SendToGuestsInput) =>
+  apiRequest<SendToGuestsResult>({ method: "POST", url: `${BASE}/${id}/send`, data: input });
 
 export const checkGuestSheet = (sheetUrl: string) =>
   apiRequest<GuestSheetCheck>({ method: "POST", url: `${BASE}/check-sheet`, data: { sheet_url: sheetUrl } });
