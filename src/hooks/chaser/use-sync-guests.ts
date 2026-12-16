@@ -12,9 +12,9 @@ export function useSyncGuests(invitationId: string | null) {
     mutationFn: () => syncInvitation(invitationId!),
     onSuccess: ({ added, invitation }) => {
       queryClient.setQueryData(invitationKey(invitation.id), invitation);
-      if (added === null) toast.error(invitation.last_sync_error ?? "The guest sheet couldn't be read. Try again in a moment.");
-      else if (added === 0) toast.success("The guest list matches the sheet");
-      else toast.success(`Added ${added} new guest${added === 1 ? "" : "s"}`);
+      // A failed sync is shown above the guests, from the invitation just stored.
+      if (added === 0) toast.success("The guest list matches the sheet");
+      if (added) toast.success(`Added ${added} new guest${added === 1 ? "" : "s"}`);
       return queryClient.invalidateQueries({ queryKey: [...invitationKey(invitation.id), "guests"] });
     },
   });

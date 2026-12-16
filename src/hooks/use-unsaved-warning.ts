@@ -23,7 +23,7 @@ export function useUnsavedWarning(isUnsaved: boolean) {
     const askFirst = (event: MouseEvent) => {
       const link = (event.target as Element).closest("a");
       const staysHere = !link || link.target === "_blank" || event.metaKey || event.ctrlKey || event.shiftKey;
-      if (staysHere || link.origin !== window.location.origin || window.confirm(MESSAGE)) return;
+      if (staysHere || link.origin !== window.location.origin || link.pathname === window.location.pathname || window.confirm(MESSAGE)) return;
       event.preventDefault();
       event.stopPropagation();
     };

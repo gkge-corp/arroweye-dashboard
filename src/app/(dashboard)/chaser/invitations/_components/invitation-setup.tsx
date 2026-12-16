@@ -9,7 +9,7 @@ import { DatePicker } from "../../_components/date-picker";
 import { OptionSelect } from "../../_components/option-select";
 
 function SheetResult({ composer }: { composer: InvitationComposer }) {
-  const { sheet, status } = composer;
+  const { sheet } = composer;
   if (!sheet) {
     return (
       <p className="text-[12px] text-zinc-500">
@@ -21,10 +21,40 @@ function SheetResult({ composer }: { composer: InvitationComposer }) {
   return (
     <p className="flex items-center gap-1.5 text-[12px] text-emerald-700 dark:text-emerald-400">
       <CheckCircle2 className="size-3.5" />
-      {sheet.guest_count} guests found
-      {/* Once scheduled, the guest list below has the live count. */}
-      {status === "draft" && sheet.already_invited > 0 && `, ${sheet.already_invited} already invited`}.
+      {sheet.guest_count} guests found{sheet.already_invited > 0 && `, ${sheet.already_invited} already invited`}.
     </p>
+  );
+}
+
+export function GuestSheetField({ composer, disabled }: { composer: InvitationComposer; disabled: boolean }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor="guest-sheet" className={labelClassName}>
+        Guest sheet
+      </label>
+      <div className="flex gap-2">
+        <input
+          id="guest-sheet"
+          type="url"
+          value={composer.sheetUrl}
+          onChange={(event) => composer.setSheetUrl(event.target.value)}
+          placeholder="Paste the Google Sheet link"
+          disabled={disabled}
+          className={inputClassName}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          className="h-10"
+          disabled={disabled || !composer.sheetUrl.trim() || composer.isCheckingSheet}
+          onClick={composer.checkSheet}
+        >
+          {composer.isCheckingSheet && <Loader2 className="size-4 animate-spin" />}
+          Check
+        </Button>
+      </div>
+      <SheetResult composer={composer} />
+    </div>
   );
 }
 
@@ -33,7 +63,7 @@ export function InvitationSetup({ composer, disabled }: { composer: InvitationCo
   const isDraft = composer.status === "draft";
 
   return (
-    <div className={`${cardClassName} grid gap-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,12rem)] lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_20rem]`}>
+    <div className={`${cardClassName} grid gap-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,12rem)]`}>
       <div className="space-y-1.5">
         <label className={labelClassName}>Project</label>
         <OptionSelect
@@ -45,35 +75,8 @@ export function InvitationSetup({ composer, disabled }: { composer: InvitationCo
           disabled={disabled || !isDraft}
         />
       </div>
+      <GuestSheetField composer={composer} disabled={disabled} />
       <div className="space-y-1.5">
-        <label htmlFor="guest-sheet" className={labelClassName}>
-          Guest sheet
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="guest-sheet"
-            type="url"
-            value={composer.sheetUrl}
-            onChange={(event) => composer.setSheetUrl(event.target.value)}
-            placeholder="Paste the Google Sheet link"
-            disabled={disabled}
-            className={inputClassName}
-          />
-          <Button
-            type="button"
-            variant="outline"
-            className="h-10"
-            disabled={disabled || !composer.sheetUrl.trim() || composer.isCheckingSheet}
-            onClick={composer.checkSheet}
-          >
-            {composer.isCheckingSheet && <Loader2 className="size-4 animate-spin" />}
-            Check
-          </Button>
-        </div>
-        <SheetResult composer={composer} />
-      </div>
-      {/* Lines up with the Automations card below. */}
-      <div className="space-y-1.5 lg:pl-8">
         <label className={labelClassName}>Start sending on</label>
         <DatePicker
           value={composer.sendOn}

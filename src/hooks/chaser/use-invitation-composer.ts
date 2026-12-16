@@ -123,7 +123,8 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
 
   // A new invitation is kept in this browser's draft, so only saved ones can lose changes.
   const isEditable = Boolean(invitationId) && detail.data?.status !== "cancelled";
-  useUnsavedWarning(isEditable && savedContents !== null && contents !== savedContents);
+  const hasUnsavedChanges = isEditable && savedContents !== null && contents !== savedContents;
+  useUnsavedWarning(hasUnsavedChanges);
 
   const fillFromEvent = (event: Event) => {
     setEventId(event.id);
@@ -316,6 +317,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     pickFooterImage: footerImage.pickImage,
     removeFooterImage: footerImage.removeImage,
     isBusy,
+    hasUnsavedChanges,
     save: () => save.mutate(),
     isSaving: save.isPending,
     schedule: () => schedule.mutate(),
