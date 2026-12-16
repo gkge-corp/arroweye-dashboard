@@ -109,7 +109,7 @@ export function InvitationComposer({ invitationId, initialEventId = null }: { in
 
       <InvitationSetup composer={composer} disabled={disabled} />
 
-      {saved && status !== "draft" && <InvitationGuests invitation={saved} />}
+      {saved && status !== "draft" && <InvitationGuests invitation={saved} guestSync={composer.guestSync} />}
 
       <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div className="flex items-center gap-1 border-b border-zinc-200 px-2 py-1.5 dark:border-zinc-800">

@@ -63,6 +63,12 @@ export interface InvitationDetail extends InvitationSummary {
   flows: InvitationFlow[];
 }
 
+export interface GuestSyncResult {
+  /** Null when the sheet couldn't be read; the invitation's last_sync_error says why. */
+  added: number | null;
+  invitation: InvitationDetail;
+}
+
 export interface InvitationList {
   invitations: InvitationSummary[];
   projects: { id: number; title: string; code: string | null }[];
