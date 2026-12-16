@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useInvitationImage } from "@/hooks/chaser/use-invitation-image";
+import { useSendNow } from "@/hooks/chaser/use-send-now";
 import { INVITATIONS_KEY, invitationKey, useInvitationsQuery } from "@/hooks/chaser/use-invitations";
 import { toInvitationEventFields, useInvitationEvents } from "@/hooks/use-invitation-events";
 import { useUnsavedWarning } from "@/hooks/use-unsaved-warning";
@@ -179,8 +180,8 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     };
   };
 
-  const persist = async () => {
-    const input = { ...(await toContent()), campaign_id: projectId!, event_id: eventId, sheet_url: sheetUrl.trim(), send_on: sendOn };
+  const persist = async (sendDate = sendOn) => {
+    const input = { ...(await toContent()), campaign_id: projectId!, event_id: eventId, sheet_url: sheetUrl.trim(), send_on: sendDate };
     return invitationId ? updateInvitation(invitationId, input) : createInvitation(input);
   };
 
@@ -195,7 +196,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
   };
 
   const save = useMutation({
-    mutationFn: persist,
+    mutationFn: () => persist(),
     onSuccess: (saved) => {
       afterSave(saved);
       toast.success(saved.status === "draft" ? "Draft saved" : "Changes saved. Emails not sent yet use them.");
@@ -203,23 +204,43 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     onError: toastLocalError,
   });
 
+  const saveAndSchedule = async (sendDate?: string) => {
+    const saved = await persist(sendDate);
+    try {
+      return await scheduleInvitation(saved.id);
+    } catch (error) {
+      // It's saved even so: move on to its page, where trying again doesn't create another one.
+      afterSave(saved);
+      void queryClient.invalidateQueries({ queryKey: invitationKey(saved.id) });
+      throw error;
+    }
+  };
+
+  const afterSchedule = (scheduled: InvitationDetail) => {
+    afterSave(scheduled);
+    void queryClient.invalidateQueries({ queryKey: ["chaser"] });
+  };
+
   const schedule = useMutation({
-    mutationFn: async () => {
-      const saved = await persist();
-      try {
-        return await scheduleInvitation(saved.id);
-      } catch (error) {
-        // It's saved even so: move on to its page, where trying again doesn't create another one.
-        afterSave(saved);
-        void queryClient.invalidateQueries({ queryKey: invitationKey(saved.id) });
-        throw error;
-      }
-    },
+    mutationFn: () => saveAndSchedule(),
     onSuccess: (scheduled) => {
-      afterSave(scheduled);
-      void queryClient.invalidateQueries({ queryKey: ["chaser"] });
+      afterSchedule(scheduled);
       toast.success(`Scheduled. Invites go out from ${scheduled.send_on}.`);
     },
+    onError: toastLocalError,
+  });
+
+  const sendNow = useSendNow({
+    sheetUrl: sheetUrl.trim(),
+    schedule: async () => {
+      const today = todayInMailerZone();
+      setSendOn(today);
+      const scheduled = await saveAndSchedule(today);
+      // Sending can take a while; leaving the page meanwhile shouldn't bring this back as a new invitation.
+      if (!invitationId) clearInvitationDraft();
+      return scheduled;
+    },
+    onScheduled: afterSchedule,
     onError: toastLocalError,
   });
 
@@ -247,7 +268,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
   const status = saved?.status ?? "draft";
   const invitationError = validateInvitation(invitation);
   const missing = !projectId ? "Pick the project." : !sheetUrl.trim() ? "Add the guest sheet link." : invitationError;
-  const isBusy = save.isPending || schedule.isPending || cancel.isPending || sendTest.isPending;
+  const isBusy = save.isPending || schedule.isPending || cancel.isPending || sendTest.isPending || sendNow.isSending;
 
   return {
     saved,
@@ -291,6 +312,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     isSaving: save.isPending,
     schedule: () => schedule.mutate(),
     isScheduling: schedule.isPending,
+    sendNow,
     cancel: () => cancel.mutate(),
     isCancelling: cancel.isPending,
     sendTest: (email: InvitationEmail = "invitation") => sendTest.mutate(email),
