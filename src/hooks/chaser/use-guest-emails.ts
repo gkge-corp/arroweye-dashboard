@@ -4,12 +4,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { invitationKey, useInvitationGuests } from "@/hooks/chaser/use-invitations";
+import { notInvitedYet, sendInBatches } from "@/lib/chaser/send-in-batches";
 import { todayInMailerZone } from "@/lib/mailer/schedule-dates";
-import { sendToGuests } from "@/services/api/chaser-invitations";
 import type { GuestEmail, InvitationCounts, InvitationDetail, InvitationGuest, SendToGuestsInput, SendToGuestsResult } from "@/types/chaser-invitations";
-
-// The API takes ten guests per request.
-const BATCH_SIZE = 10;
 
 const countGuests = (guests: InvitationGuest[]): InvitationCounts => ({
   guests: guests.length,
@@ -34,17 +31,7 @@ export function useGuestEmails(invitation: InvitationDetail) {
   const [sentSoFar, setSentSoFar] = useState(0);
 
   const send = useMutation({
-    mutationFn: async ({ guests, ...input }: SendToGuestsInput) => {
-      const total: SendToGuestsResult = { sent: [], skipped: [], failed: [] };
-      for (let start = 0; start < guests.length; start += BATCH_SIZE) {
-        const batch = await sendToGuests(invitation.id, { ...input, guests: guests.slice(start, start + BATCH_SIZE) });
-        total.sent.push(...batch.sent);
-        total.skipped.push(...batch.skipped);
-        total.failed.push(...batch.failed);
-        setSentSoFar(total.sent.length);
-      }
-      return total;
-    },
+    mutationFn: (input: SendToGuestsInput) => sendInBatches(invitation.id, input, setSentSoFar),
     onSuccess: toastResult,
     // Also after an error: earlier batches may have gone out.
     onSettled: () => {
@@ -70,7 +57,7 @@ export function useGuestEmails(invitation: InvitationDetail) {
     isLoading: query.isLoading,
     isEmpty: query.data?.length === 0,
     canSend,
-    notInvited: guests.filter((guest) => !guest.invited_at && guest.rsvp === "pending").map((guest) => guest.email),
+    notInvited: notInvitedYet(guests),
     notReminded: guests.filter((guest) => guest.rsvp === "accepted" && !guest.reminded_at).map((guest) => guest.email),
     pending,
     ask,

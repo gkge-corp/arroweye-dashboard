@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CalendarClock, FlaskConical, HeartHandshake, Loader2, Mail } from "lucide-react";
+import { ArrowLeft, CalendarClock, FlaskConical, HeartHandshake, Loader2, Mail, Send } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import { InvitationGuests } from "./invitation-guests";
 import { InvitationPanel } from "./invitation-panel";
 import { InvitationSetup } from "./invitation-setup";
 import { InvitationStatusBadge } from "./invitation-status-badge";
+import { SendNowDialog } from "./send-now-dialog";
 
 type ComposerView = "invitation" | "appreciation";
 
@@ -91,10 +92,16 @@ export function InvitationComposer({ invitationId, initialEventId = null }: { in
               {status === "draft" ? "Save draft" : "Save changes"}
             </Button>
             {status === "draft" && (
-              <Button type="button" disabled={disabled || !!blocked} title={blocked} onClick={composer.schedule}>
-                {composer.isScheduling ? <Loader2 className="size-4 animate-spin" /> : <CalendarClock className="size-4" />}
-                Schedule
-              </Button>
+              <>
+                <Button type="button" variant="outline" disabled={disabled || !!blocked} title={blocked} onClick={composer.schedule}>
+                  {composer.isScheduling ? <Loader2 className="size-4 animate-spin" /> : <CalendarClock className="size-4" />}
+                  Schedule
+                </Button>
+                <Button type="button" disabled={disabled || !!blocked} title={blocked} onClick={composer.sendNow.ask}>
+                  <Send className="size-4" />
+                  Send now
+                </Button>
+              </>
             )}
           </div>
         )}
@@ -135,6 +142,7 @@ export function InvitationComposer({ invitationId, initialEventId = null }: { in
         </div>
       </div>
 
+      <SendNowDialog sendNow={composer.sendNow} />
       <CancelDialog
         open={cancelOpen}
         onOpenChange={setCancelOpen}
