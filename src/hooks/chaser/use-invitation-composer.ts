@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { useInvitationImage } from "@/hooks/chaser/use-invitation-image";
 import { useSendNow } from "@/hooks/chaser/use-send-now";
+import { useSyncGuests } from "@/hooks/chaser/use-sync-guests";
 import { INVITATIONS_KEY, invitationKey, useInvitationsQuery } from "@/hooks/chaser/use-invitations";
 import { toInvitationEventFields, useInvitationEvents } from "@/hooks/use-invitation-events";
 import { useUnsavedWarning } from "@/hooks/use-unsaved-warning";
@@ -259,13 +260,19 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     onError: toastLocalError,
   });
 
-  const check = useMutation({
-    mutationFn: () => checkGuestSheet(sheetUrl.trim()),
-    onSuccess: setSheet,
-  });
-
   const saved = detail.data ?? null;
   const status = saved?.status ?? "draft";
+  const guestSync = useSyncGuests(invitationId);
+
+  const check = useMutation({
+    mutationFn: () => checkGuestSheet(sheetUrl.trim()),
+    onSuccess: (result) => {
+      setSheet(result);
+      // Keeps the guest list in step with the count just shown. A link not saved yet isn't what Chaser syncs.
+      if (status === "scheduled" && sheetUrl.trim() === saved?.sheet_url) guestSync.sync();
+    },
+  });
+
   const invitationError = validateInvitation(invitation);
   const missing = !projectId ? "Pick the project." : !sheetUrl.trim() ? "Add the guest sheet link." : invitationError;
   const isBusy = save.isPending || schedule.isPending || cancel.isPending || sendTest.isPending || sendNow.isSending;
@@ -284,6 +291,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     sheet,
     checkSheet: () => check.mutate(),
     isCheckingSheet: check.isPending,
+    guestSync,
     sendOn,
     setSendOn,
     invitation,

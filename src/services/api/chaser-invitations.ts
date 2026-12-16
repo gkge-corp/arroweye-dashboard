@@ -1,6 +1,7 @@
 import apiRequest from "@/Server/Api";
 import type {
   GuestSheetCheck,
+  GuestSyncResult,
   InvitationContent,
   InvitationDetail,
   InvitationGuest,
@@ -27,6 +28,8 @@ export const updateInvitation = (id: string, input: InvitationInput) =>
   apiRequest<InvitationDetail>({ method: "PUT", url: `${BASE}/${id}`, data: input });
 
 export const scheduleInvitation = (id: string) => apiRequest<InvitationDetail>({ method: "POST", url: `${BASE}/${id}/schedule` });
+
+export const syncInvitation = (id: string) => apiRequest<GuestSyncResult>({ method: "POST", url: `${BASE}/${id}/sync` });
 
 export const cancelInvitation = (id: string) => apiRequest<InvitationDetail>({ method: "POST", url: `${BASE}/${id}/cancel` });
 
