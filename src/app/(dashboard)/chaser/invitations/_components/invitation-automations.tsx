@@ -17,6 +17,7 @@ const days = (count: number) => `${count} day${count === 1 ? "" : "s"}`;
 function startsWhen({ type, days: count, answer }: InvitationFlow["trigger"]) {
   if (type === "guest_added") return "When a guest is added to the sheet";
   if (type === "guest_responded") return answer === "declined" ? "When a guest declines" : "When a guest accepts";
+  if (type === "event_coming_up" && count === 0) return "On the day of the event";
   if (type === "event_coming_up") return `${days(count ?? 1)} before the event`;
   if (type === "event_finished") return `${days(count ?? 1)} after the event`;
   return "Not set up yet";

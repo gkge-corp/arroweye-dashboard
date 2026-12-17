@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { invitationKey, useInvitationGuests } from "@/hooks/chaser/use-invitations";
 import { notInvitedYet, sendInBatches } from "@/lib/chaser/send-in-batches";
-import { todayInMailerZone } from "@/lib/mailer/schedule-dates";
+import { todayInMailerZone, toMailerZoneParts } from "@/lib/mailer/schedule-dates";
 import type { GuestEmail, InvitationCounts, InvitationDetail, InvitationGuest, SendToGuestsInput, SendToGuestsResult } from "@/types/chaser-invitations";
 
 const countGuests = (guests: InvitationGuest[]): InvitationCounts => ({
@@ -14,6 +14,13 @@ const countGuests = (guests: InvitationGuest[]): InvitationCounts => ({
   accepted: guests.filter((guest) => guest.rsvp === "accepted").length,
   declined: guests.filter((guest) => guest.rsvp === "declined").length,
 });
+
+/** Reminders can go out until the event starts; without a start time, all day. */
+function eventHasStarted({ event_date, fields }: InvitationDetail) {
+  const { date, time } = toMailerZoneParts(new Date().toISOString());
+  if (date !== event_date) return date > event_date;
+  return Boolean(fields.startTime) && time >= fields.startTime;
+}
 
 const emailCount = (count: number) => `${count} email${count === 1 ? "" : "s"}`;
 
@@ -48,7 +55,7 @@ export function useGuestEmails(invitation: InvitationDetail) {
   const isScheduled = invitation.status === "scheduled";
   const canSend: Record<GuestEmail, boolean> = {
     invitation: isScheduled && invitation.event_date >= today,
-    reminder: isScheduled && invitation.event_date > today,
+    reminder: isScheduled && !eventHasStarted(invitation),
   };
 
   return {
