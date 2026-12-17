@@ -3,7 +3,7 @@ import type { GuestRsvp } from "@/types/chaser-invitations";
 export type FlowNodeGroup = "trigger" | "logic" | "action" | "end";
 
 export type ConfigField =
-  | { key: string; label: string; kind: "number"; min: number; max: number; suffix?: string }
+  | { key: string; label: string; kind: "number"; min: number; max: number; default?: number; suffix?: string }
   | { key: string; label: string; kind: "select"; options: { value: string; label: string }[] }
   | { key: string; label: string; kind: "text"; placeholder?: string };
 

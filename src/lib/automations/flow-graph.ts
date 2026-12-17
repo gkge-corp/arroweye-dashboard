@@ -59,7 +59,7 @@ export const defaultConfig = (spec: NodeSpec): Record<string, unknown> => {
   }
   return Object.fromEntries(
     spec.fields.flatMap((field): [string, unknown][] => {
-      if (field.kind === "number") return [[field.key, field.min]];
+      if (field.kind === "number") return [[field.key, field.default ?? field.min]];
       if (field.kind === "select") return [[field.key, field.options[0]?.value]];
       return [];
     }),
