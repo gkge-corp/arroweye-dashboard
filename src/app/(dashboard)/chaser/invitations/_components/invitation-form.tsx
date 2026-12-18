@@ -143,7 +143,7 @@ function EventPicker({ mailer, disabled }: { mailer: Mailer; disabled: boolean }
   );
 }
 
-function ImagePicker({
+export function ImagePicker({
   label,
   image,
   onPick,

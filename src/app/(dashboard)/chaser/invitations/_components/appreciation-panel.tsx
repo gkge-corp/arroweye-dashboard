@@ -14,6 +14,7 @@ import type { AppreciationContent } from "@/types/chaser-invitations";
 import { DesignControls } from "./design-controls";
 import { EmailPreviewFrame } from "./email-preview-frame";
 import { EmailSectionBar, type EmailSection } from "./email-section-bar";
+import { ImagePicker } from "./invitation-form";
 
 type LineField = Exclude<keyof AppreciationContent, "message">;
 
@@ -94,6 +95,13 @@ export function AppreciationPanel({
               Sent the day after the event to guests who accepted.
             </p>
             {LINES.map(line)}
+            <ImagePicker
+              label="Image under the header"
+              image={composer.appreciationImage}
+              onPick={composer.pickAppreciationImage}
+              onRemove={composer.removeAppreciationImage}
+              disabled={disabled}
+            />
             <CountedTextarea
               id="appreciation-message"
               name="message"

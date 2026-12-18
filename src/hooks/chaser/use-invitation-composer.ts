@@ -62,6 +62,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
   const [isEventApplied, setIsEventApplied] = useState(false);
   const heroImage = useInvitationImage();
   const footerImage = useInvitationImage();
+  const appreciationImage = useInvitationImage();
 
   const fillFromSaved = (saved: InvitationDetail) => {
     setInvitation({ ...DEFAULT_INVITATION, ...saved.fields, design: saved.design });
@@ -73,6 +74,9 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     setSendOn(saved.send_on);
     if (saved.image_key && saved.image_url) heroImage.setStoredImage(saved.image_key, saved.image_url);
     if (saved.footer_image_key && saved.footer_image_url) footerImage.setStoredImage(saved.footer_image_key, saved.footer_image_url);
+    if (saved.appreciation_image_key && saved.appreciation_image_url) {
+      appreciationImage.setStoredImage(saved.appreciation_image_key, saved.appreciation_image_url);
+    }
   };
 
   // Saved invitations load from Chaser; a new one from this browser's draft (after mount: no localStorage on the server).
@@ -112,6 +116,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     appreciationDesignOverride,
     heroImage.image?.previewUrl,
     footerImage.image?.previewUrl,
+    appreciationImage.image?.previewUrl,
   ]);
   const [savedContents, setSavedContents] = useState<string | null>(null);
 
@@ -179,6 +184,7 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
       appreciation_design: appreciationDesignOverride,
       image_key: (await heroImage.ensureImageUploaded()) ?? null,
       footer_image_key: (await footerImage.ensureImageUploaded()) ?? null,
+      appreciation_image_key: (await appreciationImage.ensureImageUploaded()) ?? null,
     };
   };
 
@@ -316,6 +322,9 @@ export const useInvitationComposer = (invitationId: string | null, initialEventI
     footerImage: footerImage.image,
     pickFooterImage: footerImage.pickImage,
     removeFooterImage: footerImage.removeImage,
+    appreciationImage: appreciationImage.image,
+    pickAppreciationImage: appreciationImage.pickImage,
+    removeAppreciationImage: appreciationImage.removeImage,
     isBusy,
     hasUnsavedChanges,
     save: () => save.mutate(),
