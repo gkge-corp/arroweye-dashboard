@@ -30,7 +30,7 @@ function toastResult({ sent, skipped, failed }: SendToGuestsResult) {
   else if (!failed.length && skipped.length) toast.info("Nothing to send. Those guests already have it.");
 }
 
-/** The guest list, and sending invites and reminders to guests by hand. */
+/** The guest list, and sending invites, reminders and thank-yous to guests by hand. */
 export function useGuestEmails(invitation: InvitationDetail) {
   const queryClient = useQueryClient();
   const query = useInvitationGuests(invitation.id);
@@ -56,6 +56,7 @@ export function useGuestEmails(invitation: InvitationDetail) {
   const canSend: Record<GuestEmail, boolean> = {
     invitation: isScheduled && invitation.event_date >= today,
     reminder: isScheduled && !eventHasStarted(invitation),
+    appreciation: isScheduled && eventHasStarted(invitation),
   };
 
   return {
@@ -65,6 +66,7 @@ export function useGuestEmails(invitation: InvitationDetail) {
     isEmpty: query.data?.length === 0,
     canSend,
     notInvited: notInvitedYet(guests),
+    accepted: guests.filter((guest) => guest.rsvp === "accepted").map((guest) => guest.email),
     notReminded: guests.filter((guest) => guest.rsvp === "accepted" && !guest.reminded_at).map((guest) => guest.email),
     pending,
     ask,

@@ -21,10 +21,10 @@ interface GuestsTableProps extends GuestSendOptions {
   children?: React.ReactNode;
 }
 
-export function GuestsTable({ guests, canInvite, canRemind, onSend, children }: GuestsTableProps) {
+export function GuestsTable({ guests, canInvite, canRemind, canThank, onSend, children }: GuestsTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const columns = useMemo(() => guestColumns({ canInvite, canRemind, onSend }), [canInvite, canRemind, onSend]);
+  const columns = useMemo(() => guestColumns({ canInvite, canRemind, canThank, onSend }), [canInvite, canRemind, canThank, onSend]);
 
   const table = useTable({
     features: guestTableFeatures,

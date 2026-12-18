@@ -88,7 +88,7 @@ export interface InvitationGuest {
   reminder_failed: boolean;
 }
 
-export type GuestEmail = "invitation" | "reminder";
+export type GuestEmail = "invitation" | "reminder" | "appreciation";
 
 export interface SendToGuestsInput {
   email: GuestEmail;
