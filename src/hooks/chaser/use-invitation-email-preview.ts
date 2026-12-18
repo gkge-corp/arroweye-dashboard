@@ -18,8 +18,10 @@ export function useInvitationEmailPreview(composer: InvitationComposer, email: I
     appreciation_design: composer.hasOwnAppreciationDesign ? composer.appreciationDesign : null,
     image_key: null,
     footer_image_key: null,
+    appreciation_image_key: null,
     image_src: composer.image?.previewUrl ?? null,
     footer_image_src: composer.footerImage?.previewUrl ?? null,
+    appreciation_image_src: composer.appreciationImage?.previewUrl ?? null,
   };
   // A string, so the debounce settles: a fresh object every render would restart it forever.
   const content = useDebouncedValue(JSON.stringify(input), PREVIEW_DEBOUNCE_MS);

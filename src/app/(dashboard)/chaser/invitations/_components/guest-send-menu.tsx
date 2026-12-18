@@ -8,13 +8,15 @@ import type { GuestEmail, InvitationGuest } from "@/types/chaser-invitations";
 export interface GuestSendOptions {
   canInvite: boolean;
   canRemind: boolean;
+  canThank: boolean;
   onSend: (email: GuestEmail, addresses: string[], resend?: boolean) => void;
 }
 
-export function GuestSendMenu({ guest, canInvite, canRemind, onSend }: GuestSendOptions & { guest: InvitationGuest }) {
+export function GuestSendMenu({ guest, canInvite, canRemind, canThank, onSend }: GuestSendOptions & { guest: InvitationGuest }) {
   const showInvite = canInvite && guest.rsvp !== "declined";
   const showRemind = canRemind && guest.rsvp === "accepted";
-  if (!showInvite && !showRemind) return null;
+  const showThank = canThank && guest.rsvp === "accepted";
+  if (!showInvite && !showRemind && !showThank) return null;
 
   return (
     <DropdownMenu>
@@ -34,6 +36,7 @@ export function GuestSendMenu({ guest, canInvite, canRemind, onSend }: GuestSend
             {guest.reminded_at ? "Send reminder again" : "Send reminder"}
           </DropdownMenuItem>
         )}
+        {showThank && <DropdownMenuItem onSelect={() => onSend("appreciation", [guest.email])}>Send thank-you</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
   );

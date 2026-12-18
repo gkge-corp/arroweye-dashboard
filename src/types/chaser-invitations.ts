@@ -59,6 +59,8 @@ export interface InvitationDetail extends InvitationSummary {
   image_url: string | null;
   footer_image_key: string | null;
   footer_image_url: string | null;
+  appreciation_image_key: string | null;
+  appreciation_image_url: string | null;
   share_with: string;
   flows: InvitationFlow[];
 }
@@ -86,7 +88,7 @@ export interface InvitationGuest {
   reminder_failed: boolean;
 }
 
-export type GuestEmail = "invitation" | "reminder";
+export type GuestEmail = "invitation" | "reminder" | "appreciation";
 
 export interface SendToGuestsInput {
   email: GuestEmail;
@@ -110,12 +112,14 @@ export interface InvitationContent {
   appreciation_design: InvitationDesign | null;
   image_key: string | null;
   footer_image_key: string | null;
+  appreciation_image_key: string | null;
 }
 
 /** Previews also take the composer's own image URLs, so a picked image shows before it's uploaded. */
 export interface InvitationPreviewInput extends InvitationContent {
   image_src: string | null;
   footer_image_src: string | null;
+  appreciation_image_src: string | null;
 }
 
 export interface InvitationInput extends InvitationContent {

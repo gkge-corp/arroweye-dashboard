@@ -4,11 +4,13 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { GuestEmailsState } from "@/hooks/chaser/use-guest-emails";
-import type { SendToGuestsInput } from "@/types/chaser-invitations";
+import type { GuestEmail, SendToGuestsInput } from "@/types/chaser-invitations";
+
+const EMAIL_NAMES: Record<GuestEmail, string> = { invitation: "invitation", reminder: "reminder", appreciation: "thank-you" };
 
 function describe({ email, guests, resend }: SendToGuestsInput) {
   const to = guests.length === 1 ? guests[0] : `${guests.length} guests`;
-  const name = email === "invitation" ? "invitation" : "reminder";
+  const name = EMAIL_NAMES[email];
   return {
     title: resend ? `Send the ${name} again?` : `Send the ${name}?`,
     description: resend

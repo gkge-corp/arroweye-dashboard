@@ -14,7 +14,7 @@ import { SendToGuestsDialog } from "./send-to-guests-dialog";
 /** The guests Chaser took from the sheet, and sending to them by hand. */
 export function InvitationGuests({ invitation, guestSync }: { invitation: InvitationDetail; guestSync: GuestSyncState }) {
   const emails = useGuestEmails(invitation);
-  const { guests, counts, notInvited, notReminded, canSend } = emails;
+  const { guests, counts, notInvited, notReminded, accepted, canSend } = emails;
   const syncError = invitation.last_sync_error;
   const syncedAgo = invitation.last_synced_at && formatDistanceToNow(new Date(invitation.last_synced_at), { addSuffix: true });
 
@@ -57,7 +57,13 @@ export function InvitationGuests({ invitation, guestSync }: { invitation: Invita
         <p className="text-[13px] text-zinc-500">No guests yet. Chaser reads the sheet every 10 minutes once the invitation is scheduled.</p>
       )}
       {guests.length > 0 && (
-        <GuestsTable guests={guests} canInvite={canSend.invitation} canRemind={canSend.reminder} onSend={emails.ask}>
+        <GuestsTable
+          guests={guests}
+          canInvite={canSend.invitation}
+          canRemind={canSend.reminder}
+          canThank={canSend.appreciation}
+          onSend={emails.ask}
+        >
           {canSend.invitation && notInvited.length > 0 && (
             <Button variant="outline" size="lg" onClick={() => emails.ask("invitation", notInvited)}>
               Invite {notInvited.length} not invited yet
@@ -66,6 +72,11 @@ export function InvitationGuests({ invitation, guestSync }: { invitation: Invita
           {canSend.reminder && notReminded.length > 0 && (
             <Button variant="outline" size="lg" onClick={() => emails.ask("reminder", notReminded)}>
               Remind {notReminded.length} not reminded yet
+            </Button>
+          )}
+          {canSend.appreciation && accepted.length > 0 && (
+            <Button variant="outline" size="lg" onClick={() => emails.ask("appreciation", accepted)}>
+              Thank {accepted.length} who accepted
             </Button>
           )}
         </GuestsTable>
