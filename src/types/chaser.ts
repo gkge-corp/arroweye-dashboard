@@ -154,7 +154,7 @@ export interface SheetProject {
   sheet_url: string;
   last_synced_at: string | null;
   sync_error: string | null;
-  /** Only until the project has tasks or meetings. */
+  /** Task sheets only; removing one deletes the project's Chaser tasks and meetings. */
   can_disconnect: boolean;
   issues: SyncIssue[];
 }

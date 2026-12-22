@@ -1,11 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
   approveMeetingItems,
   approveMeetingRecap,
+  deleteMeeting,
   extractMeeting,
   getMeeting,
   sendMeetingRecap,
@@ -33,6 +35,7 @@ const isReadyToApprove = (item: ExtractedItem) =>
 
 export function useChaserMeeting(meetingId: string) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const queryKey = ["chaser", "meeting", meetingId];
   const [checkedIds, setCheckedIds] = useState<number[]>([]);
   // Edits not saved yet, by item. Approving sends what's saved, so an item with a draft can't be approved.
@@ -86,6 +89,16 @@ export function useChaserMeeting(meetingId: string) {
     },
   });
 
+  const remove = useMutation({
+    mutationFn: () => deleteMeeting(meetingId),
+    onSuccess: () => {
+      toast.success("Meeting deleted");
+      // Not this meeting's own query: refetching it would fail while the page is still open.
+      queryClient.invalidateQueries({ queryKey: ["chaser"], predicate: (query) => query.queryKey[1] !== "meeting" });
+      router.push("/chaser");
+    },
+  });
+
   const editItem = (item: ExtractedItem, fields: TaskFields) =>
     JSON.stringify(fields) === JSON.stringify(item.fields) ? dropDraft(item.id) : setDrafts((current) => ({ ...current, [item.id]: fields }));
 
@@ -120,6 +133,8 @@ export function useChaserMeeting(meetingId: string) {
     approveRecap: () => approveRecap.mutate(),
     sendRecap: () => sendRecap.mutate(),
     isRecapBusy: updateRecap.isPending || approveRecap.isPending || sendRecap.isPending,
+    remove: () => remove.mutate(),
+    isRemoving: remove.isPending,
   };
 }
 

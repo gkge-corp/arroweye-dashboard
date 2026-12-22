@@ -33,7 +33,7 @@ export function useSheets() {
 
   const disconnect = useMutation({
     mutationFn: disconnectProjectSheet,
-    onSuccess: () => toast.success("Sheet disconnected. You can connect another one to this project."),
+    onSuccess: () => toast.success("Sheet removed. You can connect another one to this project."),
     onSettled: refresh,
   });
 

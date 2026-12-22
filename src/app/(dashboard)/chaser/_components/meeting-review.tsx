@@ -66,6 +66,19 @@ export function MeetingReview({ meetingId }: { meetingId: string }) {
           <Button asChild variant="ghost" size="lg">
             <Link href="/chaser/meetings/new">New meeting</Link>
           </Button>
+          {canManage && (
+            <ConfirmDialog
+              title={`Delete ${meeting.meeting_id}?`}
+              description={`The minutes, action list and recap are deleted.${hasApproved ? " Tasks approved from this meeting are removed from Chaser and the project sheet, and their follow-ups stop." : ""}`}
+              confirmLabel="Delete meeting"
+              isDestructive
+              onConfirm={state.remove}
+            >
+              <Button variant="ghost" size="lg" className="text-red-600 hover:text-red-700" disabled={state.isRemoving}>
+                {state.isRemoving ? "Deleting…" : "Delete"}
+              </Button>
+            </ConfirmDialog>
+          )}
         </div>
       </header>
 

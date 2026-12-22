@@ -102,14 +102,14 @@ export function ProjectSheetCard({ project, sheets }: { project: SheetProject; s
         <div className="flex gap-1">
           {project.can_disconnect && (
             <ConfirmDialog
-              title={`Disconnect the sheet for ${project.title}?`}
-              description="Chaser stops reading and writing it, and nothing in the sheet is deleted. You can connect another one after."
-              confirmLabel="Disconnect"
+              title={`Remove the sheet for ${project.title}?`}
+              description="The project's tasks, meetings and follow-ups in Chaser are deleted too, and can't be brought back. Nothing in the Google Sheet is deleted. You can connect another sheet after."
+              confirmLabel="Remove sheet"
               isDestructive
               onConfirm={() => sheets.disconnect(project.id)}
             >
               <Button variant="ghost" size="default" disabled={isDisconnecting || isSyncing}>
-                {isDisconnecting ? "Disconnecting…" : "Disconnect"}
+                {isDisconnecting ? "Removing…" : "Remove"}
               </Button>
             </ConfirmDialog>
           )}
