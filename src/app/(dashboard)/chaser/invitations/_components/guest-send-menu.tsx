@@ -36,7 +36,11 @@ export function GuestSendMenu({ guest, canInvite, canRemind, canThank, onSend }:
             {guest.reminded_at ? "Send reminder again" : "Send reminder"}
           </DropdownMenuItem>
         )}
-        {showThank && <DropdownMenuItem onSelect={() => onSend("appreciation", [guest.email])}>Send thank-you</DropdownMenuItem>}
+        {showThank && (
+          <DropdownMenuItem onSelect={() => onSend("appreciation", [guest.email], !!guest.thanked_at)}>
+            {guest.thanked_at ? "Send thank-you again" : "Send thank-you"}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

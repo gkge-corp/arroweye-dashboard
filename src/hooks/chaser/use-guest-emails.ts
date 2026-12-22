@@ -66,7 +66,7 @@ export function useGuestEmails(invitation: InvitationDetail) {
     isEmpty: query.data?.length === 0,
     canSend,
     notInvited: notInvitedYet(guests),
-    accepted: guests.filter((guest) => guest.rsvp === "accepted").map((guest) => guest.email),
+    notThanked: guests.filter((guest) => guest.rsvp === "accepted" && !guest.thanked_at).map((guest) => guest.email),
     notReminded: guests.filter((guest) => guest.rsvp === "accepted" && !guest.reminded_at).map((guest) => guest.email),
     pending,
     ask,
