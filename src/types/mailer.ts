@@ -12,7 +12,7 @@ export interface DesignCorners {
   bottomLeft: number;
 }
 
-export const DESIGN_FONTS = ["avenir", "helvetica", "arial", "verdana", "trebuchet", "georgia", "times", "script"] as const;
+export const DESIGN_FONTS = ["avenir", "futura", "helvetica", "arial", "verdana", "trebuchet", "georgia", "times", "script"] as const;
 export type DesignFont = (typeof DESIGN_FONTS)[number];
 
 export const DESIGN_WEIGHTS = [400, 500, 600, 700] as const;
