@@ -70,6 +70,9 @@ export const getMeeting = (meetingId: string) =>
     skipErrorHandling: true,
   });
 
+export const deleteMeeting = (meetingId: string) =>
+  apiRequest<{ message: string }>({ method: "DELETE", url: `/api/chaser/meetings/${encodeURIComponent(meetingId)}` });
+
 export const extractMeeting = (meetingId: string) =>
   apiRequest<MeetingDetail>({
     method: "POST",
