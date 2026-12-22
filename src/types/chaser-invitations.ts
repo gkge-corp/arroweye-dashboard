@@ -86,6 +86,7 @@ export interface InvitationGuest {
   reminded_at: string | null;
   /** The automatic reminder failed and none has gone out since. */
   reminder_failed: boolean;
+  thanked_at: string | null;
 }
 
 export type GuestEmail = "invitation" | "reminder" | "appreciation";

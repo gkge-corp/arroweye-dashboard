@@ -68,6 +68,12 @@ function ReminderCell({ guest }: { guest: InvitationGuest }) {
   return <SentOn at={guest.reminded_at} missing="Not sent yet" />;
 }
 
+function ThankYouCell({ guest }: { guest: InvitationGuest }) {
+  // Only guests who accepted get thank-yous.
+  if (guest.rsvp !== "accepted") return <span className="text-muted-foreground">–</span>;
+  return <SentOn at={guest.thanked_at} missing="Not sent yet" />;
+}
+
 export const guestColumns = (send: GuestSendOptions) =>
   columnHelper.columns([
     columnHelper.accessor("email", {
@@ -95,6 +101,11 @@ export const guestColumns = (send: GuestSendOptions) =>
       id: "reminder",
       header: "Reminder",
       cell: ({ row }) => <ReminderCell guest={row.original} />,
+    }),
+    columnHelper.display({
+      id: "thankYou",
+      header: "Thank-you",
+      cell: ({ row }) => <ThankYouCell guest={row.original} />,
     }),
     columnHelper.display({
       id: "actions",
