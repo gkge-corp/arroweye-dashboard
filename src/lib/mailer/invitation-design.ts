@@ -33,6 +33,7 @@ export const SIZE_LIMITS: Record<SizeKey, { min: number; max: number }> = {
 
 export const FONT_LABELS: Record<DesignFont, string> = {
   avenir: "Avenir",
+  futura: "Futura",
   helvetica: "Helvetica",
   arial: "Arial",
   verdana: "Verdana",
