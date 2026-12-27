@@ -1,9 +1,9 @@
 "use client";
 
-import { CircleAlert, FileQuestion, GitCompareArrows, Trash2 } from "lucide-react";
+import { CircleAlert, FileQuestion, GitCompareArrows, Scale, Trash2, Unlink } from "lucide-react";
 import type { CanopyRegisterState } from "@/hooks/canopy/use-canopy-register";
 import { cn } from "@/lib/utils";
-import type { CanopyRegisterIssue, CanopyRegisterIssueKind } from "@/types/canopy";
+import type { CanopyIssueSource, CanopyRegisterIssue, CanopyRegisterIssueKind } from "@/types/canopy";
 import { ConflictChoice } from "./conflict-choice";
 import { MissingChoice } from "./missing-choice";
 
@@ -15,7 +15,16 @@ const KINDS: Record<Exclude<CanopyRegisterIssueKind, "error">, { label: string; 
   conflict: { label: "Edited in both places", icon: GitCompareArrows, tone: NEEDS_DECISION },
   missing: { label: "Row removed from the sheet", icon: Trash2, tone: NEEDS_DECISION },
   invalid: { label: "Cell Canopy can't use", icon: CircleAlert, tone: NEEDS_FIX },
-  duplicate: { label: "Occupancy ID used twice", icon: FileQuestion, tone: NEEDS_FIX },
+  duplicate: { label: "ID used twice", icon: FileQuestion, tone: NEEDS_FIX },
+  unmatched: { label: "ID not in the register", icon: Unlink, tone: NEEDS_FIX },
+  mismatch: { label: "Sheets disagree", icon: Scale, tone: NEEDS_FIX },
+};
+
+const SOURCES: Record<CanopyIssueSource, string> = {
+  register: "Property register",
+  maintenance: "Maintenance log",
+  revenue: "Revenue register",
+  expense: "Expense register",
 };
 
 type RowIssue = CanopyRegisterIssue & { kind: keyof typeof KINDS };
@@ -38,7 +47,7 @@ function IssueRow({ issue, resolving, isBusy, onResolve }: IssueActions & { issu
       </span>
       <div className="min-w-0 flex-1 space-y-0.5">
         <p className="text-[12px] text-zinc-500">
-          {label}
+          {label} · {SOURCES[issue.source]}
           {issue.sheet_row && <span className="tabular-nums"> · Row {issue.sheet_row}</span>}
         </p>
         <p className="text-[14px] font-medium">
@@ -91,6 +100,12 @@ export function RegisterIssues({ issues, ...actions }: IssueActions & { issues: 
         title="Fix in the sheet"
         hint="These rows are left alone until they're corrected. Each clears on the next sync."
         issues={ofKind("invalid", "duplicate")}
+        {...actions}
+      />
+      <IssueSection
+        title="Check these"
+        hint="These rows are used as they are, but something doesn't add up."
+        issues={ofKind("unmatched", "mismatch")}
         {...actions}
       />
     </>

@@ -57,7 +57,10 @@ export const CANOPY_ROLE_DESCRIPTIONS: Record<CanopyRole, string> = {
   viewer: "Dashboards and reports, no changes",
 };
 
-export type CanopyRegisterIssueKind = "error" | "conflict" | "missing" | "duplicate" | "invalid";
+/** The sheet an issue was found in. Canopy writes only to the register. */
+export type CanopyIssueSource = "register" | "maintenance" | "revenue" | "expense";
+
+export type CanopyRegisterIssueKind = "error" | "conflict" | "missing" | "duplicate" | "invalid" | "unmatched" | "mismatch";
 
 export interface CanopyRegisterDifference {
   column: string;
@@ -67,6 +70,7 @@ export interface CanopyRegisterDifference {
 
 export interface CanopyRegisterIssue {
   id: number;
+  source: CanopyIssueSource;
   kind: CanopyRegisterIssueKind;
   message: string;
   sheet_row: number | null;
