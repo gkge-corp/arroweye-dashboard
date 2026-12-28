@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { inputClassName } from "./field-classes";
 
 interface DatePickerProps {
+  id?: string;
   /** ISO date (yyyy-MM-dd), or "" for none. */
   value: string;
   onChange: (value: string) => void;
@@ -17,10 +18,12 @@ interface DatePickerProps {
   placeholder?: string;
   clearable?: boolean;
   disabled?: boolean;
+  /** Lets the month and year be picked from lists, for dates far from today. */
+  hasYearPicker?: boolean;
   className?: string;
 }
 
-export function DatePicker({ value, onChange, min, placeholder = "Pick a date", clearable, disabled, className }: DatePickerProps) {
+export function DatePicker({ id, value, onChange, min, placeholder = "Pick a date", clearable, disabled, hasYearPicker, className }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const selected = value ? parseISO(value) : undefined;
 
@@ -28,7 +31,7 @@ export function DatePicker({ value, onChange, min, placeholder = "Pick a date", 
     <Popover open={open} onOpenChange={setOpen}>
       <div className="relative">
         <PopoverTrigger asChild disabled={disabled}>
-          <button type="button" className={cn(inputClassName, "flex items-center gap-2 text-left", className)}>
+          <button id={id} type="button" className={cn(inputClassName, "flex items-center gap-2 text-left", className)}>
             <CalendarDays className="size-4 shrink-0 text-zinc-400" />
             <span className={cn("flex-1 truncate", !selected && "text-zinc-400")}>
               {selected ? format(selected, "d MMM yyyy") : placeholder}
@@ -50,7 +53,8 @@ export function DatePicker({ value, onChange, min, placeholder = "Pick a date", 
         <Calendar
           mode="single"
           selected={selected}
-          defaultMonth={selected}
+          defaultMonth={selected ?? (min ? parseISO(min) : undefined)}
+          {...(hasYearPicker && { captionLayout: "dropdown", startMonth: new Date(2010, 0), endMonth: new Date(2050, 11) })}
           disabled={min ? { before: parseISO(min) } : undefined}
           onSelect={(date) => {
             if (!date) return;

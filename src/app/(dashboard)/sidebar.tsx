@@ -21,6 +21,7 @@ import {
   mdiCurrencyUsd,
   mdiCreationOutline,
   mdiFormatListBulletedType,
+  mdiHomeCityOutline,
   mdiCog,
   mdiRadio,
   mdiRadioTower,
@@ -61,6 +62,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ToolsMenuItems } from "@/components/tools-menu-items";
 import { useAuth } from "@/context/auth-session";
+import { useCanopyAccess } from "@/hooks/canopy/use-canopy-access";
 import { canManageRadioMonitor } from "@/lib/radio-monitor/radio-monitor-access";
 import { isPlatformStaff } from "@/lib/admin-access";
 import { canManageCampaigns, isOrgManager } from "@/lib/org-role";
@@ -334,6 +336,7 @@ const CampaignsSidebarContent = () => {
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
   const { state } = useSidebar();
   const { isAdvertiser, user, userProfile, logout } = useAuth();
+  const { access: canopyAccess } = useCanopyAccess();
   const { theme, setTheme } = useTheme();
   const displayName =
     userProfile?.fullname || user?.email || "Account";
@@ -459,6 +462,15 @@ const CampaignsSidebarContent = () => {
                     label="Chaser"
                     active={isActive("/chaser")}
                     icon={<Icon path={mdiClipboardCheckOutline} size={0.85} />}
+                  />
+                )}
+
+                {canopyAccess && (
+                  <NavItem
+                    href="/canopy"
+                    label="Canopy"
+                    active={isActive("/canopy")}
+                    icon={<Icon path={mdiHomeCityOutline} size={0.85} />}
                   />
                 )}
 
