@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   connectCanopyRegister,
+  connectCanopySource,
   disconnectCanopyRegister,
   getCanopyRegister,
   resolveCanopyRegisterIssue,
@@ -32,7 +33,11 @@ function syncMessage({ added, updated, written }: CanopyRegisterSync) {
 export function useCanopyRegister() {
   const queryClient = useQueryClient();
   const query = useCanopyRegisterQuery();
-  const store = (status: CanopyRegisterStatus) => queryClient.setQueryData(REGISTER_KEY, status);
+  const store = (status: CanopyRegisterStatus) => {
+    queryClient.setQueryData(REGISTER_KEY, status);
+    // Tenancies and reports are built from what was just synced.
+    void queryClient.invalidateQueries({ queryKey: ["canopy"], predicate: ({ queryKey }) => queryKey[1] !== "me" && queryKey[1] !== "register" });
+  };
 
   /** Shows the state after a sync, with a toast for what it did or that it failed. */
   const finishSync = ({ sync: outcome, ...status }: CanopyRegisterAfterSync, message = syncMessage(outcome)) => {
@@ -42,6 +47,7 @@ export function useCanopyRegister() {
   };
 
   const connect = useMutation({ mutationFn: connectCanopyRegister, onSuccess: (result) => finishSync(result) });
+  const connectSource = useMutation({ mutationFn: connectCanopySource, onSuccess: (result) => finishSync(result, "Connected and read") });
   const sync = useMutation({ mutationFn: syncCanopyRegister, onSuccess: (result) => finishSync(result) });
   const resolve = useMutation({ mutationFn: resolveCanopyRegisterIssue, onSuccess: (result) => finishSync(result, "Resolved") });
   const disconnect = useMutation({
@@ -57,6 +63,8 @@ export function useCanopyRegister() {
     isError: query.isLoadingError,
     connect: (sheetUrl: string) => connect.mutate(sheetUrl),
     isConnecting: connect.isPending,
+    connectSource: (sheetUrl: string, onConnected: () => void) => connectSource.mutate(sheetUrl, { onSuccess: onConnected }),
+    isConnectingSource: connectSource.isPending,
     sync: () => sync.mutate(),
     isSyncing: sync.isPending,
     disconnect: () => disconnect.mutate(),
@@ -64,7 +72,7 @@ export function useCanopyRegister() {
     resolve: (issueId: number, keep: CanopyRegisterChoice) => resolve.mutate({ issueId, keep }),
     resolving: resolve.isPending ? resolve.variables : null,
     // Each of these ends in a sync, so only one runs at a time.
-    isBusy: sync.isPending || disconnect.isPending || resolve.isPending,
+    isBusy: sync.isPending || connectSource.isPending || disconnect.isPending || resolve.isPending,
   };
 }
 

@@ -45,6 +45,10 @@ export const getCanopyRegister = () => apiRequest<CanopyRegisterStatus>({ method
 export const connectCanopyRegister = (sheetUrl: string) =>
   apiRequest<CanopyRegisterAfterSync>({ method: "PUT", url: "/api/canopy/register", data: { sheet_url: sheetUrl } });
 
+/** Connects whichever of the maintenance log, revenue and expense tabs the workbook holds. */
+export const connectCanopySource = (sheetUrl: string) =>
+  apiRequest<CanopyRegisterAfterSync>({ method: "PUT", url: "/api/canopy/register/sources", data: { sheet_url: sheetUrl } });
+
 export const disconnectCanopyRegister = () => apiRequest<CanopyRegisterStatus>({ method: "DELETE", url: "/api/canopy/register" });
 
 export const syncCanopyRegister = () => apiRequest<CanopyRegisterAfterSync>({ method: "POST", url: "/api/canopy/register/sync" });

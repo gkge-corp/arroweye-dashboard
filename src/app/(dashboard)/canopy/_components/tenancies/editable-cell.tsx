@@ -1,64 +1,63 @@
 "use client";
 
-import { inputClassName, textareaClassName } from "@/app/(dashboard)/chaser/_components/field-classes";
-import { useCellEditor } from "@/hooks/canopy/use-cell-editor";
+import { ChevronDown, Maximize2 } from "lucide-react";
+import { useRef, useState } from "react";
+import type { SelectOption } from "@/app/(dashboard)/chaser/_components/option-select";
 import { cn } from "@/lib/utils";
 import type { CanopyTenancy } from "@/types/canopy";
-import { formatCell, parseCell, tenancyName, type TenancyColumn } from "./tenancy-columns";
+import { CellEditor } from "./cell-editor";
+import { tenancyName, type TenancyColumn } from "./tenancy-columns";
 
 interface EditableCellProps {
   column: TenancyColumn;
   tenancy: CanopyTenancy;
+  /** What can be picked, for a cell that isn't typed into. */
+  options?: SelectOption[];
+  show: (value: CanopyTenancy[TenancyColumn["field"]]) => string;
+  changesSheet: boolean;
   onSave: (value: CanopyTenancy[TenancyColumn["field"]]) => void;
 }
 
-/** A cell typed into: text, an amount or a date. */
-export function EditableCell({ column, tenancy, onSave }: EditableCellProps) {
-  const value = tenancy[column.field];
-  const shown = formatCell(column, value);
+/** A cell that opens into a card to edit. The card is only built while open, which keeps a full table quick. */
+export function EditableCell({ column, tenancy, options, show, changesSheet, onSave }: EditableCellProps) {
+  const [isOpen, setOpen] = useState(false);
+  const cellRef = useRef<HTMLButtonElement>(null);
+  const shown = show(tenancy[column.field]);
   const isMissing = !!column.missingAs && tenancy.missing.includes(column.missingAs);
-  const editor = useCellEditor({ text: value === null ? "" : String(value), parse: (typed) => parseCell(column, typed), onSave });
-  const label = `${column.label} for ${tenancyName(tenancy)}`;
-
-  if (editor.isEditing) {
-    return (
-      <div className="p-1">
-        {column.kind === "long" ? (
-          <textarea rows={3} aria-label={label} className={cn(textareaClassName, "text-[13px]")} {...editor.inputProps} />
-        ) : (
-          <input
-            type={column.kind === "date" ? "date" : "text"}
-            inputMode={column.kind === "amount" ? "decimal" : column.kind === "year" ? "numeric" : undefined}
-            aria-label={label}
-            className={cn(inputClassName, "h-8 px-2 text-[13px]")}
-            {...editor.inputProps}
-          />
-        )}
-        {editor.error && (
-          <p role="alert" className="px-1 pt-1 text-[12px] text-red-600 dark:text-red-400">
-            {editor.error}
-          </p>
-        )}
-      </div>
-    );
-  }
+  const Icon = options ? ChevronDown : Maximize2;
 
   return (
-    <button
-      ref={editor.triggerRef}
-      type="button"
-      aria-label={`${label}: ${shown || "blank"}. Edit`}
-      onClick={editor.start}
-      className={cn(
-        "flex min-h-10 w-full items-center px-3 py-2 text-left outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-inset dark:hover:bg-zinc-800",
-        column.kind === "amount" && "tabular-nums",
+    <>
+      <button
+        ref={cellRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-label={`${column.label} for ${tenancyName(tenancy)}: ${shown || "blank"}. Edit`}
+        onClick={() => setOpen(true)}
+        className={cn(
+          "group/cell flex min-h-10 w-full items-center justify-between gap-2 px-3 py-2 text-left outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-brand-500/40 focus-visible:ring-inset dark:hover:bg-zinc-800",
+          column.kind === "amount" && "tabular-nums",
+          isOpen && "bg-zinc-100 ring-2 ring-brand-500/40 ring-inset dark:bg-zinc-800",
+        )}
+      >
+        <span className={cn("line-clamp-2 min-w-0 break-words whitespace-normal", isMissing ? "text-amber-700 dark:text-amber-400" : !shown && "text-zinc-400 dark:text-zinc-600")}>
+          {shown || (isMissing ? "Add" : "–")}
+        </span>
+        <Icon className={cn("size-3.5 shrink-0 text-zinc-400", !options && "opacity-0 group-hover/cell:opacity-100 group-focus-visible/cell:opacity-100")} />
+      </button>
+      {isOpen && (
+        <CellEditor
+          column={column}
+          tenancy={tenancy}
+          options={options}
+          show={show}
+          anchorRef={cellRef}
+          changesSheet={changesSheet}
+          onSave={onSave}
+          onClose={() => setOpen(false)}
+        />
       )}
-    >
-      {shown ? (
-        <span className={cn("line-clamp-2 break-words whitespace-normal", isMissing && "text-amber-700 dark:text-amber-400")}>{shown}</span>
-      ) : (
-        <span className={isMissing ? "text-amber-700 dark:text-amber-400" : "text-zinc-400 dark:text-zinc-600"}>{isMissing ? "Add" : "–"}</span>
-      )}
-    </button>
+    </>
   );
 }

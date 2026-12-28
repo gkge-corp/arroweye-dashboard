@@ -1,6 +1,6 @@
 "use client";
 
-import { mdiAccountGroupOutline, mdiGoogleSpreadsheet, mdiHomeCityOutline } from "@mdi/js";
+import { mdiAccountGroupOutline, mdiGoogleSpreadsheet, mdiHomeCityOutline, mdiKeyOutline } from "@mdi/js";
 import { usePathname } from "next/navigation";
 import { SectionDock } from "@/components/section-dock";
 import { useCanopyAccess } from "@/hooks/canopy/use-canopy-access";
@@ -15,7 +15,8 @@ interface Section {
 }
 
 const SECTIONS: Section[] = [
-  { href: "/canopy", label: "Tenancies", icon: mdiHomeCityOutline },
+  { href: "/canopy", label: "Portfolio", icon: mdiHomeCityOutline },
+  { href: "/canopy/tenancies", label: "Tenancies", icon: mdiKeyOutline, permission: "tenancies.view" },
   { href: "/canopy/register", label: "Register", icon: mdiGoogleSpreadsheet, permission: "register.manage" },
   { href: "/canopy/members", label: "Members", icon: mdiAccountGroupOutline, permission: "members.manage" },
 ];
@@ -30,7 +31,7 @@ export function CanopyHeader() {
     href,
     label,
     icon,
-    isActive: href === "/canopy" ? pathname === href : pathname.startsWith(href),
+    isActive: href === "/canopy" ? pathname === href || pathname.startsWith("/canopy/properties") : pathname.startsWith(href),
     count: href === "/canopy/register" ? register.data?.issues.length : undefined,
   }));
 

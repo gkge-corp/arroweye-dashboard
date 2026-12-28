@@ -1,20 +1,14 @@
-"use client";
-
-import { mdiHomeCityOutline } from "@mdi/js";
-import MdiIcon from "@mdi/react";
-import { useCanopyAccess } from "@/hooks/canopy/use-canopy-access";
-import { EmptyState } from "./_components/empty-state";
-import { TenanciesPanel } from "./_components/tenancies/tenancies-panel";
+import { Suspense } from "react";
+import { ReportSkeleton } from "./_components/canopy-skeletons";
+import { PortfolioPanel } from "./_components/portfolio/portfolio-panel";
+import { RequirePermission } from "./_components/require-permission";
 
 export default function CanopyPage() {
-  const { can } = useCanopyAccess();
-  if (can("tenancies.view")) return <TenanciesPanel />;
-
   return (
-    <EmptyState
-      icon={<MdiIcon path={mdiHomeCityOutline} className="size-6 text-zinc-400" />}
-      title="Nothing to show yet"
-      description="Repairs and reports appear here as they're set up for your role."
-    />
+    <RequirePermission permission="reports.view">
+      <Suspense fallback={<ReportSkeleton />}>
+        <PortfolioPanel />
+      </Suspense>
+    </RequirePermission>
   );
 }

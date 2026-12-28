@@ -7,6 +7,7 @@ import { useTenancyFilters } from "@/hooks/canopy/use-tenancy-filters";
 import { TenanciesSkeleton } from "../canopy-skeletons";
 import { NoTenancies } from "./no-tenancies";
 import { AddTenancyDialog } from "./add-tenancy-dialog";
+import { SaveStatus } from "./save-status";
 import { TenanciesTable } from "./tenancies-table";
 import { TenancyStats } from "./tenancy-stats";
 import { TenancyToolbar } from "./tenancy-toolbar";
@@ -47,9 +48,7 @@ export function TenanciesPanel() {
             {list.is_register_connected ? "Changes go to the register sheet too, and edits made there show up here." : ""}
           </p>
         </div>
-        <p role="status" className="text-[13px] text-zinc-500">
-          {saveState}
-        </p>
+        <SaveStatus state={saveState} />
       </div>
       <TenancyToolbar filters={filters} properties={list.properties}>
         {addButton}
@@ -57,6 +56,7 @@ export function TenanciesPanel() {
       <TenanciesTable
         tenancies={filters.shown}
         options={{ property: list.properties.map((name) => ({ value: name, label: name })), occupancy: occupancyOptions, rent: rentOptions }}
+        changesSheet={list.is_register_connected}
         onEdit={canEdit ? edit : undefined}
       />
     </section>

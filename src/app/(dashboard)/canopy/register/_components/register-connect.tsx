@@ -1,10 +1,9 @@
 "use client";
 
-import { Copy } from "lucide-react";
 import { useState } from "react";
 import { cardClassName, inputClassName, labelClassName } from "@/app/(dashboard)/chaser/_components/field-classes";
-import { copyToClipboard } from "@/app/(dashboard)/schedule/utils/copy-to-clipboard";
 import { Button } from "@/components/ui/button";
+import { ShareAddress } from "./share-address";
 
 function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
   return (
@@ -17,20 +16,6 @@ function Step({ number, title, children }: { number: number; title: string; chil
         {children}
       </div>
     </li>
-  );
-}
-
-function ShareAddress({ address }: { address: string | null }) {
-  if (!address) return <p className="text-[13px] text-zinc-500">Sheet access isn&apos;t set up yet. Ask your Arroweye contact.</p>;
-  return (
-    <div className="flex items-center gap-2">
-      <code className="min-w-0 truncate rounded-md bg-zinc-100 px-2 py-1 text-[12px] select-all dark:bg-zinc-800" title={address}>
-        {address}
-      </code>
-      <Button type="button" variant="ghost" onClick={() => copyToClipboard(address, "Address")}>
-        <Copy /> Copy
-      </Button>
-    </div>
   );
 }
 

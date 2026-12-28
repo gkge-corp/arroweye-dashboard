@@ -8,5 +8,5 @@ import { EmptyState } from "./empty-state";
 export function RequirePermission({ permission, children }: { permission: CanopyPermission; children: React.ReactNode }) {
   const { can } = useCanopyAccess();
   if (can(permission)) return <>{children}</>;
-  return <EmptyState title="Admins only" description="Ask a Canopy admin if you need something changed here." />;
+  return <EmptyState title="Not part of your role" description="Ask a Canopy admin if you need to see this." />;
 }

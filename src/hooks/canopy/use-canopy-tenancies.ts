@@ -12,6 +12,11 @@ const SAVE_KEY = ["canopy", "tenancies", "save"];
 // Long enough to gather a run of edits into one sync.
 const SYNC_DELAY_MS = 2_000;
 
+export interface TenancySaveState {
+  kind: "busy" | "done" | "warning";
+  text: string;
+}
+
 export function useCanopyTenanciesQuery() {
   const { can } = useCanopyAccess();
   return useQuery({ queryKey: TENANCIES_KEY, queryFn: getCanopyTenancies, enabled: can("tenancies.view") });
@@ -65,12 +70,12 @@ export function useCanopyTenancies() {
     onSettled: finishSaving,
   });
 
-  const saveState = () => {
-    if (isSaving) return "Saving…";
+  const saveState = (): TenancySaveState | null => {
+    if (isSaving) return { kind: "busy", text: "Saving…" };
     if (!query.data?.is_register_connected) return null;
-    if (sync.isPending) return "Updating the sheet…";
-    if (sync.isError || sync.data?.failed) return "Saved here. The sheet couldn't be updated yet; Canopy keeps trying.";
-    return sync.isSuccess ? "Saved, and the sheet is up to date" : null;
+    if (sync.isPending) return { kind: "busy", text: "Updating the sheet…" };
+    if (sync.isError || sync.data?.failed) return { kind: "warning", text: "Saved here. The sheet couldn't be updated yet; Canopy keeps trying." };
+    return sync.isSuccess ? { kind: "done", text: "Saved, and the sheet is up to date" } : null;
   };
 
   return {

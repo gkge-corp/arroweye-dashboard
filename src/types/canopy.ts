@@ -123,6 +123,8 @@ export type CanopyNewTenancy = Pick<CanopyTenancyFields, "property"> & Partial<C
 
 export interface CanopyRegisterStatus {
   register: { spreadsheet_url: string; last_synced_at: string | null } | null;
+  /** The maintenance log and Investor workbook tabs, which Canopy only reads. */
+  sources: { source: Exclude<CanopyIssueSource, "register">; spreadsheet_url: string; last_synced_at: string | null }[];
   share_with: string | null;
   tenancy_count: number;
   issues: CanopyRegisterIssue[];

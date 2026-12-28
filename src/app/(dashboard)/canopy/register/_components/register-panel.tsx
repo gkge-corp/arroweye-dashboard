@@ -5,6 +5,7 @@ import { RegisterSkeleton } from "../../_components/canopy-skeletons";
 import { RegisterCard } from "./register-card";
 import { RegisterConnect } from "./register-connect";
 import { RegisterIssues } from "./register-issues";
+import { SourceSheets } from "./source-sheets";
 
 export function RegisterPanel() {
   const state = useCanopyRegister();
@@ -27,6 +28,7 @@ export function RegisterPanel() {
       ) : (
         <RegisterConnect shareWith={status.share_with} isConnecting={state.isConnecting} onConnect={state.connect} />
       )}
+      {status.register && <SourceSheets state={state} status={status} />}
       <RegisterIssues issues={status.issues} resolving={state.resolving} isBusy={state.isBusy} onResolve={state.resolve} />
     </div>
   );
