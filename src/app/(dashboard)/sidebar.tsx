@@ -9,6 +9,7 @@ import {
   MdAddCircleOutline,
   MdComputer,
   MdDarkMode,
+  MdKeyboardArrowDown,
   MdKeyboardArrowRight,
   MdLightMode,
   MdLogout,
@@ -63,6 +64,7 @@ import { cn } from "@/lib/utils";
 import { ToolsMenuItems } from "@/components/tools-menu-items";
 import { useAuth } from "@/context/auth-session";
 import { useCanopyAccess } from "@/hooks/canopy/use-canopy-access";
+import { useSidebarNavScroll } from "@/hooks/use-sidebar-nav-scroll";
 import { canManageRadioMonitor } from "@/lib/radio-monitor/radio-monitor-access";
 import { isPlatformStaff } from "@/lib/admin-access";
 import { canManageCampaigns, isOrgManager } from "@/lib/org-role";
@@ -351,6 +353,15 @@ const CampaignsSidebarContent = () => {
     return pathname === path || pathname?.startsWith(`${path}/`);
   };
 
+  const canViewChaser =
+    canManageCampaigns(userProfile) || isPlatformStaff(user);
+  const hasInternalTools = canViewChaser || Boolean(canopyAccess);
+  const isInternalToolActive =
+    (canViewChaser && isActive("/chaser")) ||
+    (Boolean(canopyAccess) && isActive("/canopy"));
+  const { scrollRef, isAtEnd, handleScroll, toggleScroll } =
+    useSidebarNavScroll(isInternalToolActive);
+
   return (
     <>
       <SidebarTrigger className="fixed left-3 top-3 z-50 text-[#17954c] md:hidden" />
@@ -363,7 +374,7 @@ const CampaignsSidebarContent = () => {
           {isMarketLanding ? <MarketSidebarLogo /> : <SidebarLogo />}
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent className="group-data-[collapsible=icon]:overflow-auto">
           <SidebarGroup className="flex-1">
             <SidebarGroupLabel className="hidden font-semibold text-[#03a835]">
               MENU
@@ -371,107 +382,145 @@ const CampaignsSidebarContent = () => {
 
             <SidebarGroupContent className="flex flex-1">
               <SidebarMenu className="h-full gap-[23px]">
-                {isAdvertiser && isCollapsed && (
-                  <NavItem
-                    href="/campaigns/setup"
-                    label="Create Campaign"
-                    tooltip="Create Campaign"
-                    active={isSetupActive}
-                    icon={<MdAddCircleOutline size={SIDEBAR_ICON_SIZE} />}
-                  />
-                )}
+                <li className="shrink-0">
+                  {/* Tools are absolutely positioned so they overflow the box, keeping its height at the last main item. */}
+                  <div
+                    ref={scrollRef}
+                    onScroll={handleScroll}
+                    className="no-scrollbar relative overflow-y-auto"
+                  >
+                    <SidebarMenu className="gap-[23px]">
+                      {isAdvertiser && isCollapsed && (
+                        <NavItem
+                          href="/campaigns/setup"
+                          label="Create Campaign"
+                          tooltip="Create Campaign"
+                          active={isSetupActive}
+                          icon={<MdAddCircleOutline size={SIDEBAR_ICON_SIZE} />}
+                        />
+                      )}
 
-                <NavItem
-                  href="/campaigns"
-                  label="Campaigns"
-                  active={
-                    isAdvertiser && isCollapsed
-                      ? isActive("/campaigns") && !isSetupActive
-                      : isActive("/campaigns")
-                  }
-                  icon={<Icon path={mdiFormatListBulletedType} size={0.75} />}
-                />
+                      <NavItem
+                        href="/campaigns"
+                        label="Campaigns"
+                        active={
+                          isAdvertiser && isCollapsed
+                            ? isActive("/campaigns") && !isSetupActive
+                            : isActive("/campaigns")
+                        }
+                        icon={<Icon path={mdiFormatListBulletedType} size={0.75} />}
+                      />
 
-                {isActive("/campaigns") && isAdvertiser && !isCollapsed && (
-                  <SidebarMenuSub>
-                    <SidebarMenuSubItem>
-                      <SidebarMenuSubButton
-                        asChild
-                        isActive={isActive("/campaigns/setup")}
-                      >
-                        <Link href="/campaigns/setup">
-                          <MdAddCircleOutline
-                            size={SIDEBAR_SUB_ICON_SIZE}
-                            className="text-sidebar-foreground/70 size-[16px]!"
+                      {isActive("/campaigns") && isAdvertiser && !isCollapsed && (
+                        <SidebarMenuSub>
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton
+                              asChild
+                              isActive={isActive("/campaigns/setup")}
+                            >
+                              <Link href="/campaigns/setup">
+                                <MdAddCircleOutline
+                                  size={SIDEBAR_SUB_ICON_SIZE}
+                                  className="text-sidebar-foreground/70 size-[16px]!"
+                                />
+                                <span>Setup Campaign</span>
+                              </Link>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        </SidebarMenuSub>
+                      )}
+
+                      {!isAdvertiser && (
+                        <NavItem
+                          href="/drops"
+                          label="Drops"
+                          active={isActive("/drops")}
+                          icon={<DropsIcon />}
+                        />
+                      )}
+
+                      {canManageRadioMonitor(userProfile) && (
+                        <NavItem
+                          href="/radio-monitor"
+                          label="Radio Monitor"
+                          active={isActive("/radio-monitor")}
+                          icon={<Icon path={mdiRadioTower} size={0.85} />}
+                        />
+                      )}
+
+                      {isPlatformStaff(user) && (
+                        <NavItem
+                          href="/admin"
+                          label="Admin"
+                          active={isActive("/admin")}
+                          icon={<Icon path={mdiShieldAccountOutline} size={0.85} />}
+                        />
+                      )}
+
+                      {(isOrgManager(userProfile) || userProfile?.receives_reports) && (
+                        <NavItem
+                          href="/payments"
+                          label="Payments"
+                          active={isActive("/payments")}
+                          icon={<Icon path={mdiCurrencyUsd} size={1} />}
+                        />
+                      )}
+
+                      {!isAdvertiser && (
+                        <NavItem
+                          href="/schedule"
+                          label="Schedule"
+                          active={isActive("/schedule")}
+                          icon={<Icon path={mdiCalendarMonthOutline} size={0.88} />}
+                        />
+                      )}
+                    </SidebarMenu>
+
+                    {hasInternalTools && (
+                      <SidebarMenu className="absolute inset-x-0 top-full gap-[23px] pt-[23px]">
+                        {canViewChaser && (
+                          <NavItem
+                            href="/chaser"
+                            label="Chaser"
+                            active={isActive("/chaser")}
+                            icon={<Icon path={mdiClipboardCheckOutline} size={0.85} />}
                           />
-                          <span>Setup Campaign</span>
-                        </Link>
-                      </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                  </SidebarMenuSub>
-                )}
+                        )}
 
-                {!isAdvertiser && (
-                  <NavItem
-                    href="/drops"
-                    label="Drops"
-                    active={isActive("/drops")}
-                    icon={<DropsIcon />}
-                  />
-                )}
+                        {canopyAccess && (
+                          <NavItem
+                            href="/canopy"
+                            label="Canopy"
+                            active={isActive("/canopy")}
+                            icon={<Icon path={mdiHomeCityOutline} size={0.85} />}
+                          />
+                        )}
+                      </SidebarMenu>
+                    )}
+                  </div>
+                </li>
 
-                {canManageRadioMonitor(userProfile) && (
-                  <NavItem
-                    href="/radio-monitor"
-                    label="Radio Monitor"
-                    active={isActive("/radio-monitor")}
-                    icon={<Icon path={mdiRadioTower} size={0.85} />}
-                  />
-                )}
-
-                {isPlatformStaff(user) && (
-                  <NavItem
-                    href="/admin"
-                    label="Admin"
-                    active={isActive("/admin")}
-                    icon={<Icon path={mdiShieldAccountOutline} size={0.85} />}
-                  />
-                )}
-
-                {(isOrgManager(userProfile) || userProfile?.receives_reports) && (
-                  <NavItem
-                    href="/payments"
-                    label="Payments"
-                    active={isActive("/payments")}
-                    icon={<Icon path={mdiCurrencyUsd} size={1} />}
-                  />
-                )}
-
-                {!isAdvertiser && (
-                  <NavItem
-                    href="/schedule"
-                    label="Schedule"
-                    active={isActive("/schedule")}
-                    icon={<Icon path={mdiCalendarMonthOutline} size={0.88} />}
-                  />
-                )}
-
-                {(canManageCampaigns(userProfile) || isPlatformStaff(user)) && (
-                  <NavItem
-                    href="/chaser"
-                    label="Chaser"
-                    active={isActive("/chaser")}
-                    icon={<Icon path={mdiClipboardCheckOutline} size={0.85} />}
-                  />
-                )}
-
-                {canopyAccess && (
-                  <NavItem
-                    href="/canopy"
-                    label="Canopy"
-                    active={isActive("/canopy")}
-                    icon={<Icon path={mdiHomeCityOutline} size={0.85} />}
-                  />
+                {hasInternalTools && (
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      tooltip={isAtEnd ? "Back to top" : "Internal tools"}
+                      aria-label={
+                        isAtEnd ? "Scroll to top" : "Scroll to internal tools"
+                      }
+                      onClick={toggleScroll}
+                      className="h-10 text-base text-sidebar-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2.5!"
+                    >
+                      <span className="size-1 rounded-full bg-transparent group-data-[collapsible=icon]:hidden" />
+                      <span className="flex size-7 shrink-0 items-center justify-center [&>svg]:size-[18px]">
+                        <MdKeyboardArrowDown
+                          className={cn(
+                            "transition-transform duration-200",
+                            isAtEnd && "rotate-180",
+                          )}
+                        />
+                      </span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 )}
 
                 {!isAdvertiser && !isMarketLanding && (
